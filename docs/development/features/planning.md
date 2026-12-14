@@ -15,7 +15,7 @@
 
 ## 홈 집계
 
-[dashboard.mjs](../../../src/renderer/features/home/dashboard.mjs)는 오늘 6일 전부터 30일 뒤까지 회차를 계산합니다. 오늘과 마감 목록은 ID로 중복을 제거합니다. 다가오는 일정은 내일부터 시작하는 미완료 회차입니다. [Home.jsx](../../../src/renderer/features/home/Home.jsx)는 두 목록을 각각 세 건씩 넘깁니다. 오늘 요약 수에는 마감만 있는 TODO가 포함되지 않습니다.
+[dashboard.mjs](../../../src/renderer/features/home/dashboard.mjs)는 오늘 6일 전부터 30일 뒤까지 회차를 계산합니다. TODO는 날짜를 해제한 반복 회차도 포함합니다. 회차에 직접 지정한 마감은 조회 기간 밖에서도 확인합니다. 오늘과 마감 목록은 ID로 중복을 제거합니다. 다가오는 일정은 내일부터 시작하는 미완료 회차입니다. [Home.jsx](../../../src/renderer/features/home/Home.jsx)는 두 목록을 각각 세 건씩 넘깁니다. 오늘 요약 수에는 마감만 있는 TODO가 포함되지 않습니다.
 
 [activity.mjs](../../../src/renderer/features/home/activity.mjs)는 완료한 연속 종일 일정의 시작일부터 종료일까지 활동량을 반영합니다. 53주 차트는 전체 완료 건수를 따로 표시하지 않습니다.
 

@@ -24,3 +24,36 @@ test('다가오는 일정은 내일부터 30일간 미완료 회차만 포함한
   ], '2026-12-14');
   assert.deepEqual(upcoming.map(item => item.date), ['2026-12-16', '2027-01-13']);
 });
+
+test('반복에서 분리된 TODO와 마감은 기간 밖 회차도 한 번씩만 센다', () => {
+  const today = '2026-12-15';
+  const events = [{
+    id: 'daily', date: '2026-11-01', recurrence: { unit: 'day' },
+    exceptions: {
+      '2026-11-01': { date: null, due: '2026-12-14' },
+      '2026-12-13': { date: null, done: true, due: today },
+      '2026-12-14': { deleted: true, due: today },
+      '2026-12-15': { date: null, due: today },
+      '2026-12-16': { date: null, due: '2026-12-17' },
+    },
+  }];
+  const result = dashboardEvents(events, today);
+  assert.equal(result.todo, 3);
+  assert.equal(result.pendingToday, 0);
+  assert.deepEqual(result.remaining.map(item => item.occurrenceDate), ['2026-11-01', today]);
+  assert.equal(result.upcoming[0].date, '2026-12-17');
+});
+
+test('특정 회차의 마감은 작업일과 별개이며 반복 원본의 마감을 모든 회차로 복제하지 않는다', () => {
+  const today = '2026-12-15';
+  const { remaining, upcoming } = dashboardEvents([{
+    id: 'series', date: '2026-11-01', recurrence: { unit: 'day' }, due: '2026-11-02',
+    exceptions: {
+      '2026-11-03': { due: '2026-12-14' },
+      '2026-12-15': { due: today },
+      '2026-12-17': { due: today },
+    },
+  }], today);
+  assert.deepEqual(remaining.map(item => item.occurrenceDate), ['2026-11-03', today, '2026-12-17']);
+  assert.ok(upcoming.some(item => item.occurrenceDate === '2026-12-17'));
+});
