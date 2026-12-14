@@ -7,7 +7,7 @@
   <a href="docs/releases/release-1.0.0.md"><img alt="Moment 1.0.0" src="https://img.shields.io/badge/Moment-1.0.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
-  <a href=".github/workflows/windows-release.yml"><img alt="CI 공개 태그 전용" src="https://img.shields.io/badge/CI-public%20tags%20only-49628d"></a>
+  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
 </p>
 <p align="center">
   <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-27374D?logo=electron">

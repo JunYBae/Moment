@@ -23,3 +23,7 @@ npm run build
 ```
 
 화면을 수정했다면 [예시 화면](../images/README.md)과 비교하고 다크·라이트, 좁은 창, 데이터가 없는 상태를 확인합니다. 설치 파일은 [배포 절차](../releases/releasing.md)를 따릅니다.
+
+## 브랜치와 검토
+
+기능은 `feat/번호-설명`, 버그 수정은 `fix/번호-설명` 형식으로 main에서 분기합니다. PR 본문에 관련 이슈와 재현·검증 결과를 적습니다. [Windows CI](../../.github/workflows/ci.yml)는 main 대상 PR과 main 푸시에서 의존성 설치, 테스트, 렌더러 빌드를 실행합니다. 배포 태그는 생성하지 않습니다.
