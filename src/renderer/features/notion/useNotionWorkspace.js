@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { read } from '../../shared/storage.js';
+import { read, saveCollection } from '../../shared/storage.js';
 import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
 import { deletePageTree, loadNotionPages } from './notionPages.mjs';
 
@@ -16,7 +16,7 @@ export default function useNotionWorkspace() {
 
   const persist = useCallback((next) => {
     try {
-      localStorage.setItem(STORAGE_KEYS.notionPages, JSON.stringify(next));
+      saveCollection(STORAGE_KEYS.notionPages, next);
       setSaveFailed(false);
       return true;
     } catch {

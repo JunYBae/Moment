@@ -19,7 +19,7 @@ import { resolveTheme } from '../features/settings/themes.mjs';
 import useSnoozeMinutes from '../features/settings/useSnoozeMinutes.js';
 import useDesktopWidget from '../features/settings/useDesktopWidget.js';
 import { DEFAULT_CATEGORIES } from '../features/categories/defaults.js';
-import { read } from '../shared/storage.js';
+import { read, saveCollection } from '../shared/storage.js';
 import { STORAGE_KEYS } from '../shared/storageKeys.mjs';
 
 export default function App() {
@@ -37,7 +37,7 @@ export default function App() {
   const { events, setEvents, saveEvent, deleteEvent, toggleEvent, undo, restore, setUndo, saveError } = useEvents({ setDialog });
   const [now, setNow] = useState(() => new Date());
   const [categoryError,setCategoryError]=useState(false);
-  useEffect(() => {try{localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));setCategoryError(false)}catch{setCategoryError(true)}}, [categories]);
+  useEffect(() => {try{saveCollection(STORAGE_KEYS.categories, categories);setCategoryError(false)}catch{setCategoryError(true)}}, [categories]);
   const widget = useDesktopWidget(events, categories, theme);
   useEffect(() => {
     const refresh = () => setNow(new Date());

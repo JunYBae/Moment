@@ -342,6 +342,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     hideWidget();
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('widget:hidden');
   });
+  require('./records.cjs').registerRecords({ ipcMain, app, isMainFrame });
   protocol?.handle('moment-media',media.serve);
   const handle=(name,fn)=>ipcMain.handle(name,(event,...args)=>{
     if(!isMainFrame(event))throw new Error('Invalid sender');

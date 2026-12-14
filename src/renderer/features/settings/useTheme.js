@@ -1,3 +1,4 @@
+import { storage } from '../../shared/storage.js';
 import { useLayoutEffect, useState } from 'react';
 import { accentColors, isAccent } from './preferences.mjs';
 import { resolveTheme } from './themes.mjs';
@@ -7,11 +8,11 @@ const KEY = STORAGE_KEYS.theme;
 
 export default function useTheme() {
   const [theme, setTheme] = useState(() => {
-    try { return resolveTheme(localStorage.getItem(KEY)).id; } catch { return 'dark'; }
+    try { return resolveTheme(storage.getItem(KEY)).id; } catch { return 'dark'; }
   });
   const [accent, setAccent] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.accent);
+      const saved = storage.getItem(STORAGE_KEYS.accent);
       return isAccent(saved) ? saved : null;
     } catch { return null; }
   });
@@ -19,7 +20,7 @@ export default function useTheme() {
     const selected = resolveTheme(theme);
     document.documentElement.dataset.theme = selected.mode;
     document.documentElement.dataset.palette = selected.id;
-    try { localStorage.setItem(KEY, theme); } catch { /* Retain the setting for this session. */ }
+    try { storage.setItem(KEY, theme); } catch { /* Retain the setting for this session. */ }
     const colors = accentColors(accent,selected.mode);
     const root = document.documentElement;
     root.toggleAttribute('data-custom-accent', Boolean(colors));
@@ -28,8 +29,8 @@ export default function useTheme() {
       else root.style.removeProperty('--accent-'+name);
     }
     try {
-      if (colors) localStorage.setItem(STORAGE_KEYS.accent, accent);
-      else localStorage.removeItem(STORAGE_KEYS.accent);
+      if (colors) storage.setItem(STORAGE_KEYS.accent, accent);
+      else storage.removeItem(STORAGE_KEYS.accent);
     } catch { /* Session only */ }
     window.moment?.syncTheme?.(selected.mode, colors?.text ?? null);
   }, [theme, accent]);

@@ -1,3 +1,4 @@
+import { storage } from '../../shared/storage.js';
 import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { createBackup, parseBackup, replaceData } from './backup.mjs';
@@ -32,7 +33,7 @@ export default function SettingsDialog({ accent, setAccent, volume, setVolume, s
     setBusy(true); setBackupMessage('');
     try {
       if (!window.moment?.exportBackup) throw new Error('데스크톱 앱에서 사용할 수 있습니다.');
-      const text=JSON.stringify(createBackup(localStorage));
+      const text=JSON.stringify(createBackup(storage));
       parseBackup(text);
       setBackupMessage('첨부 파일까지 확인하고 있습니다…');
       const saved = await window.moment.exportBackup(text);
@@ -51,11 +52,11 @@ export default function SettingsDialog({ accent, setAccent, volume, setVolume, s
       const count=k=>JSON.parse(data[k]||'[]').length;
       if (!window.confirm('일정 '+count('moment.events.v1')+'개와 문서 '+count('moment.notion.pages.v1')+'개, 첨부 파일 '+attachments+'개를 복원합니다. 현재 데이터와 설정이 교체됩니다. 계속할까요?')) return;
       if (window.confirm('교체 전 현재 데이터를 별도 파일로 보관할까요?')) {
-        if (!await window.moment.exportBackup(JSON.stringify(createBackup(localStorage)))) return;
+        if (!await window.moment.exportBackup(JSON.stringify(createBackup(storage)))) return;
       }
       setBackupMessage('첨부 파일을 검증하고 있습니다…');
       await window.moment.stageBackup();
-      replaceData(localStorage, data);
+      replaceData(storage, data);
       try { await window.moment.resetReminders(); }
       finally { window.location.reload(); }
     } catch (error) { setBackupMessage(`불러오지 못했습니다. ${error.message}`); }

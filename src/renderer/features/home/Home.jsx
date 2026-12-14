@@ -1,3 +1,4 @@
+import { storage } from '../../shared/storage.js';
 import { useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { dashboardEvents } from './dashboard.mjs';
@@ -74,7 +75,7 @@ function Agenda({ title, items, openEvent, today, toggle, add }) {
 }
 
 export default function Home({ pages, openPage, openEvent, toggle, add, events, now, onOpenToday, onOpenInbox }) {
-  const [name, setName] = useState(() => { try { return localStorage.getItem(STORAGE_KEYS.userName) || ''; } catch { return ''; } });
+  const [name, setName] = useState(() => { try { return storage.getItem(STORAGE_KEYS.userName) || ''; } catch { return ''; } });
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const [greeting, subtitle] = greetings(now.getHours());
@@ -85,7 +86,7 @@ export default function Home({ pages, openPage, openEvent, toggle, add, events, 
     event.preventDefault();
     const value = draft.trim().slice(0, 20);
     setName(value);
-    try { localStorage.setItem(STORAGE_KEYS.userName, value); } catch { /* Keep the name for this session. */ }
+    try { storage.setItem(STORAGE_KEYS.userName, value); } catch { /* Keep the name for this session. */ }
     setEditing(false);
   }
   return <main className="home-panel"><div className="home-inner">

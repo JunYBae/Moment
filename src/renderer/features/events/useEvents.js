@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { read } from '../../shared/storage.js';
+import { read, saveCollection } from '../../shared/storage.js';
 import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
 import { validEvents } from '../settings/backup.mjs';
 import { updateOccurrence } from './recurrence.mjs';
@@ -11,7 +11,7 @@ export default function useEvents({ setDialog }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(events));
+      saveCollection(STORAGE_KEYS.events, events);
       setSaveError(false);
     } catch { setSaveError(true); }
     window.moment?.syncReminderEvents(events, read(STORAGE_KEYS.reminders, {}));
