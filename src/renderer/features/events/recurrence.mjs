@@ -22,7 +22,7 @@ export function matchesRecurrence(event, date) {
   return weekIndex % interval === 0 && weekdays.includes(weekday);
 }
 
-export function expandEvents(events, dates) {
+export function expandEvents(events, dates, includeException) {
   const wanted = new Set(dates);
   const orderedDates = [...wanted].sort();
   const result = [];
@@ -46,7 +46,8 @@ export function expandEvents(events, dates) {
       const occurrence = { ...event, date: occurrenceDate, ...(event.allDay ? { endDate: shiftDate(occurrenceDate, duration) } : {}), ...override, id: `${event.id}::${occurrenceDate}`, seriesId: event.id, occurrenceDate };
       if (occurrence.allDay && occurrence.date && !override?.endDate) occurrence.endDate = shiftDate(occurrence.date, duration);
       delete occurrence.exceptions;
-      if (!occurrence.date || orderedDates.some((date) => occursOn(occurrence, date))) result.push(occurrence);
+      if (!occurrence.date || orderedDates.some((date) => occursOn(occurrence, date))
+          || (override && includeException?.(override))) result.push(occurrence);
     }
   }
   return result;
