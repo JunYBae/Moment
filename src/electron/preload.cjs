@@ -25,3 +25,14 @@ contextBridge.exposeInMainWorld('moment', {
   syncWidget: (enabled, events, categories, layout, palette) => ipcRenderer.send('widget:sync', enabled, events, categories, layout, palette),
   onWidgetHidden: (callback) => { const listener = () => callback(); ipcRenderer.on('widget:hidden', listener); return () => ipcRenderer.removeListener('widget:hidden', listener); },
 });
+
+function records(action, payload) {
+  const result = ipcRenderer.sendSync('records:sync', action, payload);
+  if (!result?.ok) throw new Error('저장소를 열거나 변경할 수 없습니다.');
+  return result.rows;
+}
+
+contextBridge.exposeInMainWorld('momentRecords', {
+  load: () => records('load'),
+  commit: payload => records('commit', payload),
+});

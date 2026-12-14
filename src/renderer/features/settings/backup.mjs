@@ -65,6 +65,7 @@ export function parseBackup(text) {
 }
 
 export function replaceData(storage, data) {
+  if (storage.replace) return storage.replace(data);
   const keys = [...BACKUP_KEYS, ...REMINDER_KEYS];
   const before = Object.fromEntries(keys.map((key) => [key, storage.getItem(key)]));
   const write = (key, value) => value === null ? storage.removeItem(key) : storage.setItem(key, value);
