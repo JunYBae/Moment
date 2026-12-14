@@ -1,0 +1,145 @@
+import { useEffect, useMemo, useState } from 'react';
+import {useRef} from 'react';
+import Finder from '../features/layout/Finder.jsx';
+import {checklist,syncChecks} from '../features/notion/links.mjs';
+import useNotionWorkspace from '../features/notion/useNotionWorkspace.js';
+import {expandEvents} from '../features/events/recurrence.mjs';
+import Home from '../features/home/Home.jsx';
+import Notion from '../features/notion/Notion.jsx';
+import Navigation from '../features/layout/Navigation.jsx';
+import Sidebar from '../features/layout/Sidebar.jsx';
+import CalendarPanel from '../features/calendar/CalendarPanel.jsx';
+import useCalendarWorkspace from '../features/calendar/useCalendarWorkspace.js';
+import EventDialog from '../features/events/EventDialog.jsx';
+import useEvents from '../features/events/useEvents.js';
+import CategoryManager from '../features/categories/CategoryManager.jsx';
+import SettingsDialog from '../features/settings/SettingsDialog.jsx';
+import useTheme from '../features/settings/useTheme.js';
+import { resolveTheme } from '../features/settings/themes.mjs';
+import useSnoozeMinutes from '../features/settings/useSnoozeMinutes.js';
+import useDesktopWidget from '../features/settings/useDesktopWidget.js';
+import { DEFAULT_CATEGORIES } from '../features/categories/defaults.js';
+import { read } from '../shared/storage.js';
+import { STORAGE_KEYS } from '../shared/storageKeys.mjs';
+
+export default function App() {
+  const { theme, setTheme, accent, setAccent } = useTheme();
+  const { snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume } = useSnoozeMinutes();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [categories, setCategories] = useState(() => {
+    const stored = read(STORAGE_KEYS.categories, null);
+    return Array.isArray(stored) && stored.some((item) => item.id === 'violet') ? stored : DEFAULT_CATEGORIES;
+  });
+  const [managingCategories, setManagingCategories] = useState(false);
+  const [highlightedCategory, setHighlightedCategory] = useState(null);
+  const [page, setPage] = useState('calendar');
+  const [dialog, setDialog] = useState(null);
+  const { events, setEvents, saveEvent, deleteEvent, toggleEvent, undo, restore, setUndo, saveError } = useEvents({ setDialog });
+  const [now, setNow] = useState(() => new Date());
+  const [categoryError,setCategoryError]=useState(false);
+  useEffect(() => {try{localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));setCategoryError(false)}catch{setCategoryError(true)}}, [categories]);
+  const widget = useDesktopWidget(events, categories, theme);
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  const calendar = useCalendarWorkspace({ events, now, page, setEvents, setDialog });
+  const workspace=useNotionWorkspace();
+  const [request,setRequest]=useState(null);
+  const [finder,setFinder]=useState('');
+  const [toast,setToast]=useState('');
+  const previous=useRef(events);
+  const linkedPages=useMemo(()=>new Map(workspace.pages.map(p=>[p.id,p])),[workspace.pages]);
+  function openPage(id){setDialog(null);setPage('notion');setRequest({id})}
+  function addTask(title,extra={}){
+    saveEvent({title,date:null,start:null,end:null,color:'violet',done:false,...extra});
+    setToast('TODO에 추가했습니다');
+  }
+  useEffect(()=>{if(toast){const id=setTimeout(()=>setToast(''),2500);return ()=>clearTimeout(id)}},[toast]);
+  useEffect(()=>{
+    const linked=events.filter(e=>e.blockId&&e.pageId&&!e.recurrence);
+    const edits=new Map(), toggles=new Map();
+    const lists=new Map();
+    for(const e of linked){
+      const p=linkedPages.get(e.pageId);
+      if(!p)continue;
+      if(!lists.has(p.id))lists.set(p.id,new Map(checklist(p).map(item=>[item.id,item])));
+      const b=lists.get(p.id).get(e.blockId);
+      if(!b||b.done===Boolean(e.done))continue;
+      const old=previous.current.find(i=>i.id===e.id);
+      if(old&&old.done!==e.done){
+        if(!edits.has(p.id))edits.set(p.id,new Map());
+        edits.get(p.id).set(b.id,Boolean(e.done));
+      }else toggles.set(e.id,b.done);
+    }
+    previous.current=events;
+    if(edits.size) workspace.commit(pages=>pages.map(p=>edits.has(p.id)?{...p,blocks:syncChecks(p.blocks,edits.get(p.id))}:p));
+    if(toggles.size)setEvents(items=>items.map(e=>toggles.has(e.id)?{...e,done:toggles.get(e.id)}:e));
+  },[events,workspace.pages]);
+  useEffect(()=>{
+    function keys(e){
+      if(dialog||settingsOpen||managingCategories||finder)return;
+      if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='f'){e.preventDefault();setFinder('search')}
+    }
+    window.addEventListener('keydown',keys);
+    const unsubscribe=window.moment?.onAction?.(({type,date,id,title,layout})=>{
+      if(type==='layout'){
+        widget.setWidgetLayout(layout);
+      }else if(type==='detail'&&!dialog&&!settingsOpen&&!managingCategories){
+        const item=expandEvents(events,[date]).find(e=>e.id===id);
+        if(item){setFinder('');setDialog(item)}
+      }else if(type==='toggle'){
+        const event=expandEvents(events,[date]).find(e=>e.id===id);
+        if(event)toggleEvent(event);
+      }else if(type==='add'){
+        saveEvent({title,date,allDay:true,endDate:date,start:null,end:null,done:false,color:'violet'});
+      }else if(!dialog&&!settingsOpen&&!managingCategories) {
+        if(type==='quick')setFinder('quick');
+        if(type==='date'){calendar.showToday();calendar.panel.setAnchor(new Date(date+'T12:00:00'));calendar.panel.setView('1일');setPage('calendar')}
+      }
+    });
+    return ()=>{window.removeEventListener('keydown',keys);unsubscribe?.()};
+  });
+  const colors = useMemo(() => new Map([...categories].reverse().map(({ id, color }) => [id, color])), [categories]);
+  const colorFor = (id) => colors.get(id) || colors.get('violet');
+  const isDimmed = (event) => highlightedCategory && (event.color || 'violet') !== highlightedCategory;
+  const calendarActions = { colorFor, isDimmed, setDialog, toggleEvent };
+
+  function saveCategories(next) {
+    const validIds = new Set(next.map((category) => category.id));
+    setEvents((current) => current.map((event) => {
+      const exceptions = event.exceptions && Object.fromEntries(Object.entries(event.exceptions).map(([date, override]) => [date, override.color && !validIds.has(override.color) ? { ...override, color: 'violet' } : override]));
+      return { ...event, color: validIds.has(event.color) ? event.color : 'violet', ...(exceptions ? { exceptions } : {}) };
+    }));
+    setHighlightedCategory((current) => validIds.has(current) ? current : null);
+    setCategories(next);
+    setManagingCategories(false);
+  }
+
+  return <div className="app-shell">
+    <div className={`workspace ${page === 'calendar' ? '' : 'workspace-single'}`}>
+      <Navigation setFinder={setFinder} page={page} setPage={setPage} categories={categories} setCategories={setCategories} highlightedCategory={highlightedCategory} setHighlightedCategory={setHighlightedCategory} setManagingCategories={setManagingCategories} onOpenSettings={() => setSettingsOpen(true)} />
+      {page === 'home' && <Home pages={workspace.pages} openPage={openPage} openEvent={setDialog} toggle={toggleEvent} add={()=>setFinder("quick")} events={events} now={now}
+        onOpenToday={() => { calendar.showToday(); setPage('calendar'); }}
+        onOpenInbox={() => { calendar.showInbox(); setPage('calendar'); }} />}
+      {page === 'calendar' && <>
+        <Sidebar {...calendar.sidebar} {...calendarActions} />
+        <CalendarPanel {...calendar.panel} {...calendarActions} />
+      </>}
+      <Notion workspace={workspace} request={request} connections={{backup:()=>setSettingsOpen("backup"),events,open:setDialog,create:p=>setDialog({title:p.title,date:null,color:'violet',done:false,pageId:p.id}),send:(p,b)=>addTask(b.title,{pageId:p.id,blockId:b.id,done:b.done})}} hidden={page !== 'notion'} mode={resolveTheme(theme).mode} />
+    </div>
+    {finder && <Finder key={finder} quick={finder==='quick'} events={events} pages={workspace.pages} openPage={openPage} openEvent={setDialog} save={addTask} close={()=>setFinder('')}/>}
+    {(saveError||categoryError||workspace.saveFailed)?<div className="moment-toast" role="alert">저장 실패 · 공간을 확인하세요 <button onClick={()=>{setEvents([...events]);setCategories([...categories]);workspace.retry()}}>다시 저장</button></div>
+      :toast?<div role="status" className="moment-toast">{toast}</div>:undo&&<div className="moment-toast">일정을 삭제했습니다 <button onClick={restore}>실행 취소</button><button onClick={()=>setUndo(null)}>닫기</button></div>}
+    {dialog && <EventDialog sound={sound && volume > 0} pages={workspace.pages} openPage={openPage} key={dialog.id || 'new'} initial={dialog} series={dialog.seriesId ? events.find((event) => event.id === dialog.seriesId) : null} categories={categories} managingCategories={managingCategories} onManageCategories={() => setManagingCategories(true)} onClose={() => setDialog(null)} onSave={saveEvent} onDelete={deleteEvent} />}
+    {managingCategories && <CategoryManager categories={categories} addNew={managingCategories === 'add'} onClose={() => setManagingCategories(false)} onSave={saveCategories} />}
+    {settingsOpen && <SettingsDialog accent={accent} setAccent={setAccent} volume={volume} setVolume={setVolume} sound={sound} setSound={setSound} showBackup={settingsOpen==="backup"} unsaved={saveError||categoryError||workspace.saveFailed} theme={theme} setTheme={setTheme} snoozeMinutes={snoozeMinutes} setSnoozeMinutes={setSnoozeMinutes} {...widget} onClose={() => setSettingsOpen(false)} />}
+  </div>;
+}

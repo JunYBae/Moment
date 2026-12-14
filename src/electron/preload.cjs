@@ -1,0 +1,25 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('moment', {
+  onAction: callback => {
+    const listener=(_,action)=>callback(action);
+    ipcRenderer.on('moment:action',listener);
+    return ()=>ipcRenderer.removeListener('moment:action',listener);
+  },
+  previewReminder: () => ipcRenderer.invoke('reminders:preview'),
+  setReminderSound: (enabled,volume) => ipcRenderer.send('reminders:sound',enabled,volume),
+  syncReminderEvents: (events, previousSeen) => ipcRenderer.send('reminders:sync', events, previousSeen),
+  syncTheme: (theme,accent) => ipcRenderer.send('theme:sync', theme,accent),
+  syncSnoozeMinutes: (minutes) => ipcRenderer.send('snooze:sync', minutes),
+  saveOriginal: (url,name)=>ipcRenderer.invoke('media:save',url,name),
+  startFile: type=>ipcRenderer.invoke('media:start',type),
+  appendFile: (id,chunk)=>ipcRenderer.invoke('media:append',id,chunk),
+  finishFile: (id,size)=>ipcRenderer.invoke('media:finish',id,size),
+  stageBackup: ()=>ipcRenderer.invoke('backup:stage'),
+  cancelBackup: ()=>ipcRenderer.invoke('backup:cancel'),
+  exportBackup: (content) => ipcRenderer.invoke('backup:export', content),
+  chooseBackup: () => ipcRenderer.invoke('backup:choose'),
+  resetReminders: () => ipcRenderer.invoke('backup:reset-reminders'),
+  syncWidget: (enabled, events, categories, layout, palette) => ipcRenderer.send('widget:sync', enabled, events, categories, layout, palette),
+  onWidgetHidden: (callback) => { const listener = () => callback(); ipcRenderer.on('widget:hidden', listener); return () => ipcRenderer.removeListener('widget:hidden', listener); },
+});

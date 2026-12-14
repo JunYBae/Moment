@@ -1,0 +1,12 @@
+# Moment 1.0.0 화면
+
+예시 일정과 문서로 촬영했습니다. 위젯과 알림은 동일한 화면 코드에 예시 데이터를 전달해 표시했습니다.
+
+| 기능 | 스크린샷 |
+| --- | --- |
+| 홈 | [다크](dashboard.jpg) · [라이트](light.jpg) |
+| 일정 | [주간](calendar.jpg) · [작업주](workweek.png) · [TODO](todo.jpg) · [일정 편집](edit.jpg) |
+| 분류와 검색 | [카테고리](categories.jpg) · [통합 검색](search.jpg) |
+| 문서 | [편집기](notion-editor.jpg) · [보드](notion-board.jpg) |
+| 설정 | [환경 설정](settings.jpg) · [전체 백업](backup.jpg) |
+| 바탕화면 | [월간](widget-month.png) · [목록](widget-list.png) · [좁은 창](widget-small.png) · [알림](reminder.png) |

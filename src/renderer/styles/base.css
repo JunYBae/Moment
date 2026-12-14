@@ -1,0 +1,7 @@
+:root{font-family:'DM Sans','Noto Sans KR',system-ui,sans-serif;color:#eceef0;background:#222629;font-synthesis:none;font-size:14px}
+*{box-sizing:border-box}body{margin:0;min-width:720px}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a988ef;outline-offset:2px}
+button{color:inherit} .app-shell{height:100vh;min-height:550px;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 23px;background:#292e31;border-bottom:1px solid #373a3d}.brand,.top-right{display:flex;align-items:center;gap:10px}.brand{letter-spacing:-.3px}.brand strong{font-size:15px;letter-spacing:.1px}.brand-mark{color:#c7b0f2;display:grid;place-items:center}.brand-divider{height:15px;width:1px;background:#4a4d50;margin:0 4px}.brand-subtitle,.top-right{font-size:11px;color:#919597}.top-right{gap:8px}.status-dot,.hint-dot{width:6px;height:6px;background:#a9d9c3;border-radius:50%}.avatar{width:26px;height:26px;border-radius:50%;background:#5a5271;color:#eae0fb;display:grid;place-items:center;margin-left:12px;font-weight:700}
+/* Keep scrolling available without displaying scrollbars. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

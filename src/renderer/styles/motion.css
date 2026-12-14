@@ -1,0 +1,69 @@
+/* Shared motion: short entrances and feedback without moving calendar geometry. */
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes menu-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sidebar, .calendar-panel, .home-panel {
+  animation: panel-enter 220ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.dialog-backdrop { animation: backdrop-enter 160ms ease-out; }
+.dialog-backdrop > .dialog { animation: dialog-enter 220ms cubic-bezier(.2, .7, .2, 1); }
+.category-menu, .search-input { animation: menu-enter 160ms ease-out; }
+
+.rail-button, .rail-add, .rail-category, .icon-button,
+.tabs button, .view-switch button, .today-button, .new-event-button,
+.primary-button, .secondary-button, .delete-button, .schedule-toggle,
+.add-task, .theme-option, .data-actions button, .category-picker-trigger {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+
+.home-summary-card {
+  transition: background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+.check-box, .calendar-check, .editor-checkbox {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.task-row.draggable { transition: background-color 160ms ease, opacity 160ms ease; }
+.calendar-event, .all-day-event, .month-event {
+  transition: filter 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+.all-day-event:hover, .all-day-event:focus-visible, .month-event:hover, .month-event:focus-visible {
+  filter: brightness(1.12);
+}
+
+/* Do not translate draggable events or animate their time/size while dragging. */
+@media (hover: hover) {
+  .home-summary-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #0002; }
+  .new-event-button:hover, .primary-button:hover { transform: translateY(-1px); }
+}
+.new-event-button:active, .primary-button:active, .home-summary-card:active { transform: scale(.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .home-summary-card:hover, .new-event-button:hover, .primary-button:hover,
+  .new-event-button:active, .primary-button:active, .home-summary-card:active { transform: none; }
+}

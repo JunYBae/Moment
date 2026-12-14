@@ -1,0 +1,30 @@
+import { useLayoutEffect, useState } from 'react';
+import { loadSnoozeMinutes, saveSnoozeMinutes } from './snoozeSettings.mjs';
+
+import { DEFAULT_VOLUME, isVolume } from './preferences.mjs';
+import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
+
+export default function useSnoozeMinutes() {
+  const [volume, setVolume] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.volume);
+      return isVolume(saved) ? Number(saved) : DEFAULT_VOLUME;
+    } catch { return DEFAULT_VOLUME; }
+  });
+  const [sound, setSound] = useState(() => {
+    try { return localStorage.getItem(STORAGE_KEYS.reminderSound) !== 'false'; } catch { return true; }
+  });
+  useLayoutEffect(() => {
+    window.moment?.setReminderSound?.(sound,volume);
+    try { localStorage.setItem(STORAGE_KEYS.volume, String(volume)); } catch { /* Session only */ }
+    try { localStorage.setItem(STORAGE_KEYS.reminderSound, String(sound)); } catch { /* Session only. */ }
+  }, [sound,volume]);
+  const [snoozeMinutes, setSnoozeMinutes] = useState(() => {
+    try { return loadSnoozeMinutes(localStorage); } catch { return 5; }
+  });
+  useLayoutEffect(() => {
+    try { saveSnoozeMinutes(localStorage, snoozeMinutes); } catch { /* Keep the setting for this session. */ }
+    window.moment?.syncSnoozeMinutes?.(snoozeMinutes);
+  }, [snoozeMinutes]);
+  return { snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume };
+}

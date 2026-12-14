@@ -1,0 +1,22 @@
+.category-backdrop { z-index: 20; }
+.category-dialog { max-height: min(700px, calc(100vh - 40px)); display: flex; flex-direction: column; }
+.category-dialog form { min-height: 0; overflow: auto; }
+.category-description { color: #9b9fa3; font-size: 12px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.category-list { display: flex; flex-direction: column; gap: 9px; }
+.category-row { display: flex; gap: 9px; align-items: center; }
+.category-row .category-color-input { padding: 3px; width: 42px; height: 42px; flex: none; cursor: pointer; }
+.category-row .category-name-input { min-width: 0; flex: 1; }
+.category-delete:disabled { opacity: .28; cursor: not-allowed; }
+.category-add { align-self: flex-start; display: flex; align-items: center; gap: 5px; color: #cbb2ec; border: 0; background: none; padding: 4px 0; font-size: 12px; }
+.category-choices { display: flex; flex-wrap: wrap; gap: 7px; max-height: 110px; overflow: auto; }
+.category-choice { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #3a3c40; border-radius: 6px; color: #b4b5b8; background: #1b1d1f; font-size: 11px; }
+.category-choice.selected { color: #f3eef8; border-color: #b79ad8; background: #38303f; }
+.category-swatch { width: 10px; height: 10px; flex: none; border-radius: 50%; }
+.category-manage-link { margin-top: 9px; border: 0; padding: 3px 0; background: none; color: #c0a4e1; font-size: 11px; }
+.rail-categories { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; overflow: auto; min-height: 0; padding: 0 0 6px; }
+.rail-category { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 7px; background: transparent; }
+.rail-category:hover { background: #ffffff0c; }
+.rail-category.selected { background: #ffffff12; }
+.rail-categories .rail-add { flex: none; margin-top: 3px; }
+.task-row.category-dimmed, .calendar-event.category-dimmed, .month-event.category-dimmed, .drag-preview.category-dimmed { opacity: .32; }
+.task-row.category-dimmed:focus-within, .calendar-event.category-dimmed:focus-within, .month-event.category-dimmed:focus-visible { opacity: .75; }

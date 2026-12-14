@@ -1,0 +1,17 @@
+@media (max-width: 1050px) {
+  .workspace { --rail-width: 128px; --sidebar-width: 250px; }
+  .sidebar { padding: 22px 17px; }
+  .calendar-toolbar { padding: 0 16px; }
+  .date-nav { gap: 8px; }
+  .view-switch button { padding: 7px; }
+  .brand-subtitle, .brand-divider { display: none; }
+}
+
+@media (max-width: 800px) {
+  .workspace { --rail-width: 120px; --sidebar-width: 210px; }
+  .toolbar-actions { gap: 6px; }
+  .new-event-button span { display: none; }
+  .calendar-toolbar { flex-wrap: wrap; height: auto; min-height: 100px; padding: 12px; }
+  .calendar-hint { display: none; }
+  .top-right { font-size: 0; }
+}

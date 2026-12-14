@@ -1,0 +1,40 @@
+name: Windows release draft
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'JunYBae/Moment' && github.event.repository.private == false
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify tag
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and package version differ' }
+      - run: npm ci
+      - run: npm test
+      - name: Enable installed updates in public builds
+        run: npm pkg set momentUpdates=true --json
+      - run: npm run dist:win
+      - run: ./scripts/stage-release.ps1
+      - name: Create draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $files = Get-ChildItem -LiteralPath "release/$tag" -File
+          $notes = $files | Where-Object Extension -eq '.md'
+          $assets = @($files | Where-Object Extension -ne '.md' | ForEach-Object FullName)
+          if ($assets.Count -ne 5) { throw 'Unexpected asset count' }
+          gh release create $tag --verify-tag --draft --title "Moment $tag" --notes-file $notes.FullName @assets

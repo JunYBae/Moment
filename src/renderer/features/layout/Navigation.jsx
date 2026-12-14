@@ -1,0 +1,41 @@
+import CategoryMark from '../categories/CategoryMark.jsx';
+import { useRef, useState } from 'react';
+import Icon from '../../components/Icon.jsx';
+import { moveCategory } from '../categories/order.mjs';
+
+const pages = [
+  { id: 'home', label: '홈', icon: 'home' },
+  { id: 'calendar', label: '캘린더', icon: 'calendar' },
+  { id: 'notion', label: '노션', icon: 'note' },
+];
+
+export default function Navigation({ setFinder, page, setPage, categories, setCategories, highlightedCategory, setHighlightedCategory, setManagingCategories, onOpenSettings }) {
+  const categoryDrag = useRef(null);
+  const [dropCategory, setDropCategory] = useState(null);
+  function clearCategoryDrag() { categoryDrag.current = null; setDropCategory(null); }
+  return (
+      <aside className="rail" aria-label="왼쪽 메뉴">
+        <nav className="rail-main" aria-label="페이지 이동">
+          {pages.map(({ id, label, icon }) => (
+            <button key={id} type="button" className={`rail-button ${page === id ? 'active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>
+              <Icon name={icon} />
+              <span>{label}</span>
+            </button>
+          ))}
+          <button className="rail-button" title="Ctrl+Shift+F" onClick={()=>setFinder('search')}><Icon name="search"/>통합 검색</button>
+          <button className="rail-button" title="Ctrl+Alt+M" onClick={()=>setFinder('quick')}><Icon name="plus"/>빠른 추가</button>
+        </nav>
+        {page === 'calendar' && <>
+          <div className="rail-rule" />
+          <button className="category-manage" onClick={() => setManagingCategories(true)} aria-label="카테고리 관리">
+            카테고리 <Icon name="settings" size={14} />
+          </button>
+          <div className="rail-categories" role="group" aria-label="카테고리">
+          {categories.map((category) => <button key={category.id} type="button" draggable className={`rail-category ${highlightedCategory === category.id ? 'selected' : ''} ${dropCategory === category.id ? 'category-drop-target' : ''}`} title={`${category.name} 일정 강조 · 끌어서 순서 변경`} aria-label={`${category.name} 일정 강조`} aria-pressed={highlightedCategory === category.id} onClick={() => setHighlightedCategory((current) => current === category.id ? null : category.id)} onDragStart={(event) => { categoryDrag.current = category.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', category.id); }} onDragOver={(event) => { if (categoryDrag.current && categoryDrag.current !== category.id) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDropCategory(category.id); } }} onDrop={(event) => { const sourceId = categoryDrag.current; if (!sourceId) return; event.preventDefault(); setCategories((current) => moveCategory(current, sourceId, category.id)); clearCategoryDrag(); }} onDragEnd={clearCategoryDrag}><CategoryMark category={category} /><span className="rail-category-name">{category.name}</span></button>)}
+          <button type="button" className="rail-add" aria-label="카테고리 추가" title="카테고리 추가" onClick={() => setManagingCategories('add')}><Icon name="plus" /></button>
+          </div>
+        </>}
+        <button type="button" className="rail-button rail-settings" aria-label="설정" title="설정" onClick={onOpenSettings}><Icon name="settings" /></button>
+      </aside>
+  );
+}
