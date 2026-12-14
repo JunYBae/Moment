@@ -10,6 +10,7 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'moment-alert-test-'));
   const app = new EventEmitter();
+  app.isPackaged = true;
   const ipcMain = new EventEmitter();
   const handlers = new Map();
   ipcMain.handle = (name, handler) => handlers.set(name,handler);

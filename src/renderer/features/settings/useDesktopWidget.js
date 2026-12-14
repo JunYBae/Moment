@@ -6,7 +6,7 @@ function widgetSetting(key) {
 }
 
 export default function useDesktopWidget(events, categories, palette) {
-  const [widgetEnabled, setWidgetEnabled] = useState(() => widgetSetting(STORAGE_KEYS.widget) !== 'false');
+  const [widgetEnabled, setWidgetEnabled] = useState(() => (widgetSetting(STORAGE_KEYS.widget) ?? String(!window.moment?.development)) === 'true');
   const [widgetLayout, setWidgetLayout] = useState(() => widgetSetting(STORAGE_KEYS.widgetLayout) === 'calendar' ? 'calendar' : 'list');
 
   useEffect(() => {

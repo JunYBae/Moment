@@ -74,7 +74,8 @@ window.reminderOverlay.onUpdate((reminders) => {
     const header = document.createElement('div');
     header.className = 'reminder-header';
     const label = document.createElement('span');
-    label.textContent = preview ? '모먼트 · 미리보기' : reminder.kind === 'started' ? '모먼트 · 일정 시작' : '모먼트 · 사전 알림';
+    const name = window.reminderOverlay.development ? 'Moment Dev' : '모먼트';
+    label.textContent = name + ' · ' + (preview ? '미리보기' : reminder.kind === 'started' ? '일정 시작' : '사전 알림');
     header.append(label);
     card.setAttribute('role', 'status');
 

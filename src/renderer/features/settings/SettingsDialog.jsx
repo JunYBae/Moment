@@ -69,7 +69,7 @@ export default function SettingsDialog({ accent, setAccent, volume, setVolume, s
 
   return <div className="dialog-backdrop settings-backdrop" onMouseDown={busy?undefined:onClose}>
     <section className="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" onMouseDown={(event) => event.stopPropagation()}>
-      <div className="settings-heading"><div><span className="settings-overline">SETTINGS</span><h2 id="settings-title">설정</h2></div><button type="button" className="icon-button" disabled={busy} aria-label="닫기" onClick={onClose}><Icon name="close" /></button></div>
+      <div className="settings-heading"><div><span className="settings-overline">{window.moment?.version ? (window.moment.development ? 'Moment Dev · 개발' : '모먼트 · 배포') + ' v' + window.moment.version : 'SETTINGS'}</span><h2 id="settings-title">설정</h2></div><button type="button" className="icon-button" disabled={busy} aria-label="닫기" onClick={onClose}><Icon name="close" /></button></div>
       <nav className="settings-jump" aria-label="설정 바로가기">
         {['테마','강조색','위젯','일정 알림','전체 백업'].map((title,i)=><button type="button" key={title}
           onClick={e=>{const section=e.currentTarget.closest('section').querySelectorAll('.settings-section')[i];section.scrollIntoView({block:'start'});section.querySelector('button,select')?.focus({preventScroll:true})}}>{title}</button>)}
