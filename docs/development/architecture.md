@@ -1,6 +1,6 @@
 # 실행 구조
 
-[package.json](../../package.json)의 Electron 진입점은 [main.cjs](../../src/electron/main.cjs)입니다. 개발 모드에서는 로컬 Vite 서버를, 빌드 모드에서는 `dist/index.html`을 엽니다. 개발 모드와 설치형이 동시에 열리지 않도록 단일 인스턴스 잠금을 사용합니다. 다른 버전이 트레이에 남아 있으면 그 창이 다시 표시될 수 있습니다.
+[package.json](../../package.json)의 Electron 진입점은 [main.cjs](../../src/electron/main.cjs)입니다. 개발 모드에서는 로컬 Vite 서버를, 빌드 모드에서는 `dist/index.html`을 엽니다. 설치형과 무설치형은 기존 moment 프로필을 유지합니다. 개발 서버와 npm start는 moment-dev 프로필과 단일 인스턴스 잠금을 공유합니다. 기존 개발 데이터는 자동 복사하지 않습니다. 개발 위젯은 기본으로 꺼져 있고 활성화하면 왼쪽에 표시됩니다. 설정 상단에서 모드와 앱 버전을 확인합니다.
 
 ## 렌더러
 

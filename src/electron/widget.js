@@ -97,7 +97,7 @@ function render() {
   switcher.textContent=layout==='calendar'?'목록':'달력';
   switcher.title=switcher.textContent+' 보기로 전환';
   root.dataset.layout = layout;
-  document.querySelector('#title').textContent = '모먼트';
+  document.querySelector('#title').textContent = window.desktopWidget.development ? 'Moment Dev' : '모먼트';
   dateLabel.textContent = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(date));
   calendar.hidden = layout !== 'calendar';
   if (layout !== 'calendar' || !payload.calendar) {

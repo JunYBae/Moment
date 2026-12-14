@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('moment', {
+  development: process.argv.includes('--moment-dev'),
+  version: process.argv.find(arg => arg.startsWith('--moment-version='))?.split('=')[1],
   onAction: callback => {
     const listener=(_,action)=>callback(action);
     ipcRenderer.on('moment:action',listener);

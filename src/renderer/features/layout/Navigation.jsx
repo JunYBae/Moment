@@ -23,7 +23,7 @@ export default function Navigation({ setFinder, page, setPage, categories, setCa
             </button>
           ))}
           <button className="rail-button" title="Ctrl+Shift+F" onClick={()=>setFinder('search')}><Icon name="search"/>통합 검색</button>
-          <button className="rail-button" title="Ctrl+Alt+M" onClick={()=>setFinder('quick')}><Icon name="plus"/>빠른 추가</button>
+          <button className="rail-button" title={window.moment?.development ? 'Ctrl+Alt+Shift+M' : 'Ctrl+Alt+M'} onClick={()=>setFinder('quick')}><Icon name="plus"/>빠른 추가</button>
         </nav>
         {page === 'calendar' && <>
           <div className="rail-rule" />

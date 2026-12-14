@@ -7,7 +7,7 @@
   <a href="docs/releases/release-1.0.0.md"><img alt="Moment 1.0.0" src="https://img.shields.io/badge/Moment-1.0.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
-  <a href=".github/workflows/windows-release.yml"><img alt="CI 공개 태그 전용" src="https://img.shields.io/badge/CI-public%20tags%20only-49628d"></a>
+  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
 </p>
 <p align="center">
   <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-27374D?logo=electron">
@@ -75,7 +75,7 @@ npm run dev
 | `npm start` | 마지막으로 빌드한 화면을 Electron에서 실행 |
 | `npm run dist:win` | 설치형과 무설치형을 `release/build/`에 생성 |
 
-예전 UI가 보이면 트레이에서 실행 중인 모먼트를 종료한 뒤 `npm run dev`를 실행합니다. 앱은 한 번에 한 인스턴스만 실행하며, 개발 서버는 `127.0.0.1:5173`을 사용합니다. 실행 직후 **홈**을 선택해 대시보드를 확인하세요.
+개발 실행과 로컬 빌드 미리보기는 **Moment Dev** 프로필을 공유합니다. 설치형과 동시에 실행할 수 있습니다. 개발용 빠른 추가는 **Ctrl+Alt+Shift+M**입니다. 다른 개발 창이 트레이에 남아 있다면 종료하고 다시 실행하세요.
 
 ## 문서와 라이선스
 

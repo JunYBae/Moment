@@ -18,9 +18,17 @@ function filterEvents(events) {
     && (!item.date || typeof item.date === 'string'));
 }
 
-app.setPath('userData', path.join(app.getPath('appData'), 'moment'));
-app.setName('모먼트');
-if (process.platform === 'win32') app.setAppUserModelId('app.moment.desktop');
+const { runtimeProfile } = require('./profile.cjs');
+const profile = runtimeProfile(app.getPath('appData'), app.isPackaged, process.argv);
+const additionalArguments = [
+  '--moment-version=' + require('../../package.json').version,
+  ...(profile.dev ? ['--moment-dev'] : []),
+];
+// Resolve all persistent paths before creating a session or taking the profile lock.
+app.setPath('userData', profile.directory);
+app.setPath('sessionData', profile.directory);
+app.setName(profile.name);
+if (process.platform === 'win32') app.setAppUserModelId(profile.appId);
 
 let mainWindow = null;
 let tray = null;
@@ -70,7 +78,7 @@ function refreshWidget() {
 function widgetBounds(layout, workArea, previous) {
   const width = Math.max(300, Math.min(layout === 'calendar' ? 720 : 350, workArea.width));
   const height = Math.max(300, Math.min(layout === 'calendar' ? 600 : 470, workArea.height));
-  const preferredX = previous ? previous.x + previous.width - width : workArea.x + workArea.width - width - 24;
+  const preferredX = previous ? previous.x + previous.width - width : profile.dev ? workArea.x + 24 : workArea.x + workArea.width - width - 24;
   const preferredY = previous ? previous.y : workArea.y + Math.floor((workArea.height - height) / 2);
   return { x: Math.max(workArea.x, Math.min(preferredX, workArea.x + workArea.width - width)), y: Math.max(workArea.y, Math.min(preferredY, workArea.y + workArea.height - height)), width, height };
 }
@@ -82,7 +90,7 @@ function showWidget() {
     widgetWindow = new BrowserWindow({
       ...bounds, minWidth: 300, minHeight: 300,
       show: false, frame: false, transparent: true, skipTaskbar: true, resizable: true,
-      webPreferences: { preload: path.join(__dirname, 'widget-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+      webPreferences: { additionalArguments, preload: path.join(__dirname, 'widget-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     const currentWindow = widgetWindow;
     currentWindow.webContents.once('did-finish-load', () => {
@@ -113,9 +121,9 @@ function quickEntry() {
 function createTray() {
   try {
     tray = new Tray(appIcon);
-    tray.setToolTip('모먼트');
+    tray.setToolTip(profile.name);
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: '모먼트 열기', click: showMainWindow },
+      { label: profile.name + ' 열기', click: showMainWindow },
       { label: '빠른 추가', click: quickEntry },
       { type: 'separator' },
       { label: '종료', click: () => { isQuitting = true; app.quit(); } },
@@ -141,7 +149,7 @@ function refreshReminderWindow() {
   const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
   const windowWidth = Math.min(440, width - 24);
   const windowHeight = Math.min(height - 24, activeReminders.size * 148);
-  reminderWindow.setBounds({ x: x + width - windowWidth - 12, y: y + 12, width: windowWidth, height: windowHeight });
+  reminderWindow.setBounds({ x: profile.dev ? x + 12 : x + width - windowWidth - 12, y: y + 12, width: windowWidth, height: windowHeight });
   if (reminderWindowReady) {
     const cards = [...activeReminders.values()].reverse();
     reminderWindow.webContents.send('reminders:display', cards.map(({ key, title, time, endTime, start, end, kind }) => ({ key, title, time, endTime, start, end, kind, snoozeMinutes: currentSnoozeMinutes, volume:reminderVolume, chime: pendingChime && soundEnabled && reminderVolume > 0 })));
@@ -219,7 +227,7 @@ function ensureReminderWindow() {
     resizable: false,
     movable: false,
     fullscreenable: false,
-    webPreferences: {
+    webPreferences: { additionalArguments,
       preload: path.join(__dirname, 'reminder-preload.cjs'),
       autoplayPolicy: 'no-user-gesture-required',
       backgroundThrottling: false,
@@ -259,9 +267,9 @@ function createWindow() {
   const window = new BrowserWindow({
     width: 1300, minWidth: 760, minHeight: 610,
     height: 1000,
-    title: '모먼트',
+    title: profile.name,
     icon: appIcon,
-    webPreferences: {
+    webPreferences: { additionalArguments,
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -269,6 +277,7 @@ function createWindow() {
     },
   });
   mainWindow = window;
+  if (profile.dev) window.on('page-title-updated', event => event.preventDefault());
   window.webContents.setWindowOpenHandler(({ url }) => {
     try {
       const target = new URL(url);
@@ -290,7 +299,7 @@ function createWindow() {
     if (process.platform !== 'darwin') app.quit();
   });
 
-  if (process.argv.includes('--dev')) {
+  if (profile.useServer) {
     window.loadURL('http://127.0.0.1:5173');
   } else {
     window.loadFile(path.join(__dirname, '../../dist/index.html'));
@@ -487,7 +496,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     const stop = startUpdates(autoUpdater, dialog, () => { isQuitting = true; });
     app.once('before-quit', stop);
   }
-  if(globalShortcut && !globalShortcut.register('Control+Alt+M',quickEntry)) console.warn('Ctrl+Alt+M 단축키가 사용 중입니다.');
+  if(globalShortcut && !globalShortcut.register(profile.shortcut, quickEntry)) console.warn(profile.shortcut + ' 단축키가 사용 중입니다.');
   app.on('activate', () => {
     if (!mainWindow) createWindow();
   });
@@ -495,7 +504,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
-  globalShortcut?.unregister('Control+Alt+M');
+  globalShortcut?.unregister(profile.shortcut);
   clearTimeout(previewTimer);
   if (scheduler) powerMonitor?.off('resume', scheduler.check);
   scheduler?.stop();
