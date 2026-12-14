@@ -2,10 +2,17 @@ import { storage } from '../../shared/storage.js';
 import { useLayoutEffect, useState } from 'react';
 import { loadSnoozeMinutes, saveSnoozeMinutes } from './snoozeSettings.mjs';
 
-import { DEFAULT_VOLUME, isVolume } from './preferences.mjs';
+import { DEFAULT_VOLUME, isReminderPosition, isVolume } from './preferences.mjs';
 import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
 
 export default function useSnoozeMinutes() {
+  const [position, setPosition] = useState(() => {
+    const saved = storage.getItem(STORAGE_KEYS.reminderPosition);
+    return isReminderPosition(saved) ? saved : window.moment?.development ? 'left' : 'right';
+  });
+  useLayoutEffect(() => {
+    window.moment?.setReminderPosition?.(position);
+  }, [position]);
   const [volume, setVolume] = useState(() => {
     try {
       const saved = storage.getItem(STORAGE_KEYS.volume);
@@ -27,5 +34,5 @@ export default function useSnoozeMinutes() {
     try { saveSnoozeMinutes(storage, snoozeMinutes); } catch { /* Keep the setting for this session. */ }
     window.moment?.syncSnoozeMinutes?.(snoozeMinutes);
   }, [snoozeMinutes]);
-  return { snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume };
+  return { position, setPosition, snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume };
 }

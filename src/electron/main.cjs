@@ -42,6 +42,7 @@ let pendingChime = false;
 let previewTimer;
 let scheduler = null;
 let currentTheme = 'dark';
+let reminderPosition = profile.dev ? 'left' : 'right';
 let currentSnoozeMinutes = 5;
 let widgetWindow = null;
 let widgetReady = false;
@@ -149,7 +150,9 @@ function refreshReminderWindow() {
   const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
   const windowWidth = Math.min(440, width - 24);
   const windowHeight = Math.min(height - 24, activeReminders.size * 148);
-  reminderWindow.setBounds({ x: profile.dev ? x + 12 : x + width - windowWidth - 12, y: y + 12, width: windowWidth, height: windowHeight });
+  const offset = reminderPosition === 'center' ? Math.round((width - windowWidth) / 2)
+    : reminderPosition === 'left' ? 12 : width - windowWidth - 12;
+  reminderWindow.setBounds({ x: x + offset, y: y + 12, width: windowWidth, height: windowHeight });
   if (reminderWindowReady) {
     const cards = [...activeReminders.values()].reverse();
     reminderWindow.webContents.send('reminders:display', cards.map(({ key, title, time, endTime, start, end, kind }) => ({ key, title, time, endTime, start, end, kind, snoozeMinutes: currentSnoozeMinutes, volume:reminderVolume, chime: pendingChime && soundEnabled && reminderVolume > 0 })));
@@ -356,6 +359,11 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   const handle=(name,fn)=>ipcMain.handle(name,(event,...args)=>{
     if(!isMainFrame(event))throw new Error('Invalid sender');
     return fn(...args);
+  });
+  ipcMain.on('reminders:position', (event, position) => {
+    if (!isMainFrame(event) || !['left', 'center', 'right'].includes(position)) return;
+    reminderPosition = position;
+    if (activeReminders.size) refreshReminderWindow();
   });
   ipcMain.on('reminders:sound', (event, enabled, volume) => {
     if (!isMainFrame(event) || typeof enabled !== 'boolean') return;

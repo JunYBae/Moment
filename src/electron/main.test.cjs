@@ -144,7 +144,14 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     const editable = { id: 'editable', title: 'Before', date, start: time, end: '23:59' };
     const source = { sender: main.webContents, senderFrame: main.webContents.mainFrame };
     ipcMain.emit('reminders:sound', source, false);
+    ipcMain.emit('reminders:position', source, 'center');
     handlers.get('reminders:preview')(source);
+    assert.equal(overlay.bounds.x, 740);
+    ipcMain.emit('reminders:position', source, 'left');
+    assert.equal(overlay.bounds.x, 12);
+    ipcMain.emit('reminders:position', source, 'bottom');
+    ipcMain.emit('reminders:position', { sender: overlay.webContents }, 'right');
+    assert.equal(overlay.bounds.x, 12);
     assert.equal(overlay.message.reminders[0].kind, 'preview');
     assert.equal(overlay.message.reminders[0].chime, false);
     t.mock.timers.tick(8000);
@@ -152,6 +159,9 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     ipcMain.emit('reminders:sound', source, true);
     ipcMain.emit('snooze:sync', source, 2);
     ipcMain.emit('reminders:sync', source, [editable], {});
+    assert.equal(overlay.bounds.x, 12);
+    ipcMain.emit('reminders:position', source, 'right');
+    assert.equal(overlay.bounds.x, 1468);
     assert.equal(overlay.message.reminders[0].title, 'Before');
     assert.equal(overlay.message.reminders[0].snoozeMinutes, 2);
     const editableKey = overlay.message.reminders[0].key;

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('moment', {
     return ()=>ipcRenderer.removeListener('moment:action',listener);
   },
   previewReminder: () => ipcRenderer.invoke('reminders:preview'),
+  setReminderPosition: position => ipcRenderer.send('reminders:position', position),
   setReminderSound: (enabled,volume) => ipcRenderer.send('reminders:sound',enabled,volume),
   syncReminderEvents: (events, previousSeen) => ipcRenderer.send('reminders:sync', events, previousSeen),
   syncTheme: (theme,accent) => ipcRenderer.send('theme:sync', theme,accent),

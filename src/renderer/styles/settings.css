@@ -44,3 +44,25 @@
 [data-theme="light"] .data-actions button { color: #614779; background: #f3edf8; border-color: #ded1e8; }
 [data-theme="light"] .data-actions button:hover { background: #e9dbf2; }
 [data-theme="light"] .settings-section .data-status { color: #72518d; }
+
+.position-picker { grid-column: 1 / -1; margin-top: 18px; }
+.position-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 10px; }
+.position-options .position-option { min-width: 0; gap: 8px 4px; padding: 10px; }
+.position-option:focus-visible { outline: 2px solid var(--plan-accent); outline-offset: 3px; }
+.position-screen {
+  flex: 0 0 100%; box-sizing: border-box; height: 68px; padding: 6px;
+  display: flex; border: 1px solid var(--plan-line); border-radius: 7px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--plan-accent) 14%, transparent), transparent),
+    linear-gradient(to top, var(--plan-line) 5px, transparent 5px);
+}
+.position-screen[data-position="center"] { justify-content: center; }
+.position-screen[data-position="right"] { justify-content: flex-end; }
+.position-screen i {
+  width: 43%; height: 19px; border-radius: 4px; background: var(--plan-accent);
+  box-shadow: 0 2px 5px #0002; opacity: .58; display: grid; align-content: center; gap: 3px;
+}
+.selected .position-screen i, .position-option:hover i { opacity: 1; }
+.position-screen i::before, .position-screen i::after {
+  content: ""; height: 2px; margin-left: 12%; border-radius: 2px; width: 65%; background: var(--plan-surface);
+}
+.position-screen i::after { width: 41%; opacity: .6; }
