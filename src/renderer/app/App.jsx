@@ -24,7 +24,7 @@ import { STORAGE_KEYS } from '../shared/storageKeys.mjs';
 
 export default function App() {
   const { theme, setTheme, accent, setAccent } = useTheme();
-  const { snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume } = useSnoozeMinutes();
+  const { position, setPosition, snoozeMinutes, setSnoozeMinutes, sound, setSound, volume, setVolume } = useSnoozeMinutes();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [categories, setCategories] = useState(() => {
     const stored = read(STORAGE_KEYS.categories, null);
@@ -140,6 +140,6 @@ export default function App() {
       :toast?<div role="status" className="moment-toast">{toast}</div>:undo&&<div className="moment-toast">일정을 삭제했습니다 <button onClick={restore}>실행 취소</button><button onClick={()=>setUndo(null)}>닫기</button></div>}
     {dialog && <EventDialog sound={sound && volume > 0} pages={workspace.pages} openPage={openPage} key={dialog.id || 'new'} initial={dialog} series={dialog.seriesId ? events.find((event) => event.id === dialog.seriesId) : null} categories={categories} managingCategories={managingCategories} onManageCategories={() => setManagingCategories(true)} onClose={() => setDialog(null)} onSave={saveEvent} onDelete={deleteEvent} />}
     {managingCategories && <CategoryManager categories={categories} addNew={managingCategories === 'add'} onClose={() => setManagingCategories(false)} onSave={saveCategories} />}
-    {settingsOpen && <SettingsDialog accent={accent} setAccent={setAccent} volume={volume} setVolume={setVolume} sound={sound} setSound={setSound} showBackup={settingsOpen==="backup"} unsaved={saveError||categoryError||workspace.saveFailed} theme={theme} setTheme={setTheme} snoozeMinutes={snoozeMinutes} setSnoozeMinutes={setSnoozeMinutes} {...widget} onClose={() => setSettingsOpen(false)} />}
+    {settingsOpen && <SettingsDialog position={position} setPosition={setPosition} accent={accent} setAccent={setAccent} volume={volume} setVolume={setVolume} sound={sound} setSound={setSound} showBackup={settingsOpen==="backup"} unsaved={saveError||categoryError||workspace.saveFailed} theme={theme} setTheme={setTheme} snoozeMinutes={snoozeMinutes} setSnoozeMinutes={setSnoozeMinutes} {...widget} onClose={() => setSettingsOpen(false)} />}
   </div>;
 }

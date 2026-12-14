@@ -3,14 +3,23 @@ import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { createBackup, parseBackup, replaceData } from './backup.mjs';
 import { THEMES } from './themes.mjs';
-import { DEFAULT_VOLUME } from './preferences.mjs';
+import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
+import { DEFAULT_VOLUME, reminderPositions } from './preferences.mjs';
 
 const swatches = [
   ['보라','#b28aee'], ['파랑','#4187ed'], ['하늘','#46b6e6'], ['청록','#14b8a6'],
   ['초록','#65b66a'], ['노랑','#eaba3f'], ['주황','#f28a46'], ['장미','#e36688'],
 ];
 
-export default function SettingsDialog({ accent, setAccent, volume, setVolume, sound, setSound, showBackup, unsaved, theme, setTheme, snoozeMinutes, setSnoozeMinutes, widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout, onClose }) {
+export default function SettingsDialog({ position, setPosition, accent, setAccent, volume, setVolume, sound, setSound, showBackup, unsaved, theme, setTheme, snoozeMinutes, setSnoozeMinutes, widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout, onClose }) {
+  const [positionError, setPositionError] = useState(false);
+  function choosePosition(id) {
+    try {
+      storage.setItem(STORAGE_KEYS.reminderPosition, id);
+      setPosition(id);
+      setPositionError(false);
+    } catch { setPositionError(true); }
+  }
   const [previewError,setPreviewError] = useState(false);
   async function preview() {
     try {
@@ -111,6 +120,21 @@ export default function SettingsDialog({ accent, setAccent, volume, setVolume, s
       <div className="settings-section snooze-settings">
         <div><h3>일정 알림</h3><p>시간이 있는 미완료 일정에 팝업을 표시합니다.</p></div>
         <button type="button" className="primary-button alarm-preview" onClick={preview}>알림 테스트</button>
+        <div className="position-picker">
+          <h3>팝업 위치</h3>
+          <div className="position-options" role="group" aria-label="팝업 위치">
+            {reminderPositions.map(({ id, label }) => (
+              <button type="button" key={id} aria-pressed={position === id}
+                className={'theme-option position-option' + (position === id ? ' selected' : '')}
+                onClick={() => choosePosition(id)}>
+                <span className="position-screen" data-position={id} aria-hidden="true"><i /></span>
+                <span className="theme-option-copy"><strong>{label}</strong></span>
+                <span className="theme-option-check" aria-hidden="true">{position === id && <Icon name="check" size={13} />}</span>
+              </button>
+            ))}
+          </div>
+          {positionError && <div role="alert">알림 위치를 저장하지 못했습니다. 다시 선택해 주세요.</div>}
+        </div>
         <div className="alarm-row">
           <span>알림음 · {sound && volume ? '소리와 팝업' : '팝업만 표시'}</span>
           <button type="button" className="all-day-toggle" role="switch" aria-label="알림음" aria-checked={sound && volume > 0} onClick={()=>{ if (!volume) setVolume(DEFAULT_VOLUME); setSound(!sound || !volume); }}><span /></button>

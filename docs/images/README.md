@@ -8,5 +8,5 @@
 | 일정 | [주간](calendar.jpg) · [작업주](workweek.png) · [TODO](todo.jpg) · [일정 편집](edit.jpg) |
 | 분류와 검색 | [카테고리](categories.jpg) · [통합 검색](search.jpg) |
 | 문서 | [편집기](notion-editor.jpg) · [보드](notion-board.jpg) |
-| 설정 | [환경 설정](settings.jpg) · [전체 백업](backup.jpg) |
+| 설정 | [환경 설정](settings.jpg) · [알림 위치](position.jpg) · [전체 백업](backup.jpg) |
 | 바탕화면 | [월간](widget-month.png) · [목록](widget-list.png) · [좁은 창](widget-small.png) · [알림](reminder.png) |

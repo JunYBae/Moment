@@ -7,6 +7,7 @@ export const STORAGE_KEYS = Object.freeze({
   theme: 'moment.theme.v1',
   accent: 'moment.accent.v1',
   volume: 'moment.volume.v1',
+  reminderPosition: 'moment.reminderPosition.v1',
   reminderSound: 'moment.reminderSound.v1',
   snoozeMinutes: 'moment.snoozeMinutes.v1',
   widget: 'moment.widget.v1',

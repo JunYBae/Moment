@@ -19,3 +19,11 @@ export function accentColors(hex, mode) {
   }
   return { fill:hex, ink, text:'#'+text.map(v=>v.toString(16).padStart(2,'0')).join('') };
 }
+
+export const reminderPositions = [
+  { id: 'left', label: '왼쪽 상단' },
+  { id: 'center', label: '중앙 상단' },
+  { id: 'right', label: '오른쪽 상단' },
+];
+
+export const isReminderPosition = value => reminderPositions.some(option => option.id === value);

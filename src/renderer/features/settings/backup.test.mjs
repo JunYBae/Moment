@@ -128,3 +128,19 @@ test('accent and volume survive backup, including mute, with strict validation a
   assert.equal(target.getItem(color),null);
   assert.equal(target.getItem(volume),null);
 });
+
+test('reminder position survives backup and old backups reset it to the profile default', () => {
+  const key = STORAGE_KEYS.reminderPosition;
+  const backup = createBackup(storage({ [key]: 'center' }));
+  const restore = () => parseBackup(JSON.stringify(backup));
+  for (const position of ['left', 'center', 'right']) {
+    backup.data[key] = position;
+    assert.equal(restore()[key], position);
+  }
+  backup.data[key] = 'bottom';
+  assert.throws(restore);
+  delete backup.data[key];
+  const target = storage({ [key]: 'left' });
+  replaceData(target, restore());
+  assert.equal(target.getItem(key), null);
+});
