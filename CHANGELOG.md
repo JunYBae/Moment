@@ -1,6 +1,6 @@
 # 변경 이력
 
-## [1.1.0](docs/releases/release-1.1.0.md) · 배포 준비
+## [1.1.0](docs/releases/release-1.1.0.md) · Windows x64
 
 - SQLite 저장 및 이전, 개발 프로필 분리, 반복 일정의 TODO 집계 수정
 - 알림 위치 선택, 오늘 날짜 테두리, 우선순위 깃발

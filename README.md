@@ -25,7 +25,14 @@
 
 ## 시작하기
 
-**1.1.0 배포 준비 중** · Windows x64에서 설치하려면 `Moment-Setup-1.1.0-x64.exe`를, 설치 없이 실행하려면 `Moment-Portable-1.1.0-x64.exe`를 사용합니다. 두 파일은 [로컬 빌드](#개발과-빌드)로 만들 수 있습니다. 기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. 처음 실행하면 기존 기록을 SQLite로 이전합니다.
+### [Moment 1.1.0 다운로드 · Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.1.0)
+
+| 사용 방식 | 릴리즈에서 받을 파일 |
+| --- | --- |
+| PC에 설치 | `Moment-Setup-1.1.0-x64.exe` |
+| 설치 없이 실행 | `Moment-Portable-1.1.0-x64.exe` |
+
+기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. 처음 실행하면 기존 기록을 SQLite로 이전합니다. 설치형과 무설치형은 같은 Windows 계정의 데이터를 공유합니다.
 
 ### [Code signing policy](CODE_SIGNING.md)
 
