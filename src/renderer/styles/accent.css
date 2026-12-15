@@ -44,7 +44,7 @@
 
 :root[data-custom-accent] :is(.empty-icon,.section-heading .task-count,.add-task>span:first-child,.footer-sparkle,.category-manage-link,.category-add,.home-kicker,.category-menu-option svg) { color:var(--accent-text) }
 :root[data-custom-accent] :is(.schedule-toggle,.repeat-weekdays button.selected,.recurrence-scope button.selected,.category-menu-option.selected,.category-picker-trigger:hover,.add-task:hover,.icon-button:hover,.rail-category:hover,.tabs button.inbox-drop-active,.result:hover,.drag-preview,.all-day-preview) { background:var(--palette-selected); color:var(--accent-text); border-color:var(--accent-text) }
-:root[data-custom-accent] :is(.editor-checkbox.checked,.settings-dialog .data-actions button:first-child,.day-heading i,.hint-dot) { background:var(--accent-fill); color:var(--accent-ink) }
+:root[data-custom-accent] :is(.editor-checkbox.checked,.settings-dialog .data-actions button:first-child,.hint-dot) { background:var(--accent-fill); color:var(--accent-ink) }
 :root[data-custom-accent] :is(.editor-checkbox,.home-summary-card:hover,.home-name-form input:focus) { border-color:var(--accent-text) }
 :root[data-custom-accent] :is(.plan-row input,.notion-rich-editor input[type=checkbox]) { accent-color:var(--accent-text) }
 :root[data-custom-accent] :is(.day-column,.month-cell,.all-day-column).drop-target { background:var(--palette-selected); box-shadow:inset 0 0 0 2px var(--accent-text) }

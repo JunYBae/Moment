@@ -1,3 +1,4 @@
+import PriorityFlag from '../../components/PriorityFlag.jsx';
 import { WEEK, keyOf } from '../../shared/date.mjs';
 import {holiday} from './holidays.mjs';
 import CalendarCheck from './CalendarCheck.jsx';
@@ -21,7 +22,7 @@ export default function MonthCalendar({ anchor, days, today, drag, setAnchor, se
       const key = keyOf(day);
       const events = visibleEvents.filter((event) => !event.allDay && occursOn(event, key)).sort((a, b) => a.start.localeCompare(b.start));
       const lanes = weekBars[Math.floor(index / 7)].reduce((max, bar) => Math.max(max, bar.lane + 1), 0);
-      return <div data-month-date={key} data-drop={drag?.preview?.date===key} data-holiday={holiday(key)} className={`month-cell ${day.getMonth() !== anchor.getMonth() ? 'outside' : ''}`} style={{ gridColumn: index % 7 + 1, gridRow: Math.floor(index / 7) + 1 }} key={key} onDoubleClick={() => openNew(key)}>
+      return <div data-month-date={key} aria-current={key === today ? "date" : undefined} data-drop={drag?.preview?.date===key} data-holiday={holiday(key)} className={`month-cell ${day.getMonth() !== anchor.getMonth() ? 'outside' : ''}`} style={{ gridColumn: index % 7 + 1, gridRow: Math.floor(index / 7) + 1 }} key={key} onDoubleClick={() => openNew(key)}>
         <button className={`month-date ${key === today ? 'is-today' : ''}`} onClick={() => { setAnchor(day); setView('1일'); }}>{day.getDate()}일</button><small className="holiday">{holiday(key)}</small>
         <div className="month-events" style={{ paddingTop: lanes * 24 }}>{events.map((event) => <div
           key={event.id}
@@ -40,7 +41,7 @@ export default function MonthCalendar({ anchor, days, today, drag, setAnchor, se
           }}
         >
           <CalendarCheck event={event} onToggle={toggleEvent} />
-          <span className="month-event-title">{event.start} {event.title}</span>
+          <span className="month-event-title"><PriorityFlag priority={event.priority} />{event.start} {event.title}</span>
         </div>)}</div>
       </div>;
     })}
@@ -60,7 +61,7 @@ export default function MonthCalendar({ anchor, days, today, drag, setAnchor, se
             setDialog(event);
           }
         }}
-      ><CalendarCheck event={event} onToggle={toggleEvent} /><span>{event.title}</span></div>)}
+      ><CalendarCheck event={event} onToggle={toggleEvent} /><span><PriorityFlag priority={event.priority} />{event.title}</span></div>)}
     </div>)}</div>
   </div>;
 }

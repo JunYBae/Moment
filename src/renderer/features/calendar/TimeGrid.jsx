@@ -1,3 +1,4 @@
+import PriorityFlag from '../../components/PriorityFlag.jsx';
 import { WEEK, keyOf, pad, mins, displayTime } from '../../shared/date.mjs';
 import { layoutEvents } from './dragTime.mjs';
 import {holiday} from './holidays.mjs';
@@ -40,7 +41,7 @@ function AllDayGrid({ days, visibleEvents, drag, isDimmed, colorFor, startDrag, 
               setDialog(event);
             }
           }}
-        ><CalendarCheck event={event} onToggle={toggleEvent} /><span>{event.title}</span></div>)}
+        ><CalendarCheck event={event} onToggle={toggleEvent} /><span><PriorityFlag priority={event.priority} />{event.title}</span></div>)}
     </div>
   </div>;
 }
@@ -63,7 +64,7 @@ function CalendarEvent({ event, column, columns, isDimmed, colorFor, drag, start
       }
     }}
   >
-    <div className="calendar-event-header"><CalendarCheck event={event} onToggle={toggleEvent} /><strong>{event.title}</strong></div>
+    <div className="calendar-event-header"><CalendarCheck event={event} onToggle={toggleEvent} /><strong><PriorityFlag priority={event.priority} />{event.title}</strong></div>
     <span>{displayTime(event.start)} – {displayTime(event.end)}</span>
     {['start', 'end'].map((edge) => <button
       key={edge}
@@ -85,7 +86,7 @@ export default function TimeGrid(props) {
         <div className="timezone">GMT{now.getTimezoneOffset() <= 0 ? '+' : '-'}{Math.abs(now.getTimezoneOffset() / 60)}</div>
         {days.map((day) => {
           const isToday = keyOf(day) === today;
-          return <div className={`day-heading ${isToday ? 'current' : ''}`} key={keyOf(day)}><span className={holiday(keyOf(day))?"holiday":""} title={holiday(keyOf(day))}>{holiday(keyOf(day))||WEEK[day.getDay()]}</span><strong>{day.getDate()}일</strong>{isToday && <i aria-hidden="true" />}</div>;
+          return <div aria-current={isToday ? "date" : undefined} className={`day-heading ${isToday ? 'current' : ''}`} key={keyOf(day)}><span className={holiday(keyOf(day))?"holiday":""} title={holiday(keyOf(day))}>{holiday(keyOf(day))||WEEK[day.getDay()]}</span><strong>{day.getDate()}일</strong></div>;
         })}
       </div>
       <AllDayGrid {...props} />

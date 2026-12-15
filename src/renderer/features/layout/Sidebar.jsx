@@ -1,3 +1,4 @@
+import PriorityFlag from '../../components/PriorityFlag.jsx';
 import Icon from '../../components/Icon.jsx';
 import { displayTime } from '../../shared/date.mjs';
 
@@ -12,7 +13,7 @@ function TaskRow({ event, color, dimmed, dragging, onToggle, onDrag, onOpen, sup
     </button>
     <button className="task-content" onPointerDown={(pointer) => onDrag(pointer, event, 'sidebar')}
       onClick={() => { if (!suppressClick.current) onOpen(event); }}>
-      <strong>{event.priority==='높음'?'↑ ':event.priority==='낮음'?'↓ ':''}{event.title}</strong>
+      <strong><PriorityFlag priority={event.priority} />{event.title}</strong>
       {event.due&&<span className="deadline">마감 {event.due}</span>}
       <span>{event.date ? (event.allDay ? '종일' : displayTime(event.start)) : '일정 미정'}</span>
     </button>

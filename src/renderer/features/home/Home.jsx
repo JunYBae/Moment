@@ -1,3 +1,4 @@
+import PriorityFlag from '../../components/PriorityFlag.jsx';
 import { storage } from '../../shared/storage.js';
 import { useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
@@ -60,7 +61,7 @@ function Agenda({ title, items, openEvent, today, toggle, add }) {
             {!toggle && <time dateTime={item.date} className="agenda-date">
               {item.date.slice(5).replace('-', '/')} <span>{WEEK[new Date(item.date + 'T12:00:00').getDay()]}</span>
             </time>}
-            <span className="agenda-name">{item.priority === '높음' && '↑ '}{item.title}</span>
+            <span className="agenda-name"><PriorityFlag priority={item.priority} />{item.title}</span>
             <small className={due && item.due < today ? 'late' : ''}>{label}</small>
           </button>
         </div>;
