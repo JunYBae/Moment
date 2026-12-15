@@ -9,8 +9,12 @@ $files = foreach ($type in 'Setup','Portable') {
     if ($file.VersionInfo.FileVersion -ne $version) { throw "Unexpected version in $file" }
     $file
 }
-$files += Get-Item -LiteralPath (Join-Path $root 'release/build/latest.yml')
-$files += Get-Item -LiteralPath (Join-Path $root "release/build/Moment-Setup-$version-x64.exe.blockmap")
+$resources = Join-Path $root 'release/build/win-unpacked/resources'
+if (Test-Path -LiteralPath (Join-Path $resources 'app-update.yml')) { throw 'Unexpected update feed' }
+foreach ($name in 'LICENSE','notices.txt','blocknote-notice.txt','PRIVACY.md','CODE_SIGNING.md','SECURITY.md','THIRD_PARTY_NOTICES.md','../LICENSE.electron.txt','../LICENSES.chromium.html') {
+    $notice = Get-Item -LiteralPath (Join-Path $resources $name)
+    if (!$notice.Length) { throw "Empty notice $name" }
+}
 if (Test-Path -LiteralPath $directory) { throw "Release already exists at $directory" }
 New-Item -ItemType Directory -Path $directory | Out-Null
 $checksums = foreach ($file in $files) {

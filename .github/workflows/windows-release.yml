@@ -1,15 +1,15 @@
 name: Windows release draft
 on:
   push:
+    branches: ['release/**']
     tags: ['v*']
 permissions:
   contents: read
 jobs:
   package:
-    if: github.repository == 'JunYBae/Moment' && github.event.repository.private == false
+    if: github.repository == 'JunYBae/Moment' && (github.ref_type == 'branch' || github.event.repository.private == false)
     runs-on: windows-latest
-    permissions:
-      contents: write
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -18,23 +18,50 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Verify tag
-        run: |
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and package version differ' }
       - run: npm ci
+      - name: Check release version
+        run: |
+          $tag = $env:GITHUB_REF_NAME -creplace '^release/', 'v'
+          node scripts/release-check.cjs "$tag"
+      - run: npm audit --audit-level=high
       - run: npm test
-      - name: Enable installed updates in public builds
-        run: npm pkg set momentUpdates=true --json
       - run: npm run dist:win
       - run: ./scripts/stage-release.ps1
-      - name: Create draft for review
+      - run: ./scripts/test-windows-install.ps1
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref_type == 'tag' && github.event.repository.private == false
+        with:
+          name: windows-release
+          path: release/${{ github.ref_name }}/
+          if-no-files-found: error
+          retention-days: 7
+  draft:
+    needs: package
+    if: github.ref_type == 'tag' && github.event.repository.private == false
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-release
+          path: staging
+      - name: Verify files and create draft
         env:
           GH_TOKEN: ${{ github.token }}
+        working-directory: staging
         run: |
           $tag = $env:GITHUB_REF_NAME
-          $files = Get-ChildItem -LiteralPath "release/$tag" -File
-          $notes = $files | Where-Object Extension -eq '.md'
-          $assets = @($files | Where-Object Extension -ne '.md' | ForEach-Object FullName)
-          if ($assets.Count -ne 5) { throw 'Unexpected asset count' }
-          gh release create $tag --verify-tag --draft --title "Moment $tag" --notes-file $notes.FullName @assets
+          if ($tag -cnotmatch '^v(\d+\.\d+\.\d+)$') { throw 'Invalid tag' }
+          $version = $Matches[1]
+          $notes = "release-$version.md"
+          $assets = @("Moment-Setup-$version-x64.exe", "Moment-Portable-$version-x64.exe")
+          $expected = foreach ($asset in $assets) {
+            $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $asset"
+          }
+          if (Compare-Object $expected (Get-Content -LiteralPath SHA256SUMS.txt)) { throw 'Checksum mismatch' }
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --verify-tag --draft --title "Moment $tag" --notes-file $notes @assets SHA256SUMS.txt
