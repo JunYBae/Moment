@@ -4,11 +4,9 @@
   width: 1.1em;
   height: 1.1em;
   margin-inline-end: 0.35em;
-  color: inherit;
-  opacity: .72;
 }
 
-.priority-flag[data-priority="높음"] { color: #ff848c; opacity: 1; }
-.priority-flag[data-priority="낮음"] { color: #82baff; opacity: 1; }
+.priority-flag[data-priority="높음"] { color: #ff848c; }
+.priority-flag[data-priority="낮음"] { color: #82baff; }
 [data-theme="light"] .priority-flag[data-priority="높음"] { color: #bd2441; }
 [data-theme="light"] .priority-flag[data-priority="낮음"] { color: #1d5faf; }

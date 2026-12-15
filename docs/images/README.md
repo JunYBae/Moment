@@ -5,7 +5,8 @@
 | 기능 | 스크린샷 |
 | --- | --- |
 | 홈 | [다크](dashboard.jpg) · [라이트](light.jpg) |
-| 일정 | [주간](calendar.jpg) · [작업주](workweek.png) · [TODO](todo.jpg) · [일정 편집](edit.jpg) |
+| 캘린더 | [주간](calendar.jpg) · [작업주](workweek.png) · [월간](month.jpg) |
+| 할 일과 우선순위 | [TODO](todo.jpg) · [일정 편집](edit.jpg) |
 | 분류와 검색 | [카테고리](categories.jpg) · [통합 검색](search.jpg) |
 | 문서 | [편집기](notion-editor.jpg) · [보드](notion-board.jpg) |
 | 설정 | [환경 설정](settings.jpg) · [알림 위치](position.jpg) · [전체 백업](backup.jpg) |

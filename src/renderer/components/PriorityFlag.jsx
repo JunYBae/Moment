@@ -2,8 +2,8 @@ import './priority-flag.css';
 
 const flag = 'M4 4Q7 2 10 4T17 4V12Q14 14 10 12T4 12Z';
 
-export default function PriorityFlag({ priority }) {
-  const level = priority === '높음' || priority === '낮음' ? priority : '보통';
+export default function PriorityFlag({ priority: level }) {
+  if (level !== '높음' && level !== '낮음') return null;
   const label = `우선순위 ${level}`;
   return (
     <svg className="priority-flag" data-priority={level} role="img" aria-label={label}

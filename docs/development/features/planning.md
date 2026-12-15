@@ -11,7 +11,9 @@
 | 종일 | `allDay`가 참이며 시작일과 종료일을 모두 포함합니다. 종료일이 없으면 하루입니다. |
 | 반복 | `recurrence.mjs`의 `expandEvents`로 요청 범위만 펼칩니다. 원래 회차 날짜를 기준으로 수정·이동·삭제 예외를 적용합니다. |
 
-[캘린더](../../../src/renderer/features/calendar)의 `calendarViews.mjs`가 날짜 범위를 계산합니다. 작업주는 월~금, 주간은 일~토, 월간은 42일입니다. `dragTime.mjs`는 시간 간격과 중첩 배치를, `allDayLayout.mjs`는 종일 막대를 처리합니다. 오늘 날짜 막대는 시간표와 월간에서 각각 확인합니다.
+[캘린더](../../../src/renderer/features/calendar)의 `calendarViews.mjs`가 날짜 범위를 계산합니다. 작업주는 월~금, 주간은 일~토, 월간은 42일입니다. `dragTime.mjs`는 시간 간격과 중첩 배치를, `allDayLayout.mjs`는 종일 막대를 처리합니다. 오늘은 시간표 머리글과 월간 날짜 칸에 `aria-current="date"`를 설정하고 사각 테두리로 표시합니다.
+
+홈, 사이드바, 시간표, 월간 보기는 [PriorityFlag](../../../src/renderer/components/PriorityFlag.jsx)를 공유합니다. `priority`가 높음 또는 낮음일 때만 SVG를 렌더링합니다. 보통과 미지정 항목은 아이콘 공간도 차지하지 않습니다.
 
 ## 홈 집계
 

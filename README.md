@@ -35,9 +35,11 @@ Windows x64에서 설치하려면 `Moment-Setup-1.0.0-x64.exe`를, 설치 없이
 
 홈에서 오늘 할 일과 마감, 앞으로 30일의 일정, 이번 주 진행률과 최근 문서를 확인합니다. 여러 날에 걸친 종일 일정을 완료하면 시작일부터 종료일까지 잔디가 채워집니다.
 
-![작업주 시간표와 오늘 날짜의 강조 막대](docs/images/workweek.png)
+![작업주 시간표에서 사각 테두리로 표시한 오늘과 우선순위별 깃발](docs/images/workweek.png)
 
-캘린더는 1일, 작업주, 주간, 월간 보기를 지원합니다. 카테고리마다 색과 아이콘을 지정할 수 있습니다. **Ctrl+Shift+F**로 일정과 문서를 함께 검색합니다.
+캘린더는 1일, 작업주, 주간, [월간 보기](docs/images/month.jpg)를 지원합니다. 사각 테두리로 오늘을 표시합니다. 홈과 캘린더에서 **높음**은 빨간 깃발, **낮음**은 파란 삼각 깃발로 구분합니다. **보통**이거나 우선순위를 지정하지 않으면 깃발 없이 제목만 표시합니다.
+
+카테고리마다 색과 아이콘을 지정할 수 있습니다. **Ctrl+Shift+F**로 일정과 문서를 함께 검색합니다.
 
 [일정 사용법](docs/guides/planner-guide.md) · [라이트 테마](docs/images/light.jpg) · [카테고리 편집](docs/images/categories.jpg)
 
@@ -71,11 +73,14 @@ npm run dev
 | 명령 | 결과 |
 | --- | --- |
 | `npm test` | Node 테스트 실행 |
+| `npm audit` | 개발 도구를 포함한 의존성의 보안 경고 확인 |
 | `npm run build` | Vite 렌더러를 `dist/`에 생성 |
 | `npm start` | 마지막으로 빌드한 화면을 Electron에서 실행 |
 | `npm run dist:win` | 설치형과 무설치형을 `release/build/`에 생성 |
 
 개발 실행과 로컬 빌드 미리보기는 **Moment Dev** 프로필을 공유합니다. 설치형과 동시에 실행할 수 있습니다. 개발용 빠른 추가는 **Ctrl+Alt+Shift+M**입니다. 다른 개발 창이 트레이에 남아 있다면 종료하고 다시 실행하세요.
+
+[Dependabot](.github/dependabot.yml)은 매주 월요일 오전 9시(한국 시간)에 npm 패키지와 GitHub Actions의 새 버전을 확인합니다. 업데이트 PR은 [Windows CI](.github/workflows/ci.yml) 결과를 검토한 뒤 병합합니다.
 
 ## 문서와 라이선스
 
