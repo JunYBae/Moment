@@ -72,7 +72,7 @@
     "@blocknote/core": "^0.57.1",
     "@blocknote/mantine": "^0.57.1",
     "@blocknote/react": "^0.57.1",
-    "@mantine/core": "^9.9.0",
+    "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.0",
     "electron-updater": "^6.8.11",
     "react": "^19.3.1",
