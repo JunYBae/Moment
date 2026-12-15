@@ -1,7 +1,7 @@
 {
   "name": "moment",
   "productName": "모먼트",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "할 일과 하루의 순간을 모으는 캘린더",
   "license": "ISC",
   "author": "JunYBae",
@@ -12,7 +12,7 @@
     "build": "vite build",
     "test": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\"",
     "start": "electron .",
-    "dist:win": "npm run build && electron-builder --win nsis portable --x64 --publish never"
+    "dist:win": "npm run build && node scripts/release-check.cjs && electron-builder --win nsis portable --x64 --publish never"
   },
   "build": {
     "appId": "app.moment.desktop",
@@ -26,8 +26,7 @@
         "nsis",
         "portable"
       ],
-      "sign": false,
-      "verifyUpdateCodeSignature": false
+      "sign": false
     },
     "nsis": {
       "oneClick": false,
@@ -37,13 +36,7 @@
     "portable": {
       "artifactName": "Moment-Portable-${version}-${arch}.${ext}"
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "JunYBae",
-        "repo": "Moment"
-      }
-    ],
+    "publish": null,
     "fileOptions": {
       "files": [
         "dist/**/*",
@@ -54,10 +47,19 @@
         "src/renderer/shared/date.mjs",
         "public/moment.*",
         "package.json",
-        "!**/*.test.*"
+        "!**/*.test.*",
+        "!src/electron/updates.cjs"
+      ],
+      "extraResources": [
+        "LICENSE",
+        "PRIVACY.md",
+        "CODE_SIGNING.md",
+        "SECURITY.md",
+        "THIRD_PARTY_NOTICES.md",
+        { "from": "public/blocknote-notice.txt", "to": "blocknote-notice.txt" },
+        { "from": "release/notices.txt", "to": "notices.txt" }
       ]
-    },
-    "electronUpdaterCompatibility": ">=6"
+    }
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
@@ -74,7 +76,6 @@
     "@blocknote/react": "^0.57.1",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.0",
-    "electron-updater": "^6.8.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

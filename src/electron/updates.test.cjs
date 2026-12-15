@@ -3,11 +3,21 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { startUpdates } = require('./updates.cjs');
 
-test('automatic updates require signed builds and signature verification', () => {
-  const { build, momentUpdates } = require('../../package.json');
-  if (build.win.sign === false || build.win.verifyUpdateCodeSignature === false) {
-    assert.notEqual(momentUpdates, true);
+const { checkRelease } = require('../../scripts/release-check.cjs');
+const manifest = require('../../package.json');
+const lock = require('../../package-lock.json');
+
+test('manual release rejects update flags, feeds and verification opt-outs', () => {
+  checkRelease(manifest, lock);
+  assert.throws(() => checkRelease({ ...manifest, momentUpdates: true }, lock));
+  for (const change of [{ publish: ['github'] }, { win: { sign: false, verifyUpdateCodeSignature: false } }]) {
+    assert.throws(() => checkRelease({ ...manifest, build: { ...manifest.build, ...change } }, lock));
   }
+});
+
+test('release rejects version mismatches and pre-release tags', () => {
+  assert.throws(() => checkRelease(manifest, { ...lock, version: '0.0.0' }));
+  assert.throws(() => checkRelease(manifest, lock, 'v1.1.0-beta'));
 });
 
 for (const response of [0, 1]) {

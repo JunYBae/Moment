@@ -4,7 +4,7 @@
 <h1 align="center">Moment · 모먼트</h1>
 <p align="center">할 일을 일정으로 옮기고, 그날의 문서와 연결하는 Windows 데스크톱 앱</p>
 <p align="center">
-  <a href="docs/releases/release-1.0.0.md"><img alt="Moment 1.0.0" src="https://img.shields.io/badge/Moment-1.0.0-78639f"></a>
+  <a href="docs/releases/release-1.1.0.md"><img alt="Moment 1.1.0" src="https://img.shields.io/badge/Moment-1.1.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
@@ -25,7 +25,11 @@
 
 ## 시작하기
 
-Windows x64에서 설치하려면 `Moment-Setup-1.0.0-x64.exe`를, 설치 없이 실행하려면 `Moment-Portable-1.0.0-x64.exe`를 사용합니다. 두 파일은 [로컬 빌드](#개발과-빌드)로 만들 수 있습니다. 비공개 빌드는 수동으로 업데이트합니다.
+**1.1.0 배포 준비 중** · Windows x64에서 설치하려면 `Moment-Setup-1.1.0-x64.exe`를, 설치 없이 실행하려면 `Moment-Portable-1.1.0-x64.exe`를 사용합니다. 두 파일은 [로컬 빌드](#개발과-빌드)로 만들 수 있습니다. 기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. 처음 실행하면 기존 기록을 SQLite로 이전합니다.
+
+### [Code signing policy](CODE_SIGNING.md)
+
+1.1.0 설치형과 무설치형은 **미서명**이며 자동 업데이트를 제공하지 않습니다. [릴리즈 안내](docs/releases/release-1.1.0.md)에 따라 같은 빌드의 SHA-256을 확인하세요. [개인정보 처리 안내](PRIVACY.md) · [보안 신고](SECURITY.md)
 
 1. **Ctrl+Alt+M**으로 할 일을 입력하고 Enter를 누릅니다.
 2. **캘린더 → TODO**에서 할 일을 시간표로 끌어 놓습니다. 월간 날짜 칸에 놓으면 종일 일정이 됩니다.
@@ -84,6 +88,8 @@ npm run dev
 
 ## 문서와 라이선스
 
-[문서 색인](docs/README.md) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.0.0 릴리즈 노트](docs/releases/release-1.0.0.md)
+[문서 색인](docs/README.md) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.1.0 릴리즈 노트](docs/releases/release-1.1.0.md)
+
+[변경 이력](CHANGELOG.md) · [기여 방법](CONTRIBUTING.md) · [오픈소스 고지](THIRD_PARTY_NOTICES.md)
 
 앱 코드는 [ISC](LICENSE)를 따릅니다. 편집기 관련 고지는 [BlockNote 안내](public/blocknote-notice.txt)에 있습니다. 의존성 범위와 실제 설치 버전은 [package.json](package.json)과 [package-lock.json](package-lock.json)을 확인하세요.

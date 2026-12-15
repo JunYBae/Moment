@@ -498,13 +498,6 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   });
   createTray();
   createWindow();
-  if (app.isPackaged && process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE
-      && require('../../package.json').momentUpdates === true) {
-    const { startUpdates } = require('./updates.cjs');
-    const { autoUpdater } = require('electron-updater');
-    const stop = startUpdates(autoUpdater, dialog, () => { isQuitting = true; });
-    app.once('before-quit', stop);
-  }
   if(globalShortcut && !globalShortcut.register(profile.shortcut, quickEntry)) console.warn(profile.shortcut + ' 단축키가 사용 중입니다.');
   app.on('activate', () => {
     if (!mainWindow) createWindow();

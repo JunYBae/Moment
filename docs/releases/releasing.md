@@ -1,26 +1,34 @@
 # Windows x64 패키징
 
-## 로컬 빌드
+## 로컬 검증
 
-현재 비공개 빌드는 서명과 업데이트 서명 검증을 끄고 자동 업데이트를 사용하지 않습니다. `momentUpdates`를 활성화하기 전에 Windows 코드 서명과 업데이트 서명 검증을 구성해야 합니다.
-
-패키징 의존성의 보안 경고를 해결하기 위해 `electron-builder`를 27.0.0-alpha.17로 고정하고 `@electron/rebuild`에서 `node-gyp` 13.2.0을 사용합니다. 정식 버전으로 전환할 때는 재정의 없이도 `npm ls tar`와 `npm audit` 결과가 정상인지 확인하고 아래 빌드를 다시 검증합니다.
-
-Node.js 24와 PowerShell을 사용합니다. 트레이에서 앱을 종료한 뒤 프로젝트 루트에서 아래 명령을 순서대로 실행합니다. 앞 단계가 실패하면 원인을 해결한 후 진행합니다.
+Node.js 24와 PowerShell을 사용합니다. 프로젝트 루트에서 실행하고 한 단계라도 실패하면 중단합니다.
 
 ```powershell
 npm ci
+node scripts/release-check.cjs v1.1.0
+npm audit
 npm test
 npm run dist:win
 .\scripts\stage-release.ps1
 ```
 
-[패키지 설정](../../package.json)의 버전과 [릴리즈 노트](release-1.0.0.md)의 파일명이 일치해야 합니다. `dist:win`은 Vite 빌드 후 electron-builder를 실행하며 업로드하지 않습니다. `release/build/`에서 생성한 두 EXE와 설치형 블록맵, `latest.yml`을 [정리 스크립트](../../scripts/stage-release.ps1)가 검사합니다.
+[검사 스크립트](../../scripts/release-check.cjs)가 버전과 업데이트 설정을 검사하고 런타임 의존성의 라이선스를 수집합니다. [패키지 설정](../../package.json)은 업데이트 피드를 사용하지 않습니다. 업데이터와 서명 검증 비활성화 옵션을 다시 추가하지 마세요.
 
-스크립트는 `release/v1.0.0/`에 파일을 복사하고 SHA-256을 대조합니다. 같은 이름의 폴더가 있으면 덮어쓰지 않습니다. 배포 시 [확인 목록](checklist.md)을 사용하세요.
+패키징 도구는 electron-builder 27.0.0-alpha.17로 고정했습니다. @electron/rebuild에서 node-gyp 13.2.0을 사용합니다. 정식 버전으로 전환할 때는 재정의 없이 npm ls tar, npm audit 및 두 패키지를 다시 검증합니다.
 
-## 비공개 운영
+[정리 스크립트](../../scripts/stage-release.ps1)는 고지 파일과 버전을 확인한 뒤 두 EXE를 복사하고 해시를 대조합니다. 기존 버전 폴더를 덮어쓰지 않습니다. **release/v1.1.0/** 안의 설치형, 무설치형, SHA256SUMS.txt만 배포합니다. 같은 폴더의 Markdown은 본문용입니다. 빌드 중간 폴더에는 과거 파일이나 블록맵이 남을 수 있으므로 통째로 업로드하지 마세요.
 
-[Windows 워크플로](../../.github/workflows/windows-release.yml)는 공개된 JunYBae/Moment에 버전 태그가 푸시된 경우에만 패키징합니다. 비공개 저장소에서는 태그만으로 릴리즈 초안이 생성되지 않습니다. 로컬 빌드에는 업데이트 활성화 플래그가 없으며 무설치형도 업데이트를 조회하지 않습니다.
+## GitHub 초안
 
-비공개 릴리즈를 만들 때는 버전 태그와 소스 커밋을 확인하고 두 EXE, 블록맵, `latest.yml`, `SHA256SUMS.txt`를 첨부합니다. 본문에는 해당 버전의 릴리즈 노트를 사용합니다.
+[Windows 워크플로](../../.github/workflows/windows-release.yml)는 `release/1.1.0` 형식의 브랜치에서 패키지를 검증합니다. 비공개 검증 중에는 태그를 만들지 않습니다. [설치 테스트](../../scripts/test-windows-install.ps1)는 GitHub가 제공하는 일회용 Windows 환경에서 새 설치, 실행, 제거와 재설치, 무설치형 실행을 확인합니다.
+
+아티팩트 업로드와 릴리즈 초안 작성은 공개된 JunYBae/Moment에 새 버전 태그를 푸시한 경우에만 실행합니다.
+
+1. 읽기 권한으로 태그와 잠금 파일, 보안 감사, 테스트, 패키징을 검증합니다. 높은 등급 이상의 보안 경고가 있으면 중단합니다.
+2. 별도 작업이 같은 실행의 아티팩트를 내려받아 SHA-256을 다시 계산합니다. 이 작업에만 릴리즈 쓰기 권한을 주며 소스 코드나 빌드 스크립트를 실행하지 않습니다.
+3. 초안을 만든 뒤 담당자가 [확인 목록](checklist.md)을 검토합니다. 자동 게시는 하지 않습니다.
+
+## 서명 도입 전제
+
+[Code signing policy](../../CODE_SIGNING.md)를 따릅니다. 서명 적용 시에는 최종 서명된 파일에서 체크섬을 다시 만들고 설치 및 업데이트 경로를 검증해야 합니다. 1.1.0은 SignPath에 연결하지 않습니다.
