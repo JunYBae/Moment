@@ -20,24 +20,14 @@
     "directories": {
       "output": "release/build"
     },
-    "files": [
-      "dist/**/*",
-      "src/electron/**/*",
-      "src/renderer/features/notifications/**/*.mjs",
-      "src/renderer/features/events/**/*.mjs",
-      "src/renderer/features/calendar/allDayLayout.mjs",
-      "src/renderer/shared/date.mjs",
-      "public/moment.*",
-      "package.json",
-      "!**/*.test.*"
-    ],
     "win": {
-      "signExecutable": false,
       "icon": "public/moment.ico",
       "target": [
         "nsis",
         "portable"
-      ]
+      ],
+      "sign": false,
+      "verifyUpdateCodeSignature": false
     },
     "nsis": {
       "oneClick": false,
@@ -53,13 +43,27 @@
         "owner": "JunYBae",
         "repo": "Moment"
       }
-    ]
+    ],
+    "fileOptions": {
+      "files": [
+        "dist/**/*",
+        "src/electron/**/*",
+        "src/renderer/features/notifications/**/*.mjs",
+        "src/renderer/features/events/**/*.mjs",
+        "src/renderer/features/calendar/allDayLayout.mjs",
+        "src/renderer/shared/date.mjs",
+        "public/moment.*",
+        "package.json",
+        "!**/*.test.*"
+      ]
+    },
+    "electronUpdaterCompatibility": ">=6"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
     "electron": "^45.6.2",
-    "electron-builder": "^26.18.0",
+    "electron-builder": "27.0.0-alpha.17",
     "vite": "^8.4.2",
     "wait-on": "^9.5.1"
   },
@@ -73,5 +77,10 @@
     "electron-updater": "^6.8.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "overrides": {
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    }
   }
 }

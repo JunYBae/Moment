@@ -3,6 +3,13 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { startUpdates } = require('./updates.cjs');
 
+test('automatic updates require signed builds and signature verification', () => {
+  const { build, momentUpdates } = require('../../package.json');
+  if (build.win.sign === false || build.win.verifyUpdateCodeSignature === false) {
+    assert.notEqual(momentUpdates, true);
+  }
+});
+
 for (const response of [0, 1]) {
   test('download updates and respect restart choice ' + response, async t => {
     const calls = [];
