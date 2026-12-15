@@ -97,7 +97,7 @@ export default function Home({ pages, openPage, openEvent, toggle, add, events, 
     </div><div className="home-welcome-art" aria-hidden="true"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><span className="orbit-core">✳</span><i className="orbit-sparkle sparkle-one">✦</i><i className="orbit-sparkle sparkle-two">✧</i></div></section>
     <div className="home-summary">
       <button type="button" className="home-summary-card" onClick={onOpenToday}><span className="summary-label">오늘 남은 일정</span><strong>일정 {pendingToday}개</strong><p>오늘의 일정을 확인해요</p></button>
-      <button type="button" className="home-summary-card" onClick={onOpenInbox}><span className="summary-label">TODO 할 일</span><strong>할 일 {todo}개</strong><p>아직 시간을 정하지 않은 일</p></button>
+      <button type="button" className="home-summary-card" onClick={onOpenInbox}><span className="summary-label">TODO</span><strong>할 일 {todo}개</strong><p>아직 시간을 정하지 않은 일</p></button>
     </div>
     <div className="plan-grid">
       <div className="plan-card">
