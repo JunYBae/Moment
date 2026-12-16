@@ -8,8 +8,8 @@
 2. [App.jsx](../../src/renderer/app/App.jsx)가 일정·문서·카테고리와 대화상자를 연결합니다. 초기 화면은 캘린더입니다. 노트 편집 상태를 확인할 때는 숨김 처리와 페이지 선택 요청도 함께 봅니다.
 3. 날짜 변환은 [date.mjs](../../src/renderer/shared/date.mjs), 저장 키는 [storageKeys.mjs](../../src/renderer/shared/storageKeys.mjs)를 사용합니다. 날짜 키는 로컬 달력 기준입니다.
 
-## 화면 스타일
+## 프로세스 경계
 
-[스타일 폴더](../../src/renderer/styles)에서 홈 기본 요소는 `home-page.css`, 홈의 배치·일정 행·검색은 `planner.css`가 담당합니다. 캘린더는 `calendar.css`, 카테고리는 `categories.css`와 `navigation.css`에서 수정합니다. 테마를 변경하면 `theme-light.css`, `theme-palettes.css`, `accent.css`도 확인합니다.
-
-공통 화면 아이콘은 [Icon.jsx](../../src/renderer/components/Icon.jsx), Windows 실행 파일과 트레이는 [moment.ico](../../public/moment.ico), README와 HTML은 [moment.png](../../public/moment.png)를 사용합니다. 위젯과 알림은 [별도 창](electron.md)입니다.
+- 화면과 테마는 [렌더러](design-system.md)가 관리합니다. 창 제어, 로컬 파일과 DB 접근은 [Electron](electron.md)이 담당합니다.
+- 저장 흐름은 [렌더러 어댑터](../../src/renderer/shared/records.mjs) → [preload](../../src/electron/preload.cjs)의 `records:sync` → [SQLite 저장소](../../src/electron/records.cjs) 순서입니다. [저장과 복원](features/data.md)에서 이관 경로를 확인합니다.
+- [개발 프로필 분리](decisions/0001-profiles.md)와 [변경분 저장](decisions/0002-sqlite.md)의 배경은 설계 결정 기록에 있습니다.

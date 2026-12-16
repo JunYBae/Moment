@@ -1,46 +1,56 @@
-# Moment 개발 지침
+# Moment 작업 지침
 
-## 작업 범위
+Windows 일정·노트 앱 · Electron + React + Vite · SQLite · Node.js 24
 
-- 아래 절차에서 사용자가 요청한 단계까지만 진행한다. 기존 이슈나 PR이 있으면 해당 단계부터 이어간다.
-- “이슈만”은 이슈 작성과 라벨 지정까지, “커밋 및 푸시”는 작업 브랜치 푸시까지 진행한다. “PR 생성 및 병합”은 병합 후 검증까지 포함한다. “최종 컨펌”을 요청하면 합의한 시점에 결과와 남은 작업을 보여주고 기다린다.
-- `git pull`은 로컬 브랜치 동기화이며 PR은 GitHub 병합 요청이다. 릴리즈와 태그 생성은 [배포 절차](docs/releases/releasing.md)를 따르는 별도 작업이다.
+## 필요한 문서만 읽기
 
-## 1. 이슈 정의
+- 작업 위치가 명확하면 해당 코드와 인접 테스트부터 본다. 모르면 [개발 색인](docs/development/README.md)에서 해당 행만 찾는다. 사용법은 [문서 색인](docs/README.md)을 참고한다.
+- [코드·IPC·저장 규칙](docs/development/conventions.md) · [UI](docs/development/design-system.md) · [검증](docs/development/testing.md) · [설계 근거](docs/development/decisions/README.md) 중 필요한 부분만 읽는다. 문서와 실제 동작이 다르면 코드와 테스트로 확인한다.
 
-- `JunYBae/Moment`에서 번호, 제목, 본문을 확인하고 중복 이슈를 피한다. 제목은 대상과 바뀌는 동작이 드러나도록 한국어로 쓴다.
-- 기능은 **개선 배경 → 작업 목록 → 기대 효과**, 버그는 **재현 조건과 순서 → 실제 동작 → 기대 동작 → 회귀 테스트** 순으로 적는다. 작업 목록은 확인 가능한 동작별로 `- [ ]`를 사용한다.
-- 저장소의 기존 라벨에서 유형과 영역을 함께 고른다. 예를 들어 노트 기능은 `enhancement`와 `area: editor`, 캘린더 오류는 `bug`와 `area: calendar`를 붙인다. 기존 라벨은 보존한다.
-- 실제 일정, 백업, 인증정보를 게시하지 않는다. 보안 문제는 [비공개 신고 절차](SECURITY.md)를 따른다.
+## 구조
 
-## 2. 브랜치 준비
+```text
+Moment/
+├── .github/workflows/        Windows CI·배포
+├── docs/
+│   ├── development/
+│   │   ├── decisions/        설계 결정
+│   │   └── features/         일정·저장·ERD·실행 SQL
+│   ├── guides/               사용법
+│   ├── images/               화면 예시
+│   └── releases/             배포 절차·기록
+├── public/                   아이콘·정적 파일
+├── scripts/                  성능·배포 검증
+├── src/
+│   ├── electron/             main.cjs·preload.cjs·records.cjs·별도 창
+│   └── renderer/             main.jsx
+│       ├── app/              App.jsx
+│       ├── components/       공통 UI
+│       ├── features/
+│       │   ├── calendar/     캘린더
+│       │   ├── categories/   카테고리
+│       │   ├── events/       일정·반복
+│       │   ├── home/         홈·잔디
+│       │   ├── layout/       탐색·검색·TODO
+│       │   ├── notifications/ 알림
+│       │   ├── notion/       노트·블록·DB
+│       │   └── settings/     설정·백업
+│       ├── shared/           날짜·저장 키
+│       └── styles/           CSS
+└── package.json              명령·의존성·패키징
+```
 
-- `git status -sb`와 `git remote -v`로 현재 브랜치, 미커밋 변경, 원격을 확인한다. 다른 작업을 임의로 되돌리거나 섞지 않는다.
-- 새 작업은 작업 트리가 깨끗할 때 `git switch main` → `git pull --ff-only origin main` → `git switch -c <브랜치>` 순으로 시작한다. 동기화가 실패하면 원인을 먼저 확인한다.
-- [기여 규칙](CONTRIBUTING.md)에 따라 기능은 `feat/<번호>-<설명>`, 버그는 `fix/<번호>-<설명>`으로 만든다. 설명은 짧은 영문 소문자와 하이픈을 쓴다. 예시는 `feat/16-callout-toc`, `fix/2-recurring-todo-counts`다.
+## 작업 절차
 
-## 3. 구현과 검증
+요청한 단계까지만 진행한다. 기존 이슈·PR은 이어서 작업한다. 최종 확인 요청이 있으면 합의한 시점에 멈춘다. 푸시, PR, 병합, [배포](docs/releases/releasing.md)는 구분한다.
 
-- 대상 코드와 관련 테스트부터 읽는다. 위치가 불분명하면 [개발 색인](docs/development/README.md)에서 해당 기능을 찾는다. 저장 키와 IPC 채널은 읽기와 쓰기 양쪽을 추적한다.
-- 버그는 먼저 재현하고 회귀 테스트를 추가한다. 데이터 형식이 바뀌면 기존 데이터 로드, 마이그레이션, 재시작, 백업 복원을 확인한다.
-- Windows와 Node.js 24 기준으로 새 환경이나 의존성 변경 시 `npm ci`를 실행한다. `node --test <테스트 파일>`로 변경 범위를 확인하고 코드 변경 후 `npm test`와 `npm run build`를 실행한다.
-- UI는 `npm run dev`에서 다크·라이트, 좁은 창, 빈 상태를 확인한다. 예시 데이터로 [화면 이미지](docs/images/README.md)를 갱신하고 변경된 사용법과 구조를 README와 관련 가이드에 반영한다.
+1. **이슈** — `JunYBae/Moment`에서 중복을 확인한다. 한국어로 배경, 검증 가능한 체크리스트, 기대 효과를 적는다. 버그는 재현 조건과 실제·기대 동작을 포함한다. 기존 유형·영역 라벨을 붙인다. 개인정보는 제외하고 [보안 신고](SECURITY.md)는 비공개로 한다.
+2. **브랜치** — `git status -sb`와 원격을 확인하고 다른 변경을 보존한다. 새 작업은 깨끗한 트리에서 `git switch main` → `git pull --ff-only origin main` 후 [feat/번호-설명 또는 fix/번호-설명](CONTRIBUTING.md)으로 분기한다.
+3. **구현** — 기존 모듈을 재사용하고 변경 범위를 제한한다. IPC와 저장 키는 양쪽을 추적한다. DB 변경 시 원본을 보존하고 이관·재시작·백업 복원을 검증한다. `docs/development/features/schema-v2.sql`은 실행 코드다.
+4. **검증** — 버그는 재현 후 회귀 테스트를 추가한다. `node --test <파일>` 후 코드 변경은 `npm test`, `npm run build`로 확인한다. UI는 예시 데이터로 검증한다.
+5. **문서** — 커밋 여부와 관계없이 개발 완료와 리뷰 수정 때마다 [문서 갱신 기준](docs/README.md#변경-후-갱신)을 적용한다. 구조 변경 시 위 트리도 맞춘다.
+6. **커밋·푸시** — 이슈에 완료 항목, 브랜치, 변경·검증 결과와 남은 일을 반영한다. 관련 파일만 스테이징하고 `git diff --cached`와 `git diff --cached --check`를 검토한다. 예시 `feat(notes): 자동 목차 추가 (#16)`. 푸시 후 원격 커밋을 대조한다.
+7. **PR·리뷰** — main 대상 PR에 이슈 라벨을 복사하고 변경 이유·검증 범위·호환성을 적는다. 완결은 `Closes #16`, 일부는 `Refs #16`으로 연결한다. 회귀·데이터 손실·리뷰 의견을 검토하고 최신 커밋의 [Windows CI](.github/workflows/ci.yml)를 확인한다.
+8. **병합** — 요청받은 경우 검토한 커밋과 CI 통과를 확인해 병합 커밋을 만든다. 이슈 상태와 main CI를 확인한다. 해당 브랜치나 main에서 작업 트리가 깨끗하면 main으로 전환해 fast-forward로 동기화한다.
 
-## 4. 이슈 업데이트와 푸시
-
-- 완료한 항목만 체크한다. 이슈 본문에 작업 브랜치, 구현 내용, 실제 검증 결과, 호환성 영향과 남은 항목을 기록한다. 기존 요구사항은 보존한다.
-- `git diff`를 검토하고 관련 파일만 `git add -- <경로>`로 선택한다. `git diff --cached`와 `git diff --cached --check`로 커밋 범위와 공백 오류를 확인한다.
-- 커밋 제목은 `feat(notes): 콜아웃 이미지와 자동 목차 추가 (#16)`처럼 작성한다. `git push -u origin <브랜치>` 후 로컬과 원격의 커밋이 같은지 확인한다.
-
-## 5. PR과 리뷰
-
-- 동일 브랜치의 열린 PR을 먼저 확인한다. 대상은 `main`으로 설정하고 **이슈의 관련 라벨을 PR에도 직접 추가**한다.
-- PR에 변경 이유, 주요 동작, 검증 결과와 미검증 범위, 데이터 호환성 영향을 적는다. 이슈를 모두 해결하면 `Closes #16`, 일부만 반영하면 `Refs #16`처럼 연결한다.
-- 최신 변경 전체를 검토해 요구사항 누락, 회귀, 데이터 손실 가능성, 테스트 범위를 확인한다. 리뷰 의견과 충돌을 해결하고 최신 커밋의 [Windows CI](.github/workflows/ci.yml) 통과를 확인한다. 수정 후에는 다시 검증한다.
-
-## 6. 병합과 동기화
-
-- 병합 요청을 받으면 검토한 커밋과 PR의 최신 커밋이 같은지 확인하고 병합 커밋 방식으로 병합한다. 병합 차단 사유가 있으면 우회하지 않는다.
-- GitHub에서 병합 결과, 연결된 이슈의 종료 여부, `main` 푸시로 실행된 Windows CI 결과를 확인한다.
-- 로컬에 미커밋 변경이 없고 해당 작업 브랜치 또는 `main`에 있다면 `git switch main` → `git pull --ff-only origin main` → `git status -sb`로 동기화한다.
-- 최종 보고에는 해당 이슈와 PR 링크, 커밋, 테스트와 CI 결과, 로컬 상태, 남은 작업을 간단히 적는다.
+결과에는 변경점, 갱신 문서, 검증 결과와 미확인 범위, 해당하는 이슈·PR·커밋과 로컬 상태를 간결하게 남긴다.
