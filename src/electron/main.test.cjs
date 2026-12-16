@@ -81,9 +81,17 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     focus() { this.focused = true; }
   }
 
+  let applicationMenu;
+  const Menu = {
+    buildFromTemplate: items => items,
+    setApplicationMenu(menu) {
+      assert.equal(windows.length, 0, 'remove the default menu before creating any windows');
+      applicationMenu = menu;
+    },
+  };
   const originalLoad = Module._load;
   Module._load = function (request, ...args) {
-    if (request === 'electron') return { app, globalShortcut, ipcMain, BrowserWindow: FakeWindow, Tray: FakeTray, Menu: { buildFromTemplate: (items) => items }, screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }), getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }) }, shell: { openExternal: async (url) => { externalUrls.push(url); } } };
+    if (request === 'electron') return { app, globalShortcut, ipcMain, BrowserWindow: FakeWindow, Tray: FakeTray, Menu, screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }), getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }) }, shell: { openExternal: async (url) => { externalUrls.push(url); } } };
     return originalLoad.call(this, request, ...args);
   };
   try {
@@ -95,6 +103,7 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     await ready;
     assert.equal(app.userData, path.join(directory, 'moment'));
     if (process.platform === 'win32') assert.equal(app.appUserModelId, require('../../package.json').build.appId);
+    assert.equal(applicationMenu, null, 'the default menu must not reappear on Alt');
     const main = windows[0];
     assert.deepEqual(main.openLink({ url: 'https://example.com/notes' }), { action: 'deny' });
     assert.deepEqual(main.openLink({ url: 'file:///notes.txt' }), { action: 'deny' });

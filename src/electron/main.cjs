@@ -354,6 +354,8 @@ function createWindow() {
 }
 
 if (hasSingleInstanceLock) app.whenReady().then(async () => {
+  // Remove the default application menu completely so Alt cannot reveal it.
+  Menu.setApplicationMenu(null);
   const { createReminderScheduler } = await import('../renderer/features/notifications/reminderScheduler.mjs');
   const { expandEvents } = await import('../renderer/features/events/recurrence.mjs');
   ({ widgetEvents: buildWidgetEvents, widgetCalendar: buildWidgetCalendar } = await import('./widget-data.mjs'));
