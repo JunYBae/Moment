@@ -21,6 +21,7 @@ Moment/
 │   └── releases/             배포 절차·기록
 ├── public/                   아이콘·정적 파일
 ├── scripts/                  성능·배포 검증
+├── tests/electron/           노트 화면 자동화
 ├── src/
 │   ├── electron/             main.cjs·preload.cjs·records.cjs·별도 창
 │   └── renderer/             main.jsx

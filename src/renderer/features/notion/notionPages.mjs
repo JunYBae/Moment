@@ -60,12 +60,17 @@ function isDatabase(database) {
     && (database.descending == null || typeof database.descending === 'boolean');
 }
 
+export function isPageEmoji(value) {
+  return typeof value === 'string' && /^\p{RGI_Emoji}$/v.test(value);
+}
+
 function isPage(page) {
   return object(page) && hasId(page.id) && typeof page.title === 'string'
     && (page.blocks === undefined
       ? typeof page.body === 'string'
       : isDocument(page.blocks))
     && textOrEmpty(page.parentId)
+    && (page.emoji == null || isPageEmoji(page.emoji))
     && (page.favorite == null || typeof page.favorite === 'boolean')
     && (page.trashed == null || typeof page.trashed === 'boolean')
     && textOrEmpty(page.updatedAt)
@@ -217,6 +222,32 @@ export function searchPages(pages, query) {
     }
     const text = searchableText.get(page);
     return terms.every((term) => text.includes(term));
+  });
+}
+
+export function makeDatabasePage(parentId = null) {
+  return makePage({ parentId, title: '새 데이터베이스', database: makeDatabase(), blocks: [] });
+}
+
+export function removeDatabaseProperty(pages, databaseId, propertyId) {
+  const database = pages.find(page => page.id === databaseId)?.database;
+  if (!database?.properties.some(property => property.id === propertyId)) return pages;
+  const next = { ...database, properties: database.properties.filter(property => property.id !== propertyId) };
+  if (database.sortBy === propertyId) {
+    next.sortBy = '';
+    next.descending = false;
+  }
+  if (database.properties.find(property => property.type === 'status')?.id === propertyId) {
+    next.statusFilter = '';
+  }
+  // Copies of a database can share property IDs. Only edit its direct rows.
+  const updatedAt = new Date().toISOString();
+  return pages.map(page => {
+    if (page.id === databaseId) return { ...page, database: next, updatedAt };
+    if (page.parentId !== databaseId || !Object.hasOwn(page.values ?? {}, propertyId)) return page;
+    const values = { ...page.values };
+    delete values[propertyId];
+    return { ...page, values };
   });
 }
 

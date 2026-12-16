@@ -1,9 +1,10 @@
+import { PageIcon, PageIconButton } from './PageIcon.jsx';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {checklist} from './links.mjs';
 import Icon from '../../components/Icon.jsx';
 import NotionDatabase, { PropertyField } from './NotionDatabase.jsx';
 import { blockText, pageLinks, walkBlocks } from './notionContent.mjs';
-import { makePage, pageAncestors, pageTitle, subtreeIds } from './notionPages.mjs';
+import { removeDatabaseProperty, makePage, pageAncestors, pageTitle, subtreeIds } from './notionPages.mjs';
 import { downloadMarkdown } from './notionMarkdown.mjs';
 
 const NotionBlocks = lazy(() => import('./NotionBlocks.jsx'));
@@ -105,15 +106,18 @@ export default function NotionPage({ connections, page, byId, childrenByParent, 
       <span role="status">{workspace.saveFailed ? '저장하지 못했어요.' : exportFailed ? '문서를 내보내지 못했어요.' : '자동 저장됨'}</span>
       {workspace.saveFailed && <button type="button" onClick={workspace.retry}>다시 저장</button>}
     </div>
-    {reading ? <h1 className="notion-read-title">{pageTitle(page)}</h1> : <input
-      ref={titleRef} className="notion-title-input" aria-label="페이지 제목" placeholder="제목 없음" autoFocus={visible && unconnected}
-      value={page.title} onChange={(event) => onUpdate({ title: event.target.value }, 'title')}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
-          event.preventDefault();
-          editorRef.current?.focus();
-        }
-      }} />}
+    <div className="note-title-row">
+      {reading ? <PageIcon page={page} size={26} /> : <PageIconButton page={page} size={26} />}
+      {reading ? <h1 className="notion-read-title">{pageTitle(page)}</h1> : <input
+        ref={titleRef} className="notion-title-input" aria-label="페이지 제목" placeholder="제목 없음" autoFocus={visible && unconnected}
+        value={page.title} onChange={(event) => onUpdate({ title: event.target.value }, 'title')}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+            event.preventDefault();
+            editorRef.current?.focus();
+          }
+        }} />}
+    </div>
     {parent?.database && parent.database.properties.length > 0 && (
       <div className="notion-entry-properties" aria-label="항목 속성">
         {parent.database.properties.map((property) => <label key={property.id}>
@@ -127,6 +131,7 @@ export default function NotionPage({ connections, page, byId, childrenByParent, 
     )}
     {page.database && (
       <NotionDatabase database={page.database} entries={children} byId={byId} onOpen={onOpen} onCreate={onAddEntry} onValue={onValue}
+        onDeleteProperty={id => workspace.commit(previous => removeDatabaseProperty(previous, page.id, id))}
         onConfig={(changes, group) => onUpdate({ database: { ...page.database, ...changes } }, group)} />
     )}
     {(visible || opened) && <Suspense fallback={<p className="notion-muted" role="status">본문을 여는 중이에요.</p>}>
@@ -147,7 +152,7 @@ function PageReferences({ title, pages, onOpen }) {
   return <section className="notion-references" aria-label={title}>
     <h2>{title}</h2>
     {pages.map((page) => <button type="button" className="notion-inline-link" key={page.id} onClick={() => onOpen(page.id)}>
-      <Icon name="note" size={15} />{pageTitle(page)}
+      <PageIcon page={page} size={15} />{pageTitle(page)}
     </button>)}
   </section>;
 }

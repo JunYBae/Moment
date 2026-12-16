@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupChildren, reorderPage, copyPageTree, databaseRows, deletePageTree, insertChildPage, isNotionPages, loadNotionPages, makeBlock, makeDatabase, makePage, makeProperty, safeWebUrl, searchPages, timelineSpan, updatePage } from './notionPages.mjs';
+import { groupChildren, reorderPage, copyPageTree, databaseRows, deletePageTree, insertChildPage, isNotionPages, loadNotionPages, makeBlock, makeDatabase, makeDatabasePage, removeDatabaseProperty, makePage, makeProperty, safeWebUrl, searchPages, timelineSpan, updatePage } from './notionPages.mjs';
 import { blockText, linkedPageId, toEditorBlocks } from './notionContent.mjs';
 import { splitMarkdownDocument } from './notionMarkdown.mjs';
 
@@ -155,4 +155,61 @@ test('invalid and unchanged moves preserve history and hierarchy', () => {
     [a.id,child.id,false],['missing',a.id,true],[b.id,'missing',false]]) {
     assert.equal(reorderPage(pages,id,target,after),pages);
   }
+});
+
+test('page emoji is optional, supports a single combined emoji and stays local to its page', () => {
+  const pages = loadNotionPages([
+    { id: 'p', title: '프로젝트', body: '본문', favorite: true },
+    { id: 'c', parentId: 'p', title: '회의', body: '기록' },
+  ]);
+  assert.equal(pages[0].emoji, undefined);
+  const parent = updatePage(pages, 'p', { emoji: '💡' });
+  const both = updatePage(parent, 'c', { emoji: '👩🏽‍💻' });
+  assert.equal(isNotionPages(both), true);
+  assert.equal(searchPages(both, '프로젝트')[0].emoji, '💡');
+  assert.equal(both[0].favorite, true);
+  assert.equal(both[1].parentId, 'p');
+  assert.deepEqual(both[1].blocks, pages[1].blocks);
+  const reset = updatePage(both, 'p', { emoji: null });
+  assert.equal(loadNotionPages(reset)[0].emoji, null);
+  assert.equal(reset[1].emoji, '👩🏽‍💻');
+  for (const emoji of ['text', '📝📌', '1', {}, 3]) {
+    assert.equal(isNotionPages(updatePage(pages, 'c', { emoji })), false);
+  }
+});
+
+test('database children link from the parent with independent default properties', () => {
+  const parent = makePage({ title: '회의' });
+  const child = makeDatabasePage(parent.id);
+  const [db, updated] = insertChildPage([parent], parent.id, child);
+  assert.equal(db.parentId, parent.id);
+  assert.equal(linkedPageId(updated.blocks.at(-1)), db.id);
+  assert.deepEqual(db.database.properties.map(p => p.type), ['status', 'date']);
+  assert.equal(isNotionPages([db, updated]), true);
+});
+
+test('removing a property clears only its own rows, sort and active status filter', () => {
+  const db = makeDatabasePage();
+  const [status, date] = db.database.properties;
+  db.database.sortBy = status.id;
+  db.database.descending = true;
+  db.database.statusFilter = '완료';
+  const row = makePage({ parentId: db.id, values: { [status.id]: '예정', [date.id]: '2026-12-16' } });
+  const other = makePage({ database: db.database });
+  const unrelated = makePage({ parentId: other.id, values: row.values });
+  const pages = [db, row, other, unrelated];
+  assert.equal(removeDatabaseProperty(pages, db.id, 'missing'), pages);
+  const [updated, entry, untouched, copy] = removeDatabaseProperty(pages, db.id, status.id);
+  assert.deepEqual(updated.database.properties, [date]);
+  assert.equal(updated.database.sortBy, '');
+  assert.equal(updated.database.descending, false);
+  assert.equal(updated.database.statusFilter, '');
+  assert.deepEqual(entry.values, { [date.id]: '2026-12-16' });
+  assert.equal(entry.blocks, row.blocks);
+  assert.equal(untouched, other);
+  assert.equal(copy, unrelated);
+  assert.equal(row.values[status.id], '예정');
+  const [kept] = removeDatabaseProperty(pages, db.id, date.id);
+  assert.equal(kept.database.sortBy, status.id);
+  assert.equal(kept.database.statusFilter, '완료');
 });

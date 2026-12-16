@@ -1,4 +1,5 @@
-import { createContext, memo, useContext, useMemo, useState } from 'react';
+import { PageIcon } from './PageIcon.jsx';
+import { createContext, memo, useContext, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { keyOf, shift } from '../../shared/date.mjs';
 import { blockText } from './notionContent.mjs';
@@ -68,7 +69,7 @@ export function PropertyField({ property, value, onChange, byId, rowId }) {
 }
 
 function RowTitle({ row, onOpen }) {
-  return <button type="button" className="notion-inline-link" onClick={() => onOpen(row.id)}><Icon name="note" size={15} />{pageTitle(row)}</button>;
+  return <button type="button" className="notion-inline-link" onClick={() => onOpen(row.id)}><PageIcon page={row} size={15} />{pageTitle(row)}</button>;
 }
 
 function useMonth() {
@@ -203,28 +204,79 @@ function TimelineView({ rows, dateProperties, onOpen }) {
   </div>;
 }
 
-export default function NotionDatabase({ database, entries, byId, onConfig, onOpen, onCreate, onValue }) {
-  const { properties, sortBy, descending, statusFilter, query, view } = database;
+function PropertyManager({ properties, entries, onAdd, onDelete }) {
+  const dialog = useRef(null);
+  const nameField = useRef(null);
   const [propertyName, setPropertyName] = useState('');
   const [propertyType, setPropertyType] = useState('text');
   const [choices, setChoices] = useState('');
+  const options = [...new Set(choices.split(',').map(value => value.trim()).filter(Boolean))];
+  const ready = propertyName.trim() && (propertyType !== 'select' || options.length > 0);
+
+  function add(event) {
+    event.preventDefault();
+    if (!ready) return;
+    onAdd(makeProperty(propertyName.trim(), propertyType, options));
+    setPropertyName('');
+    setChoices('');
+    nameField.current.focus();
+  }
+
+  function remove(property) {
+    const count = entries.filter(row => Object.hasOwn(row.values, property.id) && row.values[property.id] !== '').length;
+    const name = property.name || PROPERTY_TYPES[property.type];
+    const warning = count ? '이 속성에 저장된 값 ' + count + '개도 함께 삭제됩니다.' : '이 속성에 저장된 값은 없습니다.';
+    if (window.confirm('“' + name + '” 속성을 삭제할까요?\n' + warning + ' 항목 페이지와 다른 속성은 유지됩니다.')) {
+      onDelete(property.id);
+      nameField.current.focus();
+    }
+  }
+
+  return <>
+    <button type="button" className="property-trigger" aria-haspopup="dialog"
+      onClick={() => { dialog.current.showModal(); nameField.current.focus(); }}>
+      <Icon name="settings" size={15} />속성 관리
+    </button>
+    <dialog className="property-manager" ref={dialog} aria-labelledby="property-heading"
+      onKeyDown={event => event.stopPropagation()}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current.close(); }}>
+      <div className="property-inner">
+        <header>
+          <strong id="property-heading">속성 관리</strong>
+          <button type="button" className="icon-button" aria-label="닫기" onClick={() => dialog.current.close()}><Icon name="close" /></button>
+        </header>
+        <form onSubmit={add}>
+          <input ref={nameField} aria-label="새 속성 이름" placeholder="속성 이름" value={propertyName} onChange={event => setPropertyName(event.target.value)} />
+          <select aria-label="새 속성 유형" value={propertyType} onChange={event => setPropertyType(event.target.value)}>
+            {Object.entries(PROPERTY_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          {propertyType === 'select' && <input aria-label="선택 옵션" placeholder="옵션을 쉼표로 구분" value={choices} onChange={event => setChoices(event.target.value)} />}
+          <button className="notion-primary" type="submit" disabled={!ready}><Icon name="plus" size={14} />속성 추가</button>
+        </form>
+        <div className="property-list">
+          <div><span>이름</span><small>페이지 제목 · 필수</small></div>
+          {properties.map(property => {
+            const name = property.name || PROPERTY_TYPES[property.type];
+            return <div key={property.id}>
+              <span>{name}</span><small>{PROPERTY_TYPES[property.type]}</small>
+              <button type="button" className="icon-button" title="속성 삭제" aria-label={name + ' 속성 삭제'} onClick={() => remove(property)}>
+                <Icon name="trash" size={16} />
+              </button>
+            </div>;
+          })}
+        </div>
+      </div>
+    </dialog>
+  </>;
+}
+
+export default function NotionDatabase({ database, entries, byId, onConfig, onOpen, onCreate, onValue, onDeleteProperty }) {
+  const { properties, sortBy, descending, statusFilter, query, view } = database;
   const status = properties.find((property) => property.type === 'status');
   const dateProperties = useMemo(() => properties.filter((property) => property.type === 'date'), [properties]);
   const rows = useMemo(() => databaseRows({ properties, sortBy, descending, statusFilter, query }, entries),
     [properties, sortBy, descending, statusFilter, query, entries]);
   const resultsKey = JSON.stringify([view, sortBy, descending, statusFilter, query]);
-
-  function addProperty(event) {
-    event.preventDefault();
-    const name = propertyName.trim();
-    if (!name) return;
-    const options = [...new Set(choices.split(',').map((option) => option.trim()).filter(Boolean))];
-    if (propertyType === 'select' && !options.length) return;
-    onConfig({ properties: [...properties, makeProperty(name, propertyType, options)] });
-    setPropertyName('');
-    setChoices('');
-    event.currentTarget.closest('details').open = false;
-  }
 
   function renameProperty(id, name) {
     onConfig({ properties: properties.map((property) => property.id === id ? { ...property, name } : property) }, id);
@@ -253,17 +305,8 @@ export default function NotionDatabase({ database, entries, byId, onConfig, onOp
       </label>
       {sortBy && <button type="button" onClick={() => onConfig({ descending: !descending })}>{descending ? '내림차순' : '오름차순'}</button>}
       <input type="search" aria-label="데이터베이스 검색" placeholder="항목 검색" value={query || ''} onChange={(event) => onConfig({ query: event.target.value }, 'query')} />
-      <details className="notion-popover">
-        <summary>속성 추가</summary>
-        <form className="notion-menu-items" onSubmit={addProperty}>
-          <input aria-label="새 속성 이름" placeholder="속성 이름" value={propertyName} onChange={(event) => setPropertyName(event.target.value)} required />
-          <select aria-label="새 속성 유형" value={propertyType} onChange={(event) => setPropertyType(event.target.value)}>
-            {Object.entries(PROPERTY_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-          {propertyType === 'select' && <input aria-label="선택 옵션" placeholder="옵션을 쉼표로 구분" value={choices} onChange={(event) => setChoices(event.target.value)} required />}
-          <button type="submit">추가</button>
-        </form>
-      </details>
+      <PropertyManager properties={properties} entries={entries} onDelete={onDeleteProperty}
+        onAdd={property => onConfig({ properties: [...properties, property] })} />
     </div>
     {view === 'table' && <EntryPages rows={rows} key={resultsKey}>{(items) => (
       <TableView rows={items} properties={properties} byId={byId} onOpen={onOpen} onValue={onValue} onRenameProperty={renameProperty} />
