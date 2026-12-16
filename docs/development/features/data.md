@@ -23,9 +23,11 @@
 
 ## SQLite 저장과 이관
 
-[저장소 초기화](../../../src/renderer/shared/storage.js)에서 Electron 프로필의 SQLite를 먼저 확인합니다. 최초 실행 시 기존 키를 읽기 전용으로 조회해 백업 형식으로 검증합니다. [메인 프로세스](../../../src/electron/records.cjs)가 같은 프로필에 before-sqlite.json을 저장하고 moment.sqlite의 데이터와 스키마 버전을 한 트랜잭션에서 기록합니다. 실패 시 원본을 유지하고 다음 시작 때 다시 시도합니다. 이관이 끝나면 이전 localStorage는 갱신하지 않습니다. 브라우저 단독 미리보기는 localStorage를 사용합니다.
+[SQLite v2 ERD와 이관 기준](erd-v2.md) · [실행 스키마](schema-v2.sql)
 
-[어댑터](../../../src/renderer/shared/records.mjs)는 일정, 페이지, 카테고리의 ID 순서와 본문을 분리합니다. 반복 예외와 최상위 블록은 각각 별도 행입니다. 중첩 블록은 상위 블록에, DB 속성과 링크는 소유 항목에 포함됩니다. 객체 참조를 비교하므로 변경한 항목은 새 객체로 전달합니다. 메인 프레임에서 변경분을 동기 IPC로 전송하며 저장 성공 후 캐시를 교체합니다. 설정과 백업 복원도 같은 SQLite 트랜잭션 경계를 사용합니다. 첨부 원본과 알림 이력 파일은 별도입니다.
+[저장소 초기화](../../../src/renderer/shared/storage.js)는 Electron의 records:sync 채널을 사용합니다. 빈 프로필은 검증한 기존 localStorage를 before-sqlite.json으로 보존합니다. v1 프로필은 [메인 프로세스](../../../src/electron/records.cjs)가 이관 전 SQLite 백업을 만듭니다. 전체 복원과 이관은 커밋 전에 왕복 검증을 거칩니다. 브라우저 단독 실행은 localStorage를 사용합니다.
+
+[렌더러 어댑터](../../../src/renderer/shared/records.mjs)는 일반 편집 시 키·헤더·최상위 블록·반복 예외의 변경분만 보냅니다. [쓰기 코드](../../../src/electron/record-writer.cjs)는 이를 실제 테이블과 중첩 블록 행으로 나누고 [읽기 코드](../../../src/electron/record-codec.cjs)는 기존 형식을 재구성합니다. extra_json에는 필드 순서, 확장 속성, 명시적 빈 값 정보를 기록합니다. settings에는 단일 설정값과 컬렉션의 존재 표시만 남기고 순서는 각 테이블의 position을 사용합니다. 첨부 원본과 알림 이력 파일은 별도입니다.
 
 - [저장소 테스트](../../../src/electron/records.test.mjs)는 이관 실패와 재시도, 회차와 블록 수정, 재시작, 첨부 복원을 검증합니다.
 - Node 24에서 `node scripts/benchmark-storage.mjs`로 [예시 문서 3,000건 측정](../../../scripts/benchmark-storage.mjs)을 실행합니다. 전체 JSON 인코딩과 단일 편집 커밋은 IPC를 제외한 수치입니다. 기본 FTS5는 회의에서 회 한 글자를 찾지 못해 부분 문자열 검색을 유지합니다.

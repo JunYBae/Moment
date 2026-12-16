@@ -52,21 +52,68 @@ function decode(key, rows) {
 export function recordStorage(bridge) {
   const initial = bridge.load();
   const rows = new Map(initial);
+  // The immutable UI cache can still contain undoable links cleared by an FK
+  // action. Read the persisted snapshot lazily for backups after edits.
+  let persisted = rows;
   // React updates are immutable. Skip serializing unchanged objects.
   const cache = new Map();
-  function commit(changes, original) {
-    if (changes.size || original !== undefined) bridge.commit({ changes: [...changes], original });
+  function commit(changes, original, replaceAll = false) {
+    if (changes.size || original !== undefined || replaceAll) bridge.commit({ changes: [...changes], original, replaceAll });
+    if (replaceAll) rows.clear();
     for (const [id, value] of changes) {
       if (value === null) rows.delete(id);
       else rows.set(id, value);
     }
+    if (replaceAll) persisted = rows;
   }
 
-  function stageCollection(key, items, changes) {
-    const previous = cache.get(key) ?? new Map();
+  function restorePageLinks(changes) {
+    const added = new Set();
+    const blocks = new Map();
+    function ids(block, result = new Set()) {
+      result.add(block.id);
+      for (const child of block.children ?? []) ids(child,result);
+      return result;
+    }
+    for (const [key, value] of changes) {
+      const [,pageId,field] = JSON.parse(key);
+      if (!pageId || value === null) continue;
+      if (!field && !rows.has(key)) added.add(pageId);
+      if (field !== 'blocks') continue;
+      const old = rows.has(key) ? ids(JSON.parse(rows.get(key))) : new Set();
+      for (const id of ids(JSON.parse(value))) if (!old.has(id)) {
+        if (!blocks.has(pageId)) blocks.set(pageId,new Set());
+        blocks.get(pageId).add(id);
+      }
+    }
+    if (!added.size && !blocks.size) return;
+    const restored = item => added.has(item.pageId) || blocks.get(item.pageId)?.has(item.blockId);
+    // Undo may restore a page or block without changing the referring objects.
+    for (const { item } of cache.get(keys.events)?.values() ?? []) {
+      if (restored(item)) {
+        const key = path(keys.events,item.id);
+        changes.set(key,rows.get(key));
+      }
+      for (const [date,patch] of Object.entries(item.exceptions ?? {})) {
+        if (!restored(patch)) continue;
+        const key = path(keys.events,item.id,'exceptions',date);
+        changes.set(key,rows.get(key));
+      }
+    }
+    if (!added.size) return;
+    for (const { item } of cache.get(keys.notionPages)?.values() ?? []) {
+      const key = path(keys.notionPages,item.id);
+      if (!changes.has(key) && Object.values(item.values ?? {}).some(value=>added.has(value))) {
+        changes.set(key,rows.get(key));
+      }
+    }
+  }
+
+  function stageCollection(key, items, changes, replaceAll = false) {
+    const previous = (!replaceAll && cache.get(key)) || new Map();
     const next = new Map();
     const put = (id, value) => {
-      if (rows.get(id) !== value) changes.set(id, value);
+      if (replaceAll || rows.get(id) !== value) changes.set(id, value);
       else changes.delete(id);
     };
     for (const item of items) {
@@ -84,7 +131,7 @@ export function recordStorage(bridge) {
     for (const [id, old] of previous) {
       if (!next.has(id)) for (const child of old.paths) changes.set(child, null);
     }
-    if (originalOrderChanged(previous, next) || !rows.has(path(key))) {
+    if (replaceAll || originalOrderChanged(previous, next) || !rows.has(path(key))) {
       put(path(key), JSON.stringify([...next.keys()]));
     } else {
       changes.delete(path(key));
@@ -99,14 +146,16 @@ export function recordStorage(bridge) {
   }
 
   function replace(data, original) {
-    const changes = new Map([...rows.keys()].map(id => [id, null]));
+    // Restore sends a complete snapshot so the main process can verify the
+    // relational round trip before committing, even for unchanged IDs.
+    const changes = new Map();
     const next = new Map();
     for (const [key, value] of Object.entries(data)) {
       if (value === null) continue;
-      if (collections.has(key)) next.set(key, stageCollection(key, JSON.parse(value), changes));
+      if (collections.has(key)) next.set(key, stageCollection(key, JSON.parse(value), changes, true));
       else changes.set(path(key), value);
     }
-    commit(changes, original);
+    commit(changes, original, true);
     cache.clear();
     for (const [key, records] of next) cache.set(key, records);
   }
@@ -115,14 +164,20 @@ export function recordStorage(bridge) {
     needsMigration: initial === null,
     replace,
     getItem(key) {
-      if (cache.has(key)) return JSON.stringify([...cache.get(key).values()].map(record => record.item));
+      if (cache.has(key)) {
+        if (persisted === rows) return JSON.stringify([...cache.get(key).values()].map(record => record.item));
+        persisted ??= new Map(bridge.load());
+        return JSON.stringify(decode(key,persisted));
+      }
       return rows.get(path(key)) ?? null;
     },
     writeCollection(key, items) {
       if (!collections.has(key)) throw new Error('Unknown collection');
       const changes = new Map();
       const next = stageCollection(key, items, changes);
+      if (key === keys.notionPages) restorePageLinks(changes);
       commit(changes);
+      if (changes.size) persisted = null;
       cache.set(key, next);
     },
     setItem(key, value) {

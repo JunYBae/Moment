@@ -33,10 +33,23 @@ test('backup transfers nested originals over 10 MiB, deduplicates and rejects co
   await assert.rejects(library(path.join(root,'empty')).save(file,backup),/누락/);
 });
 
-test('legacy JSON imports without external binary references',async t=>{
+test('rejects standalone JSON even when renamed to .moment',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'moment-legacy-test-'));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));
   const file=path.join(root,'old.json'), backup={format:'moment-backup',version:1,data:{}};
   await fs.writeFile(file,JSON.stringify(backup));
-  assert.deepEqual(JSON.parse((await library(root).inspect(file)).text),backup);
+  const media=library(root);
+  await assert.rejects(media.inspect(file),/\.moment/);
+  const renamed=path.join(root,'renamed.moment');
+  await fs.rename(file,renamed);
+  await assert.rejects(media.inspect(renamed),/\.moment/);
+});
+
+test('a .moment archive without attachments still loads',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'moment-archive-test-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const media=library(root);
+  const file=path.join(root,'empty.moment'), backup={format:'moment-backup',version:1,data:{}};
+  assert.equal(await media.save(file,backup),0);
+  assert.deepEqual(await media.inspect(file),{text:JSON.stringify(backup),files:[],state:{}});
 });

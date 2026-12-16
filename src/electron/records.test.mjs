@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { library } from './library.cjs';
 import { openRecords, registerRecords } from './records.cjs';
 import { recordStorage } from '../renderer/shared/records.mjs';
@@ -47,6 +48,61 @@ const source = {
 };
 const original = JSON.stringify(createBackup({ getItem: key => source[key] ?? null }));
 const data = parseBackup(original);
+
+// Seed the exact v1 wire format using the existing renderer, including WAL rows.
+function legacyProfile(t, sourceData = data) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moment-v1-'));
+  const file = path.join(dir,'moment.sqlite');
+  const db = new DatabaseSync(file);
+  t.after(() => {
+    db.close();
+    fs.rmSync(dir, { recursive:true, force:true });
+  });
+  db.exec(`PRAGMA journal_mode=WAL;
+    CREATE TABLE records(key TEXT PRIMARY KEY NOT NULL,value TEXT NOT NULL) WITHOUT ROWID;
+    PRAGMA user_version=1`);
+  const add = db.prepare('INSERT INTO records VALUES(?,?)');
+  recordStorage({
+    load: () => null,
+    commit: ({changes}) => { for (const pair of changes) add.run(...pair); },
+  }).replace(sourceData,original);
+  return {dir,db};
+}
+
+test('v1 WAL migration keeps an independent backup, installs relational tables and runs only once', t => {
+  const {dir,db} = legacyProfile(t);
+  const prior = db.prepare('SELECT * FROM records ORDER BY key').all();
+  for (let i=0; i<2; i++) {
+    const store = openRecords(dir);
+    try { assert.deepEqual(createBackup(recordStorage(store)).data, data); }
+    finally { store.close(); }
+  }
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version,2);
+  assert.equal(db.prepare("SELECT name FROM sqlite_schema WHERE name='records'").get(),undefined);
+  assert.equal(db.prepare('SELECT title FROM events WHERE event_date=?').get('2026-12-01').title,'회의');
+  assert.equal(db.prepare('SELECT value_text FROM cells').get().value_text,'예정');
+  const backups = fs.readdirSync(dir).filter(f=>f.endsWith('.sqlite') && f.startsWith('before-v2-'));
+  assert.equal(backups.length,1);
+  const backup = new DatabaseSync(path.join(dir,backups[0]),{readOnly:true});
+  try {
+    assert.equal(backup.prepare('PRAGMA user_version').get().user_version,1);
+    assert.deepEqual(backup.prepare('SELECT * FROM records ORDER BY key').all(),prior);
+  } finally { backup.close(); }
+});
+
+test('failed v1 migration leaves original rows and version intact for a retry', t => {
+  const {dir,db} = legacyProfile(t);
+  db.prepare('INSERT INTO records VALUES(?,?)').run('broken','bad');
+  const prior = db.prepare('SELECT * FROM records ORDER BY key').all();
+  assert.throws(()=>openRecords(dir));
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version,1);
+  assert.deepEqual(db.prepare('SELECT * FROM records ORDER BY key').all(), prior);
+  assert.equal(db.prepare("SELECT name FROM sqlite_schema WHERE name='events'").get(),undefined);
+  db.exec("DELETE FROM records WHERE key='broken'");
+  const store = openRecords(dir);
+  try { assert.deepEqual(createBackup(recordStorage(store)).data, data); }
+  finally { store.close(); }
+});
 
 test('migration preserves nested records, links, Korean search and legacy backup roundtrip', t => {
   const store = fixture(t);
@@ -97,6 +153,47 @@ test('failed replacement leaves the persisted data and live cache intact', t => 
   assert.throws(() => storage.replace({ [keys.theme]: 'light', invalid: 'bad' }));
   assert.deepEqual(createBackup(storage).data, data);
   assert.deepEqual(createBackup(store.restart()).data, data);
+});
+
+test('nested edits, linked page deletion and undo agree with exported data and restart', t => {
+  const store = fixture(t);
+  const storage = recordStorage(store.db);
+  const child = { id:'nested', type:'checkListItem', props:{checked:false}, content:[], children:[] };
+  const block = { id:'parent', type:'paragraph', props:{}, content:[], children:[child] };
+  const docs = [{...pages[0], blocks:[block]}, pages[1]];
+  const linked = [{ ...events[0], blockId:'nested', exceptions:{'2026-12-02':{pageId:'p',blockId:'nested'}} }];
+  const snapshot = {...data, [keys.notionPages]:JSON.stringify(docs), [keys.events]:JSON.stringify(linked)};
+  storage.replace(snapshot,JSON.stringify(snapshot));
+  storage.writeCollection(keys.notionPages,[{...docs[0],blocks:[{...block,children:[]}]},docs[1]]);
+  const [unlinked] = JSON.parse(storage.getItem(keys.events));
+  assert.equal(unlinked.pageId,'p');
+  assert.equal(unlinked.blockId,null);
+  assert.equal(unlinked.exceptions['2026-12-02'].blockId,null);
+  storage.writeCollection(keys.notionPages,docs);
+  assert.deepEqual(createBackup(storage).data,snapshot);
+  storage.writeCollection(keys.notionPages,[]);
+  assert.equal(JSON.parse(createBackup(storage).data[keys.events])[0].pageId,null);
+  storage.writeCollection(keys.notionPages,docs);
+  assert.deepEqual(createBackup(store.restart()).data,snapshot);
+});
+
+test('data types, empty relations, user properties and page moves round trip', t => {
+  const store = fixture(t);
+  const storage = recordStorage(store.db);
+  const database = { view:'board', sortBy:'done', properties:[
+    {id:'done',name:'완료',type:'checkbox'},
+    {id:'target',name:'연결',type:'relation'},
+    {id:'empty',name:'빈 값',type:'relation'},
+    {id:'status',name:'상태',type:'select',options:['A','B']},
+  ] };
+  const docs = [{...pages[0],database}, {...pages[1],values:{done:false,target:'p',empty:'',status:'A'}}];
+  const snapshot = {...data, [keys.notionPages]:JSON.stringify(docs)};
+  storage.replace(snapshot,JSON.stringify(snapshot));
+  storage.writeCollection(keys.notionPages,[docs[0], {...docs[1],parentId:null}]);
+  const reloaded = store.restart();
+  assert.deepEqual(JSON.parse(reloaded.getItem(keys.notionPages))[1].values,docs[1].values);
+  reloaded.writeCollection(keys.notionPages,docs);
+  assert.deepEqual(createBackup(store.restart()).data,snapshot);
 });
 
 test('foreign frames cannot access the record store', () => {

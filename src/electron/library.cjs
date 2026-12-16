@@ -54,12 +54,8 @@ async function inspect(file) {
   const handle=await fsp.open(file,'r');
   try {
     const {size}=await handle.stat();
-    if(size<8 || !(await readAt(handle,0,8)).equals(magic)) {
-      if(size>maxManifest) throw bad();
-      const text=(await handle.readFile('utf8')).replace(/^\uFEFF/,'');
-      if(references(JSON.parse(text)).length) throw bad();
-      return {text,files:[],state:{}};
-    }
+    if(size<magic.length || !(await readAt(handle,0,magic.length)).equals(magic))
+      throw new Error('모먼트 전체 백업(.moment) 파일을 선택하세요.');
     const header=await readAt(handle,8,36);
     const length=header.readUInt32LE();
     if(length>maxManifest || size<44+length) throw bad();

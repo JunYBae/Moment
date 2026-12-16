@@ -405,7 +405,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   handle('backup:choose',async ()=>{
     selectedBackup=null;
     const result=await dialog.showOpenDialog(mainWindow,{title:'전체 백업 불러오기',properties:['openFile'],
-      filters:[{name:'모먼트 백업',extensions:['moment','json']}]});
+      filters:[{name:'모먼트 전체 백업',extensions:['moment']}]});
     const file=result.filePaths[0];
     if(result.canceled||!file)return null;
     const {text,files,state}=await media.inspect(file);
