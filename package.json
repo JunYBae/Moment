@@ -1,7 +1,7 @@
 {
   "name": "moment",
   "productName": "모먼트",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "할 일과 하루의 순간을 모으는 캘린더",
   "license": "ISC",
   "author": "JunYBae",
@@ -14,7 +14,7 @@
     "test:unit": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\" docs/development/features/schema-v2.test.mjs",
     "test:electron": "node --test tests/electron/notes.test.mjs",
     "start": "electron .",
-    "dist:win": "npm run build && node scripts/release-check.cjs && electron-builder --win nsis portable --x64 --publish never"
+    "dist:win": "npm run build && node scripts/release-check.cjs && electron-builder --win nsis --x64 --publish never"
   },
   "build": {
     "appId": "app.moment.desktop",
@@ -25,8 +25,7 @@
     "win": {
       "icon": "public/moment.ico",
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ],
       "sign": false
     },
@@ -34,9 +33,6 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "Moment-Setup-${version}-${arch}.${ext}"
-    },
-    "portable": {
-      "artifactName": "Moment-Portable-${version}-${arch}.${ext}"
     },
     "publish": null,
     "fileOptions": {

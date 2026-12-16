@@ -1,5 +1,11 @@
 # 변경 이력
 
+## [1.2.0](docs/releases/release-1.2.0.md) · Windows x64
+
+- SQLite v2 이관과 변경분 저장, 카테고리별 설정 탭, 위젯 고정·접기·투명도 조절
+- 노트 페이지 이모지, 목차, 강조 상자 이미지, 하위 데이터베이스 생성과 속성 관리
+- 상단 기본 메뉴 제거, 무설치형 EXE를 ZIP으로 교체
+
 ## [1.1.0](docs/releases/release-1.1.0.md) · Windows x64
 
 - SQLite 저장 및 이전, 개발 프로필 분리, 반복 일정의 TODO 집계 수정
