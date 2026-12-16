@@ -151,7 +151,7 @@ export default function SettingsDialog({ position, setPosition, accent, setAccen
         <p className="snooze-explanation">다시 알림은 시작 또는 종료 시각을 넘기지 않습니다. 트레이에 숨겨도 알림이 오지만 앱을 완전히 종료하면 중단됩니다.</p>
       </div>
       <div className="settings-section data-settings">
-        <h3>전체 백업 및 복원</h3><p>일정, 문서, 데이터베이스, 설정과 첨부 원본을 .moment 파일 하나에 저장합니다. 기존 JSON도 불러올 수 있습니다.</p>
+        <h3>전체 백업 및 복원</h3><p>일정, 문서, 데이터베이스, 설정과 첨부 원본을 .moment 파일 하나로 저장하고 복원합니다.</p>
         {uploading&&<p role="status">첨부 파일을 저장한 후 이용할 수 있습니다.</p>}
         {unsaved&&<p role="alert">저장 실패를 해결한 후 백업을 이용하세요.</p>}<div className="data-actions"><button type="button" onClick={exportData} disabled={busy||unsaved||uploading}>데이터 내보내기</button><button type="button" onClick={importData} disabled={busy||unsaved||uploading}>데이터 불러오기</button></div>
         <p className="data-warning">불러오면 현재 데이터가 백업 파일의 내용으로 모두 교체됩니다. 외부 웹 링크는 주소로 보관됩니다.</p>

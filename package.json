@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "concurrently -k \"vite --host 127.0.0.1 --port 5173 --strictPort\" \"wait-on http-get://127.0.0.1:5173 && electron . --dev\"",
     "build": "vite build",
-    "test": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\"",
+    "test": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\" docs/development/features/schema-v2.test.mjs",
     "start": "electron .",
     "dist:win": "npm run build && node scripts/release-check.cjs && electron-builder --win nsis portable --x64 --publish never"
   },
@@ -41,6 +41,8 @@
       "files": [
         "dist/**/*",
         "src/electron/**/*",
+        "docs/development/features/schema-v2.sql",
+        "src/renderer/shared/storageKeys.mjs",
         "src/renderer/features/notifications/**/*.mjs",
         "src/renderer/features/events/**/*.mjs",
         "src/renderer/features/calendar/allDayLayout.mjs",

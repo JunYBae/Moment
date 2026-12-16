@@ -1,62 +1,97 @@
 const { DatabaseSync } = require('node:sqlite');
+const { isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
 const fs = require('node:fs');
+const { readRows } = require('./record-codec.cjs');
+const { recordWriter } = require('./record-writer.cjs');
 
-// A row key is a JSON path. Values and identifiers never become SQL.
-function openRecords(directory) {
-  fs.mkdirSync(directory, { recursive: true });
-  const db = new DatabaseSync(path.join(directory, 'moment.sqlite'));
+function transaction(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
   try {
-    const version = db.prepare('PRAGMA user_version').get().user_version;
-    if (version > 1) throw new Error('Unsupported database version');
-    db.exec(`
-      PRAGMA busy_timeout = 3000;
-      PRAGMA journal_mode = WAL;
-      PRAGMA synchronous = FULL;
-      CREATE TABLE IF NOT EXISTS records (
-        key TEXT PRIMARY KEY NOT NULL,
-        value TEXT NOT NULL
-      ) WITHOUT ROWID;
-    `);
-    const put = db.prepare('INSERT INTO records VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value');
-    const remove = db.prepare('DELETE FROM records WHERE key=?');
-    const initialized = () => db.prepare('PRAGMA user_version').get().user_version === 1;
-    const list = db.prepare('SELECT key, value FROM records');
-    function commit({ changes, original }) {
+    fn();
+    db.exec('COMMIT');
+  } catch (error) {
+    if (db.isTransaction) db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function replaceRows(db, rows, write) {
+  db.exec(`
+    DELETE FROM events;
+    DELETE FROM pages;
+    DELETE FROM categories WHERE id<>'violet';
+    DELETE FROM settings;
+    INSERT INTO categories(id,name,color,position) VALUES('violet','기본','#d58be9',0)
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, color=excluded.color, shape=NULL, position=0, extra_json='{}';
+  `);
+  write(rows);
+  const expected = new Map(rows.filter(([,value]) => value !== null));
+  if (!isDeepStrictEqual(new Map(readRows(db)), expected)) throw new Error('Migration round trip failed');
+  if (db.prepare('PRAGMA foreign_key_check').get() ||
+      db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok') {
+    throw new Error('Migration integrity check failed');
+  }
+}
+
+function install(db, rows) {
+  const schema = path.join(__dirname, '../../docs/development/features/schema-v2.sql');
+  db.exec(fs.readFileSync(schema, 'utf8'));
+  replaceRows(db, rows, recordWriter(db));
+  db.exec('DROP TABLE IF EXISTS records; PRAGMA user_version=2');
+}
+
+function version(db) {
+  return db.prepare('PRAGMA user_version').get().user_version;
+}
+
+function migrate(db, filename) {
+  // A separate reader sees the committed WAL snapshot under our write lock.
+  // Never overwrite the previous good backup on a later migration attempt.
+  transaction(db, () => {
+    if (version(db) !== 1) throw new Error('Database changed during migration');
+    const rows = db.prepare('SELECT key,value FROM records').all().map(r => [r.key,r.value]);
+    const reader = new DatabaseSync(filename, { readOnly:true });
+    try {
+      reader.prepare('VACUUM INTO ?').run(path.join(path.dirname(filename),'before-v2-' + Date.now() + '.sqlite'));
+    } finally {
+      reader.close();
+    }
+    install(db, rows);
+  });
+}
+
+function openRecords(directory) {
+  fs.mkdirSync(directory, { recursive:true });
+  const filename = path.join(directory,'moment.sqlite');
+  const db = new DatabaseSync(filename);
+  try {
+    if (![0,1,2].includes(version(db))) throw new Error('Unsupported database version');
+    if (version(db) === 0 && db.prepare("SELECT 1 FROM sqlite_schema WHERE name='records'").get() &&
+        db.prepare('SELECT 1 FROM records LIMIT 1').get()) throw new Error('Unversioned records');
+    db.exec('PRAGMA busy_timeout=3000; PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL');
+    if (version(db) === 1) migrate(db,filename);
+    const write = recordWriter(db);
+    function commit({ changes, original, replaceAll }) {
       if (!Array.isArray(changes)) throw new TypeError('Invalid changes');
-      db.exec('BEGIN IMMEDIATE');
-      try {
-        if (!initialized()) {
+      transaction(db, () => {
+        if (version(db) === 0) {
           if (typeof original !== 'string') throw new Error('Missing migration backup');
-          // Keep the pre-migration snapshot independent of the live database.
-          const filename = path.join(directory, 'before-sqlite.json');
-          if (!fs.existsSync(filename)) {
-            const tmp = filename + '.tmp';
-            fs.writeFileSync(tmp, original, { encoding: 'utf8', flush: true, mode: 0o600 });
-            fs.renameSync(tmp, filename);
+          const backup = path.join(directory, 'before-sqlite.json');
+          if (!fs.existsSync(backup)) {
+            fs.writeFileSync(backup+'.tmp',original,{encoding:'utf8',flush:true,mode:0o600});
+            fs.renameSync(backup+'.tmp',backup);
           }
-          db.exec('PRAGMA user_version = 1');
-        } else if (original !== undefined) {
-          throw new Error('Database already initialized');
+          install(db,changes);
+        } else {
+          if (version(db) !== 2 || original !== undefined) throw new Error('Unexpected database version');
+          if (replaceAll) replaceRows(db, changes, write);
+          else write(changes);
         }
-        for (const [key, value] of changes) {
-          const fields = JSON.parse(key);
-          if (!Array.isArray(fields) || !fields.length || fields.length > 4 ||
-              fields.some(field => typeof field !== 'string') || !fields[0].startsWith('moment.')) {
-            throw new TypeError('Invalid record key');
-          }
-          if (value === null) remove.run(key);
-          else if (typeof value === 'string') put.run(key, value);
-          else throw new TypeError('Invalid record value');
-        }
-        db.exec('COMMIT');
-      } catch (error) {
-        db.exec('ROLLBACK');
-        throw error;
-      }
+      });
     }
     return {
-      load: () => initialized() ? list.all().map(row => [row.key, row.value]) : null,
+      load: () => version(db) === 0 ? null : readRows(db),
       commit,
       close: () => db.close(),
     };
