@@ -4,10 +4,11 @@ $version = (Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Enco
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable version' }
 $directory = Join-Path $root "release/v$version"
 $notes = Get-Item -LiteralPath (Join-Path $root "docs/releases/release-$version.md")
-$files = foreach ($type in 'Setup','Portable') {
-    $file = Get-Item -LiteralPath (Join-Path $root "release/build/Moment-$type-$version-x64.exe")
+$setup = Get-Item -LiteralPath (Join-Path $root "release/build/Moment-Setup-$version-x64.exe")
+$unpacked = Get-Item -LiteralPath (Join-Path $root 'release/build/win-unpacked')
+$program = Get-Item -LiteralPath (Join-Path $unpacked.FullName '모먼트.exe')
+foreach ($file in $setup, $program) {
     if ($file.VersionInfo.FileVersion -ne $version) { throw "Unexpected version in $file" }
-    $file
 }
 $resources = Join-Path $root 'release/build/win-unpacked/resources'
 if (Test-Path -LiteralPath (Join-Path $resources 'app-update.yml')) { throw 'Unexpected update feed' }
@@ -17,13 +18,25 @@ foreach ($name in 'LICENSE','notices.txt','blocknote-notice.txt','PRIVACY.md','C
 }
 if (Test-Path -LiteralPath $directory) { throw "Release already exists at $directory" }
 New-Item -ItemType Directory -Path $directory | Out-Null
-$checksums = foreach ($file in $files) {
-    $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
-    $copy = Copy-Item -LiteralPath $file.FullName -Destination $directory -PassThru
-    if ((Get-FileHash -LiteralPath $copy.FullName -Algorithm SHA256).Hash -ne $hash) {
-        throw "Copy mismatch for $file"
+$copy = Copy-Item -LiteralPath $setup.FullName -Destination $directory -PassThru
+if ((Get-FileHash -LiteralPath $copy.FullName).Hash -ne (Get-FileHash -LiteralPath $setup.FullName).Hash) {
+    throw 'Installer copy mismatch'
+}
+
+# Keep one top-level folder, including all runtime files and license notices.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = Join-Path $directory "Moment-Windows-$version-x64.zip"
+$archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create, [Text.Encoding]::UTF8)
+try {
+    foreach ($file in Get-ChildItem -LiteralPath $unpacked.FullName -File -Recurse -Force) {
+        $relative = $file.FullName.Substring($unpacked.FullName.Length + 1).Replace('\','/')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, "Moment/$relative")
     }
-    "$($hash.ToLowerInvariant())  $($file.Name)"
+} finally { $archive.Dispose() }
+
+$checksums = foreach ($file in $copy.FullName, $zip) {
+    $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  $([IO.Path]::GetFileName($file))"
 }
 Copy-Item -LiteralPath $notes.FullName -Destination $directory
 $checksums | Set-Content -LiteralPath (Join-Path $directory 'SHA256SUMS.txt') -Encoding ASCII

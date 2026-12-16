@@ -58,7 +58,7 @@ jobs:
           if ($tag -cnotmatch '^v(\d+\.\d+\.\d+)$') { throw 'Invalid tag' }
           $version = $Matches[1]
           $notes = "release-$version.md"
-          $assets = @("Moment-Setup-$version-x64.exe", "Moment-Portable-$version-x64.exe")
+          $assets = @("Moment-Setup-$version-x64.exe", "Moment-Windows-$version-x64.zip")
           $expected = foreach ($asset in $assets) {
             $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $asset"

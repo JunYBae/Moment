@@ -4,7 +4,7 @@
 <h1 align="center">Moment · 모먼트</h1>
 <p align="center">할 일을 일정으로 옮기고, 그날의 문서와 연결하는 Windows 데스크톱 앱</p>
 <p align="center">
-  <a href="docs/releases/release-1.1.0.md"><img alt="Moment 1.1.0" src="https://img.shields.io/badge/Moment-1.1.0-78639f"></a>
+  <a href="docs/releases/release-1.2.0.md"><img alt="Moment 1.2.0" src="https://img.shields.io/badge/Moment-1.2.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
@@ -25,18 +25,18 @@
 
 ## 시작하기
 
-### [Moment 1.1.0 다운로드 · Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.1.0)
+### [Moment 1.2.0 다운로드 · Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.2.0)
 
 | 사용 방식 | 릴리즈에서 받을 파일 |
 | --- | --- |
-| PC에 설치 | `Moment-Setup-1.1.0-x64.exe` |
-| 설치 없이 실행 | `Moment-Portable-1.1.0-x64.exe` |
+| PC에 설치 | `Moment-Setup-1.2.0-x64.exe` |
+| 설치 없이 실행 | `Moment-Windows-1.2.0-x64.zip` |
 
-기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. 처음 실행하면 기존 기록을 SQLite로 이전합니다. 설치형과 무설치형은 같은 Windows 계정의 데이터를 공유합니다.
+기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. ZIP은 새 폴더에 모두 압축 해제한 뒤 `Moment/모먼트.exe`를 실행하세요. 처음 실행하면 기존 기록을 SQLite v2로 이전합니다. 설치형과 무설치형은 같은 Windows 계정의 데이터를 공유합니다.
 
 ### [Code signing policy](CODE_SIGNING.md)
 
-1.1.0 설치형과 무설치형은 **미서명**이며 자동 업데이트를 제공하지 않습니다. [릴리즈 안내](docs/releases/release-1.1.0.md)에 따라 같은 빌드의 SHA-256을 확인하세요. [개인정보 처리 안내](PRIVACY.md) · [보안 신고](SECURITY.md)
+1.2.0 설치형과 무설치형은 **미서명**이며 자동 업데이트를 제공하지 않습니다. [릴리즈 안내](docs/releases/release-1.2.0.md)에 따라 같은 빌드의 SHA-256을 확인하세요. [개인정보 처리 안내](PRIVACY.md) · [보안 신고](SECURITY.md)
 
 1. **Ctrl+Alt+M**으로 할 일을 입력하고 Enter를 누릅니다.
 2. **캘린더 → TODO**에서 할 일을 시간표로 끌어 놓습니다. 월간 날짜 칸에 놓으면 종일 일정이 됩니다.
@@ -93,7 +93,8 @@ npm run dev
 | `npm audit` | 개발 도구를 포함한 의존성의 보안 경고 확인 |
 | `npm run build` | Vite 렌더러를 `dist/`에 생성 |
 | `npm start` | 마지막으로 빌드한 화면을 Electron에서 실행 |
-| `npm run dist:win` | 설치형과 무설치형을 `release/build/`에 생성 |
+| `npm run dist:win` | 설치형과 무설치형 원본 폴더를 `release/build/`에 생성 |
+| `pwsh -File scripts/stage-release.ps1` | 설치형 EXE, 무설치형 ZIP, SHA-256 목록과 릴리즈 노트를 버전별로 정리 |
 
 개발 실행과 로컬 빌드 미리보기는 **Moment Dev** 프로필을 공유합니다. 설치형과 동시에 실행할 수 있습니다. 개발용 빠른 추가는 **Ctrl+Alt+Shift+M**입니다. 다른 개발 창이 트레이에 남아 있다면 종료하고 다시 실행하세요.
 
@@ -101,7 +102,7 @@ npm run dev
 
 ## 문서와 라이선스
 
-[문서 색인](docs/README.md) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.1.0 릴리즈 노트](docs/releases/release-1.1.0.md)
+[문서 색인](docs/README.md) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.2.0 릴리즈 노트](docs/releases/release-1.2.0.md)
 
 [변경 이력](CHANGELOG.md) · [기여 방법](CONTRIBUTING.md) · [오픈소스 고지](THIRD_PARTY_NOTICES.md)
 

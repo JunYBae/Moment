@@ -9,7 +9,8 @@ $target = Join-Path $env:RUNNER_TEMP 'MomentInstallTest'
 $profile = Join-Path $env:APPDATA 'moment'
 if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $profile)) { throw 'Expected a fresh runner' }
 $setup = Join-Path $stage "Moment-Setup-$version-x64.exe"
-$portable = Join-Path $stage "Moment-Portable-$version-x64.exe"
+$zip = Join-Path $stage "Moment-Windows-$version-x64.zip"
+$expanded = Join-Path $env:RUNNER_TEMP 'MomentZipTest'
 $source = (Resolve-Path 'release/build/win-unpacked/resources/app.asar').Path
 $expected = (Get-FileHash -LiteralPath $source).Hash
 
@@ -47,4 +48,17 @@ foreach ($pass in 1,2) {
     if (Test-Path -LiteralPath $archive) { throw 'Uninstall failed' }
     Write-Output "Uninstall pass $pass verified"
 }
-Test-MomentStartup $portable
+Expand-Archive -LiteralPath $zip -DestinationPath $expanded
+$folder = Join-Path $expanded 'Moment'
+$unpacked = (Resolve-Path 'release/build/win-unpacked').Path
+$files = @(Get-ChildItem -LiteralPath $unpacked -File -Recurse -Force)
+if (@(Get-ChildItem -LiteralPath $expanded -File -Recurse -Force).Count -ne $files.Count) {
+    throw 'Unexpected ZIP contents'
+}
+foreach ($file in $files) {
+    $entry = Join-Path $folder $file.FullName.Substring($unpacked.Length + 1)
+    if ((Get-FileHash -LiteralPath $entry).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {
+        throw "ZIP mismatch: $entry"
+    }
+}
+Test-MomentStartup (Join-Path $folder '모먼트.exe')
