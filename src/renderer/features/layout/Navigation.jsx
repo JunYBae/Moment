@@ -6,7 +6,7 @@ import { moveCategory } from '../categories/order.mjs';
 const pages = [
   { id: 'home', label: '홈', icon: 'home' },
   { id: 'calendar', label: '캘린더', icon: 'calendar' },
-  { id: 'notion', label: '노션', icon: 'note' },
+  { id: 'notion', label: '노트', icon: 'note' },
 ];
 
 export default function Navigation({ widgetEnabled, setWidgetEnabled, setFinder, page, setPage, categories, setCategories, highlightedCategory, setHighlightedCategory, setManagingCategories, onOpenSettings }) {

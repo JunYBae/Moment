@@ -1,6 +1,6 @@
 const RICH_TYPES = new Set([
   'audio', 'bulletListItem', 'checkListItem', 'codeBlock', 'divider', 'file', 'heading', 'image',
-  'numberedListItem', 'paragraph', 'quote', 'table', 'toggleListItem', 'video', 'workspacePage', 'workspaceCallout',
+  'numberedListItem', 'paragraph', 'quote', 'table', 'toggleListItem', 'video', 'workspacePage', 'workspaceCallout', 'workspaceToc',
 ]);
 
 const INLINE_TYPES = new Set(['paragraph', 'heading', 'bulletListItem', 'numberedListItem', 'checkListItem', 'quote', 'toggleListItem', 'workspaceCallout']);
@@ -63,6 +63,18 @@ export function blockText(block) {
   if (block.type === 'table') return block.content.rows.map((row) =>
     row.cells.map((cell) => inlineText(Array.isArray(cell) ? cell : cell.content)).join(' ')).join('\n');
   return block.props?.label || block.props?.caption || block.props?.name || '';
+}
+
+export function documentHeadings(blocks) {
+  const headings = [];
+  for (const block of walkBlocks(blocks)) {
+    const level = block.type === 'heading' ? (block.props.level ?? 1)
+      : /^h[1-3]$/.test(block.type) ? Number(block.type[1]) : null;
+    if (![1, 2, 3].includes(level)) continue;
+    const title = blockText(block).trim();
+    if (title) headings.push({ id: block.id, level, title });
+  }
+  return headings;
 }
 
 export function linkedPageId(block) {

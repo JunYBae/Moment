@@ -247,3 +247,24 @@ test('a failed incremental write can be retried with the same immutable value', 
   store.writeCollection(keys.events, edited);
   assert.deepEqual(JSON.parse(recordStorage(db).getItem(keys.events)), edited);
 });
+
+test('callout images and their resized widths survive SQLite and backup restore alongside a TOC', t => {
+  const store = fixture(t);
+  const storage = recordStorage(store.db);
+  storage.replace(data, original);
+  const image = { id:'image-1', type:'image', props:{
+    url:'moment-media://local/' + 'a'.repeat(64) + '.png', previewWidth:240,
+  }, children:[] };
+  const blocks = [
+    { id:'toc', type:'workspaceToc', props:{}, children:[] },
+    { id:'heading', type:'heading', props:{level:2}, content:[{type:'text',text:'계획',styles:{}}], children:[] },
+    { id:'box', type:'workspaceCallout', props:{}, content:[], children:[image] },
+  ];
+  const docs = JSON.parse(storage.getItem(keys.notionPages));
+  storage.writeCollection(keys.notionPages,[{...docs[0], blocks},...docs.slice(1)]);
+  const snapshot = parseBackup(JSON.stringify(createBackup(store.restart())));
+  assert.deepEqual(JSON.parse(snapshot[keys.notionPages])[0].blocks,blocks);
+  const second = fixture(t);
+  recordStorage(second.db).replace(snapshot, JSON.stringify(snapshot));
+  assert.deepEqual(JSON.parse(second.restart().getItem(keys.notionPages))[0].blocks,blocks);
+});

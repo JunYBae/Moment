@@ -61,7 +61,7 @@ export function parseBackup(text) {
     || (data[STORAGE_KEYS.reminderSound] !== null && !['true','false'].includes(data[STORAGE_KEYS.reminderSound]))
     || (widget !== null && !['true', 'false'].includes(widget))
     || (layout !== null && !['list', 'calendar'].includes(layout))) throw new Error('설정 데이터가 올바르지 않습니다.');
-  if (pages !== null && !isNotionPages(JSON.parse(pages))) throw new Error('노션 페이지 데이터가 올바르지 않습니다.');
+  if (pages !== null && !isNotionPages(JSON.parse(pages))) throw new Error('노트 페이지 데이터가 올바르지 않습니다.');
   return data;
 }
 

@@ -104,7 +104,7 @@ export default function NotionSidebar({ visible, pages, childrenByParent, active
   }
 
   return <section className="notion-sidebar" aria-labelledby="notion-title">
-    <h1 id="notion-title">노션</h1>
+    <h1 id="notion-title">노트</h1>
     <div className="notion-create-row">
       <button type="button" className="notion-create" onClick={() => onCreate('page')}>
         <Icon name="plus" size={16} />새 페이지

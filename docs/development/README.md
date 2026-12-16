@@ -11,6 +11,7 @@
 | 반복·편집·삭제 | [EventDialog](../../src/renderer/features/events/EventDialog.jsx), [useEvents](../../src/renderer/features/events/useEvents.js), [recurrence](../../src/renderer/features/events/recurrence.mjs) | [일정 규칙](features/planning.md) |
 | 카테고리 | [CategoryManager](../../src/renderer/features/categories/CategoryManager.jsx), [CategoryMark](../../src/renderer/features/categories/CategoryMark.jsx), [CategoryPicker](../../src/renderer/features/categories/CategoryPicker.jsx) | 아이콘 선택, 정렬, 삭제 후 기본값 |
 | 문서·DB | [NotionPage](../../src/renderer/features/notion/NotionPage.jsx), [NotionBlocks](../../src/renderer/features/notion/NotionBlocks.jsx), [NotionDatabase](../../src/renderer/features/notion/NotionDatabase.jsx) | [문서와 저장](features/data.md) |
+| 콜아웃 이미지·목차 | [삽입 위치와 서식](../../src/renderer/features/notion/calloutImages.mjs), [목차 UI](../../src/renderer/features/notion/Outline.jsx), [제목 추출](../../src/renderer/features/notion/notionContent.mjs) | [블록 테스트](../../src/renderer/features/notion/outline.test.mjs), [저장 방식](features/data.md#강조-상자와-목차) |
 | 설정·백업 | [SettingsDialog](../../src/renderer/features/settings/SettingsDialog.jsx), [backup](../../src/renderer/features/settings/backup.mjs) | [백업 테스트](../../src/renderer/features/settings/backup.test.mjs) |
 | 위젯·알림·업데이트 | [Electron 진입점](../../src/electron/main.cjs), [preload](../../src/electron/preload.cjs) | [데스크톱 동작](electron.md) |
 

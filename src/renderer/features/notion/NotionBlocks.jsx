@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BlockNoteEditor, BlockNoteSchema, defaultBlockSpecs } from '@blocknote/core';
-import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core/extensions';
+import { FilePanelExtension, SuggestionMenu, filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core/extensions';
 import { ko } from '@blocknote/core/locales';
 import { codeBlock, CodeLanguageDialog } from './CodeLanguage.jsx';
 import { syntaxHighlighter } from '@blocknote/code-block';
@@ -11,7 +11,9 @@ import {
   createReactBlockSpec, getDefaultReactSlashMenuItems, SuggestionMenuController, useCreateBlockNote } from '@blocknote/react';
 import '@blocknote/mantine/style.css';
 import Icon from '../../components/Icon.jsx';
-import { walkBlocks, linkedPageId, pageLinkBlock, safeWebUrl, toEditorBlocks } from './notionContent.mjs';
+import { Outline, OutlineMenu } from './Outline.jsx';
+import { calloutPosition, clipboardImages, insertAtPosition } from './calloutImages.mjs';
+import { documentHeadings, walkBlocks, linkedPageId, pageLinkBlock, safeWebUrl, toEditorBlocks } from './notionContent.mjs';
 import { splitMarkdownDocument } from './notionMarkdown.mjs';
 import { makePage, pageTitle } from './notionPages.mjs';
 
@@ -84,6 +86,20 @@ const workspacePage = createReactBlockSpec(
   { render: PageBlock, toExternalHTML: ({ block }) => <p>{block.props.label || '페이지 링크'}</p> },
 );
 
+function ContentsBlock() {
+  const workspace = useContext(WorkspaceLinks);
+  if (!workspace) return <span>목차</span>;
+  return <div className="outline-block" contentEditable={false}>
+    <strong><Icon name="outline" size={16}/>목차</strong>
+    <Outline headings={workspace.headings} jump={workspace.jump}/>
+  </div>;
+}
+
+const workspaceToc = createReactBlockSpec(
+  { type: 'workspaceToc', propSchema: {}, content: 'none' },
+  { render: ContentsBlock, toExternalHTML: () => <p>목차</p> },
+);
+
 const workspaceCallout = createReactBlockSpec(
   { type: 'workspaceCallout', propSchema: {}, content: 'inline' },
   {
@@ -94,7 +110,7 @@ const workspaceCallout = createReactBlockSpec(
 
 const editorOptions = {
   schema: BlockNoteSchema.create({
-    blockSpecs: { ...defaultBlockSpecs, codeBlock, workspacePage: workspacePage(), workspaceCallout: workspaceCallout() },
+    blockSpecs: { ...defaultBlockSpecs, codeBlock, workspacePage: workspacePage(), workspaceCallout: workspaceCallout(), workspaceToc: workspaceToc() },
   }),
   dictionary: {
     ...ko,
@@ -181,6 +197,70 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
     }
   }
   const editor = useCreateBlockNote({ ...editorOptions, extensions: [syntaxHighlighter], initialContent, uploadFile });
+  const editorRoot = useRef(null);
+  const headings = useMemo(() => documentHeadings(page.blocks), [page.blocks]);
+  function jump(id) {
+    const target = editorRoot.current?.querySelector('.bn-block[data-id="' + CSS.escape(id) + '"]');
+    if (!target) return;
+    // Reveal only the collapsed ancestors of the selected heading.
+    for (let node = target.parentElement; node && node !== editorRoot.current; node = node.parentElement) {
+      if (node.matches('.bn-toggle-frame')) {
+        node.querySelector(':scope > .bn-toggle-button[aria-expanded="false"]')?.click();
+      }
+    }
+    if (reading) {
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    } else {
+      editor.setTextCursorPosition(id, 'start');
+      editor.focus();
+    }
+    target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.animate([{ backgroundColor: 'var(--notion-selection)' }, { backgroundColor: 'transparent' }], 1100);
+    }
+  }
+
+  async function addImages(position, items) {
+    try {
+      const images = [];
+      for (const item of items) {
+        if (!mounted.current) return;
+        if (item instanceof File) {
+          if (!item.type.startsWith('image/')) throw new Error('이미지 파일을 선택하세요.');
+          images.push({ url: await uploadFile(item), name: item.name, previewWidth: 360 });
+        } else images.push(item);
+      }
+      if (mounted.current && !insertAtPosition(editor, position, images)) setNotice('이미지를 추가할 강조 상자가 없습니다.');
+    } catch (error) {
+      if (mounted.current) setNotice('이미지 추가 실패 · ' + error.message);
+    }
+  }
+
+  function insertImages(event) {
+    if (reading || !event.target.closest('.bn-editor')) return;
+    const drop = event.type === 'drop';
+    if (drop && (!event.dataTransfer.files.length || event.dataTransfer.types.includes('blocknote/html'))) return;
+    const position = calloutPosition(editor, drop ? { left: event.clientX, top: event.clientY } : null);
+    if (!position) return;
+    const images = clipboardImages(drop ? event.dataTransfer : event.clipboardData);
+    if (!images.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    addImages(position, images);
+  }
+
+  function continueCallout(event) {
+    if (reading || event.key !== 'Enter' || event.nativeEvent.isComposing || event.shiftKey ||
+        event.ctrlKey || event.altKey || event.metaKey || !event.target.closest('.bn-editor') ||
+        editor.getExtension(SuggestionMenu)?.shown() || !editor.prosemirrorState.selection.empty) return;
+    const position = calloutPosition(editor);
+    if (!position || position.id !== position.parentId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    insertAtPosition(editor, position, []);
+  }
+
   const [languageBlock, setLanguageBlock] = useState(null);
   const lastApplied = useRef(page.blocks);
   const synchronizing = useRef(false);
@@ -221,21 +301,34 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
         subtext: '현재 페이지 아래에 만들고 본문에 삽입', icon: <Icon name="plus" />, onItemClick: addChildAtCursor },
       { title: '기존 페이지 연결', aliases: ['link', '링크', '연결'], group: '페이지',
         icon: <Icon name="note" />, onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, pageLinkBlock()) },
-      { title: '강조 상자', aliases: ['callout', '강조'], group: '문서',
+      { title: '강조 상자', aliases: ['callout', '콜아웃', '강조'], group: '문서',
         icon: <Icon name="note" />, onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: 'workspaceCallout' }) },
+      { title: '목차', aliases: ['toc', 'table of contents', '목차'], group: '문서',
+        subtext: '제목 1~3을 자동으로 정리합니다', icon: <Icon name="outline" />,
+        onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: 'workspaceToc' }) },
     ];
-    return filterSuggestionItems([...pageItems, ...getDefaultReactSlashMenuItems(editor)], query);
+    const defaults = getDefaultReactSlashMenuItems(editor).map(item => {
+      if (item.title !== ko.slash_menu.image.title) return item;
+      return { ...item, onItemClick: () => {
+        const position = calloutPosition(editor);
+        if (!position) return item.onItemClick();
+        const imageId = insertAtPosition(editor, position, [{}]);
+        if (imageId) editor.getExtension(FilePanelExtension)?.showMenu(imageId);
+      }};
+    });
+    return filterSuggestionItems([...pageItems, ...defaults], query);
   }
 
   return (
-    <WorkspaceLinks.Provider value={{ byId, pageId: page.id, onOpen, reading, download }}>
+    <WorkspaceLinks.Provider value={{ byId, pageId: page.id, onOpen, reading, download, headings, jump }}>
+      {headings.length > 0 && <OutlineMenu headings={headings} jump={jump}/>}
       {notice && <div role="status" className="moment-toast download-status">{notice}</div>}
       {attachments.length>0&&<details className="original-files">
         <summary>첨부 파일 {attachments.length}개 · 원본 저장</summary>
         {attachments.map(({id,props})=><button key={id} type="button" onClick={()=>download(props)}>↓ {props.name||'첨부 파일'}</button>)}
       </details>}
       {languageBlock && <CodeLanguageDialog block={languageBlock} editor={editor} close={()=>setLanguageBlock(null)} />}
-      <div className={reading ? 'code-read-only' : undefined} onMouseDownCapture={e=>{
+      <div ref={editorRoot} onPasteCapture={insertImages} onDropCapture={insertImages} onKeyDownCapture={continueCallout} className={reading ? 'code-read-only' : undefined} onMouseDownCapture={e=>{
         if (e.target.closest('.code-language-trigger')) { e.preventDefault(); e.stopPropagation(); }
       }} onClickCapture={e=>{
         const trigger = e.target.closest('.code-language-trigger');
