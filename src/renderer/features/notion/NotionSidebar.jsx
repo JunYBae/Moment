@@ -1,3 +1,4 @@
+import { PageIconButton } from './PageIcon.jsx';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import usePageOrdering from './usePageOrdering.js';
 import Icon from '../../components/Icon.jsx';
@@ -9,7 +10,7 @@ const SIDEBAR_BATCH_SIZE = 50;
 const PageLink = memo(function PageLink({ page, activeId, onOpen, onPageMenu, sortable }) {
   function showMenu(event, keyboard = false) {
     event.preventDefault();
-    const origin = event.currentTarget;
+    const origin = event.target.closest('button') ?? event.currentTarget.querySelector('.notion-page-link');
     const bounds = origin.getBoundingClientRect();
     onPageMenu({
       id: page.id, origin,
@@ -18,14 +19,17 @@ const PageLink = memo(function PageLink({ page, activeId, onOpen, onPageMenu, so
     });
   }
 
-  return <button type="button" className="notion-page-link" aria-current={activeId === page.id ? 'page' : undefined}
-    aria-keyshortcuts={sortable ? 'Shift+F10 Alt+ArrowUp Alt+ArrowDown' : 'Shift+F10'} onClick={() => onOpen(page.id)}
-    onContextMenu={(event) => showMenu(event, event.clientX === 0 && event.clientY === 0)}
-    onKeyDown={(event) => {
-      if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) showMenu(event, true);
-    }}>
-    <Icon name={page.database ? 'table' : 'note'} size={16} /><span>{pageTitle(page)}</span>
-  </button>;
+  return <div className="notion-page-item"
+    onContextMenu={event => showMenu(event, event.clientX === 0 && event.clientY === 0)}>
+    <PageIconButton page={page} />
+    <button type="button" className="notion-page-link" aria-current={activeId === page.id ? 'page' : undefined}
+      aria-keyshortcuts={sortable ? 'Shift+F10 Alt+ArrowUp Alt+ArrowDown' : 'Shift+F10'} onClick={() => onOpen(page.id)}
+      onKeyDown={(event) => {
+        if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) showMenu(event, true);
+      }}>
+      <span>{pageTitle(page)}</span>
+    </button>
+  </div>;
 });
 
 function PageTree({ childrenByParent, parentId = null, paged, activeId, collapsed, onCollapse, onOpen, onPageMenu }) {

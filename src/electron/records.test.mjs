@@ -9,7 +9,7 @@ import { openRecords, registerRecords } from './records.cjs';
 import { recordStorage } from '../renderer/shared/records.mjs';
 import { STORAGE_KEYS as keys } from '../renderer/shared/storageKeys.mjs';
 import { createBackup, parseBackup, replaceData } from '../renderer/features/settings/backup.mjs';
-import { loadNotionPages, searchPages } from '../renderer/features/notion/notionPages.mjs';
+import { loadNotionPages, searchPages, removeDatabaseProperty } from '../renderer/features/notion/notionPages.mjs';
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moment-records-'));
@@ -267,4 +267,38 @@ test('callout images and their resized widths survive SQLite and backup restore 
   const second = fixture(t);
   recordStorage(second.db).replace(snapshot, JSON.stringify(snapshot));
   assert.deepEqual(JSON.parse(second.restart().getItem(keys.notionPages))[0].blocks,blocks);
+});
+
+test('page emoji survives incremental writes, SQLite restart, backup restore and reset', t => {
+  const source = fixture(t);
+  const storage = recordStorage(source.db);
+  storage.replace(data, original);
+  const updated = pages.map((page, i) => ({ ...page, emoji: i ? '👩🏽‍💻' : '📚' }));
+  storage.writeCollection(keys.notionPages, updated);
+  const reopened = source.restart();
+  assert.deepEqual(JSON.parse(reopened.getItem(keys.notionPages)), updated);
+  const backup = parseBackup(JSON.stringify(createBackup(reopened)));
+  const target = fixture(t);
+  recordStorage(target.db).replace(backup, JSON.stringify(backup));
+  const restored = target.restart();
+  assert.deepEqual(JSON.parse(restored.getItem(keys.notionPages)), updated);
+  const reset = [{ ...updated[0], emoji: null }, updated[1]];
+  restored.writeCollection(keys.notionPages, reset);
+  assert.deepEqual(JSON.parse(target.restart().getItem(keys.notionPages)), reset);
+});
+
+test('database property deletion survives SQLite restart and restore without losing entry pages', t => {
+  const source = fixture(t);
+  const store = recordStorage(source.db);
+  store.replace(data, original);
+  const edited = removeDatabaseProperty(pages, 'p', 'status');
+  store.writeCollection(keys.notionPages, edited);
+  const reopened = source.restart();
+  assert.deepEqual(JSON.parse(reopened.getItem(keys.notionPages)), edited);
+  const backup = parseBackup(JSON.stringify(createBackup(reopened)));
+  const target = fixture(t);
+  recordStorage(target.db).replace(backup, JSON.stringify(backup));
+  assert.deepEqual(JSON.parse(target.restart().getItem(keys.notionPages)), edited);
+  reopened.writeCollection(keys.notionPages, pages);
+  assert.deepEqual(JSON.parse(source.restart().getItem(keys.notionPages)), pages);
 });

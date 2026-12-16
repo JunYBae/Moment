@@ -27,7 +27,7 @@
   background:var(--accent-fill); color:var(--accent-ink); border-color:var(--accent-text);
 }
 :root[data-custom-accent] .all-day-toggle[aria-checked=true] span { background:var(--accent-ink) }
-:root[data-custom-accent] :is(.rail-button.active,.tabs button.selected,.view-switch button.selected,.rail-button:hover,.task-row:hover,.widget-layout-option.selected,.moment-chip,.notion-page-link[aria-current],.upcoming,.code-language-options button[aria-pressed=true]) {
+:root[data-custom-accent] :is(.rail-button.active,.tabs button.selected,.view-switch button.selected,.rail-button:hover,.task-row:hover,.widget-layout-option.selected,.moment-chip,.notion-page-item:has([aria-current]),.upcoming,.code-language-options button[aria-pressed=true]) {
   background:var(--palette-selected); color:var(--accent-text);
 }
 :root[data-custom-accent] :is(.heading-dot,.task-count,.day-heading.current span,.home-welcome h1 span,.brand-mark,.home-welcome-art,.orbit-sparkle,.quick-add,.notion-create) { color:var(--accent-text) }

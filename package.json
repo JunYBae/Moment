@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "concurrently -k \"vite --host 127.0.0.1 --port 5173 --strictPort\" \"wait-on http-get://127.0.0.1:5173 && electron . --dev\"",
     "build": "vite build",
-    "test": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\" docs/development/features/schema-v2.test.mjs",
+    "test": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\" docs/development/features/schema-v2.test.mjs tests/electron/notes.test.mjs",
+    "test:unit": "node --test \"src/**/*.test.cjs\" \"src/**/*.test.mjs\" docs/development/features/schema-v2.test.mjs",
+    "test:electron": "node --test tests/electron/notes.test.mjs",
     "start": "electron .",
     "dist:win": "npm run build && node scripts/release-check.cjs && electron-builder --win nsis portable --x64 --publish never"
   },

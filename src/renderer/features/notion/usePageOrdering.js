@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef } from 'react';
 
 const HOLD_MS = 320;
-const rowSelector = '.notion-tree-row > .notion-page-link';
+const rowSelector = '.notion-tree-row > .notion-page-item > .notion-page-link';
 
 export default function usePageOrdering(enabled, reorder) {
   const root = useRef(null);

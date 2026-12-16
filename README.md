@@ -56,7 +56,7 @@
 
 ## 노트와 데이터베이스
 
-노트 탭에서 페이지를 만들고 `/`로 블록을 추가합니다. 체크리스트 항목을 TODO로 보내면 문서와 일정에서 완료 상태를 공유할 수 있습니다.
+노트 탭에서 페이지를 만들고 제목 옆 아이콘을 눌러 [페이지별 이모지](docs/guides/notion.md#페이지-아이콘)를 지정할 수 있습니다. 본문에서 `./데이터베이스`를 입력하고 Enter를 누르면 [하위 데이터베이스](docs/guides/notion.md#데이터베이스)가 생성됩니다. **속성 관리**에서 열을 추가하거나 삭제할 수 있습니다. 체크리스트 항목을 TODO로 보내면 문서와 일정에서 완료 상태를 공유할 수 있습니다.
 
 | 하위 페이지와 체크리스트 | 상태별 보드 |
 | --- | --- |
@@ -87,7 +87,9 @@ npm run dev
 
 | 명령 | 결과 |
 | --- | --- |
-| `npm test` | Node 테스트 실행 |
+| `npm test` | Node 테스트와 [Electron 화면 자동화](docs/development/testing.md#화면-변경) 실행 |
+| `npm run test:unit` | Electron을 띄우지 않고 로직과 SQLite 검증 |
+| `npm run test:electron` | 노트 화면 자동화만 실행 |
 | `npm audit` | 개발 도구를 포함한 의존성의 보안 경고 확인 |
 | `npm run build` | Vite 렌더러를 `dist/`에 생성 |
 | `npm start` | 마지막으로 빌드한 화면을 Electron에서 실행 |

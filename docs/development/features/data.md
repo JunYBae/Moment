@@ -4,6 +4,8 @@
 
 [노트 모듈](../../../src/renderer/features/notion)의 `useNotionWorkspace.js`가 페이지 상태를 관리합니다. `notionPages.mjs`는 페이지 ID의 고유성, 부모 참조와 순환 여부를 검사합니다. `parentId`로 하위 페이지를 구성하며 `moment.notion.pages.v1`에 저장합니다.
 
+페이지별 선택 속성 `emoji`는 이모지 한 개를 저장합니다. 값이 없거나 `null`이면 문서·표 기본 아이콘을 표시합니다. SQLite v2의 기존 `pages.extra_json`과 전체 백업을 사용하며 스키마 이관은 필요 없습니다.
+
 | 변경 대상 | 확인할 코드 |
 | --- | --- |
 | 본문과 중첩 블록 | `NotionBlocks.jsx`, `notionContent.mjs` |
@@ -14,6 +16,12 @@
 | 코드 언어 선택 | `CodeLanguage.jsx` |
 
 [페이지 테스트](../../../src/renderer/features/notion/notionPages.test.mjs)로 트리와 데이터베이스 규칙을, [연결 테스트](../../../src/renderer/features/events/planner.test.mjs)로 중첩 체크 항목 갱신을 확인합니다.
+
+## 노트 데이터베이스
+
+- `makeDatabasePage`는 최상위와 하위 데이터베이스를 같은 기본값으로 생성한다. 본문 명령은 `insertChildPage`로 부모 블록의 페이지 링크와 자식 페이지를 함께 저장한다.
+- `removeDatabaseProperty`는 대상 DB의 속성 정의와 직접 연결된 모든 행의 해당 값만 한 번의 편집으로 제거한다. 복제본의 속성 ID가 같을 수 있어 부모 페이지 ID도 확인한다. 해당 열을 정렬에 사용하면 정렬을 초기화하고 첫 상태 열을 삭제하면 상태 필터를 해제한다.
+- 기존 SQLite v2의 `page_databases`, `properties`, `cells`를 사용한다. 스키마와 백업 버전 변경은 없다. [저장 테스트](../../../src/electron/records.test.mjs)는 삭제와 재시작, 별도 DB 복원, 원래 값 재저장을 검증한다.
 
 ## 강조 상자와 목차
 

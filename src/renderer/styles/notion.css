@@ -85,7 +85,39 @@
 .notion-tree { display: grid; gap: 3px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .notion-tree .notion-tree { margin-inline-start: 8px; padding-inline-start: 5px; border-inline-start: 1px solid var(--notion-line); }
 .notion-tree-row { display: flex; align-items: center; }
-.notion-tree-row .notion-page-link { flex: 1; }
+.notion-page-item { display:flex; align-items:center; flex:1; min-width:0; padding-inline-start:3px; border-radius:7px; color:var(--notion-muted) }
+.notion-page-item:hover, .notion-page-item:has([aria-current]) { background:var(--notion-selection); color:var(--plan-accent) }
+.notion-page-item .notion-page-link { flex:1; color:inherit; padding-inline-start:4px }
+.note-icon-button { display:grid; place-items:center; border:0; background:transparent; flex:none; width:25px; height:25px; padding:0; border-radius:6px; color:inherit }
+.note-icon-button:hover { background:color-mix(in srgb, currentColor 14%, transparent) }
+.note-emoji { flex:none; font-family:"Segoe UI Emoji",emoji; line-height:1.3 }
+.note-title-row { display:flex; gap:8px; align-items:center; min-width:0 }
+.note-title-row .note-icon-button { width:38px; height:38px; color:var(--notion-muted); border-radius:9px }
+.note-title-row .notion-title-input { min-width:0 }
+.note-icon-picker {
+  padding:0; border-radius:18px; width:min(388px, 94vw); border:1px solid var(--plan-line);
+  background:var(--plan-surface); color:var(--plan-text); box-shadow:0 20px 75px #0005;
+}
+.note-icon-picker::backdrop { background:#08091270 }
+.note-icon-inner { display:flex; flex-direction:column; max-height:min(536px, 88vh) }
+.note-icon-picker header, .note-icon-picker form, .note-icon-picker footer button { display:flex; align-items:center; gap:10px }
+.note-icon-picker header { padding:18px 20px 14px }
+.note-icon-picker header div { flex:1; min-width:0; font-size:16px }
+.note-icon-picker small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; color:var(--plan-muted); margin-top:4px }
+.note-icon-picker form { padding:0 18px 14px; border-bottom:1px solid var(--plan-line) }
+.note-icon-picker form input { flex:1; min-width:0; background:var(--notion-surface); border:1px solid var(--plan-line); color:inherit; padding:10px; border-radius:9px }
+.note-icon-picker input[aria-invalid=true] { border-color:var(--plan-alert) }
+.note-icon-error { color:var(--plan-alert); margin:8px 20px 0; font-size:12px }
+.note-icon-picker :where(button:not(.icon-button)) { border:0; background:transparent; border-radius:8px }
+.note-icon-picker form button { padding:9px 13px; background:var(--notion-selection); color:var(--plan-accent) }
+.note-emoji-list { padding:0 16px 14px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--plan-line) transparent }
+.note-emoji-list h3 { color:var(--plan-muted); font-size:12px; margin:16px 5px 7px }
+.note-emoji-list section > div { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:3px }
+.note-icon-picker .note-emoji-list button { font:22px "Segoe UI Emoji",emoji; padding:0; height:39px }
+.note-icon-picker .note-emoji-list button:hover, .note-icon-picker footer button:enabled:hover { background:var(--notion-selection) }
+.note-emoji-list button[aria-pressed=true] { outline:1px solid var(--plan-accent); background:var(--notion-selection) }
+.note-icon-picker footer { border-top:1px solid var(--plan-line); padding:9px 14px }
+.note-icon-picker footer button { color:var(--plan-muted); padding:8px }
 .notion-page-link, .notion-expand, .notion-inline-link, .notion-day-number {
   display: inline-flex;
   align-items: center;
@@ -102,8 +134,7 @@
 .notion-inline-link { max-width: 100%; padding: 3px 5px; overflow-wrap: anywhere; }
 .notion-page-link svg, .notion-inline-link svg { flex: none; }
 .notion-page-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.notion-panel :is(.notion-page-link, .notion-expand, .notion-inline-link, .notion-day-number):hover,
-.notion-page-link[aria-current] { background: var(--notion-selection); color: var(--notion-accent); }
+.notion-panel :is(.notion-expand, .notion-inline-link, .notion-day-number):hover { background: var(--notion-selection); color: var(--notion-accent); }
 .notion-page-link[aria-current] { font-weight: 600; }
 
 .notion-content { min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
@@ -271,7 +302,7 @@
 }
 .notion-document-link-open:hover { background: var(--notion-selection); color: var(--notion-accent); }
 .notion-document-link-open svg, .notion-document-link-picker svg { flex: none; }
-.notion-document-link-open span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notion-document-link-open span:not(.note-emoji) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notion-document-link-open small { flex: none; color: var(--notion-muted); font-size: 11px; }
 .notion-document-link-picker select { flex: 1; }
 .notion-rich-editor .bn-block:has(> .node-workspaceCallout) {
@@ -328,6 +359,23 @@
 }
 .notion-db-filters { justify-content: flex-start; font-size: 12px; }
 .notion-db-filters label, .notion-entry-properties label { display: flex; align-items: center; gap: 6px; }
+.property-trigger, .property-manager form button { display:inline-flex; align-items:center; justify-content:center; gap:6px }
+.property-manager {
+  padding:0; width:min(456px, 94vw); border:1px solid var(--notion-line); border-radius:16px;
+  background:var(--plan-surface); color:var(--plan-text); box-shadow:0 20px 75px #0005;
+}
+.property-manager::backdrop { background:#08091270 }
+.property-inner { padding:18px 20px; max-height:82vh; overflow-y:auto; scrollbar-width:thin }
+.property-manager header, .property-list > div { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.property-manager header { font-size:17px }
+.property-manager form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; margin:16px 0 }
+.notion-database .property-manager form :is(input, select) { padding:9px; border-radius:8px; font-size:13px }
+.property-manager form input:nth-of-type(2) { grid-column:1 / -1; grid-row:2 }
+.property-manager form button { grid-column:3; grid-row:1; white-space:nowrap }
+.property-list > div { min-height:46px; border-top:1px solid var(--plan-line); font-size:14px }
+.property-list span { flex:1; overflow-wrap:anywhere }
+.property-list small { color:var(--plan-muted); font-size:12px }
+.property-list button:hover { color:var(--notion-danger); background:color-mix(in srgb, currentColor 10%, transparent) }
 .notion-table-scroll, .notion-board, .notion-db-calendar { overflow: auto; scrollbar-width: thin; }
 .notion-table { width: 100%; border-collapse: collapse; text-align: left; }
 .notion-table :is(th, td) { min-width: 110px; padding: 6px; border: 1px solid var(--notion-line); }

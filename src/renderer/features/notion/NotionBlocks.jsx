@@ -1,3 +1,4 @@
+import { PageIcon } from './PageIcon.jsx';
 import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BlockNoteEditor, BlockNoteSchema, defaultBlockSpecs } from '@blocknote/core';
 import { FilePanelExtension, SuggestionMenu, filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core/extensions';
@@ -15,7 +16,7 @@ import { Outline, OutlineMenu } from './Outline.jsx';
 import { calloutPosition, clipboardImages, insertAtPosition } from './calloutImages.mjs';
 import { documentHeadings, walkBlocks, linkedPageId, pageLinkBlock, safeWebUrl, toEditorBlocks } from './notionContent.mjs';
 import { splitMarkdownDocument } from './notionMarkdown.mjs';
-import { makePage, pageTitle } from './notionPages.mjs';
+import { makeDatabasePage, makePage, pageTitle } from './notionPages.mjs';
 
 const WorkspaceLinks = createContext(null);
 
@@ -57,7 +58,7 @@ function PageBlock({ block, editor }) {
 
   return <div className="notion-document-link" contentEditable={false}>
     {target && <button type="button" className="notion-document-link-open" onClick={() => workspace.onOpen(target.id)}>
-      <Icon name={target.database ? 'table' : 'note'} size={18} />
+      <PageIcon page={target} size={18} />
       <span>{pageTitle(target)}</span>
       <small>{child ? '하위 페이지' : '페이지 링크'}</small>
       <Icon name="right" size={15} />
@@ -250,10 +251,18 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
     addImages(position, images);
   }
 
-  function continueCallout(event) {
+  function handleEditorEnter(event) {
     if (reading || event.key !== 'Enter' || event.nativeEvent.isComposing || event.shiftKey ||
         event.ctrlKey || event.altKey || event.metaKey || !event.target.closest('.bn-editor') ||
         editor.getExtension(SuggestionMenu)?.shown() || !editor.prosemirrorState.selection.empty) return;
+    // Pasting the entire command may bypass the slash menu.
+    const command = databaseCommandText();
+    if (databaseCommand.test(command)) {
+      event.preventDefault();
+      event.stopPropagation();
+      addChildAtCursor('database');
+      return;
+    }
     const position = calloutPosition(editor);
     if (!position || position.id !== position.parentId) return;
     event.preventDefault();
@@ -284,11 +293,26 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
     markdown: () => editor.blocksToMarkdownLossy(blocksForMarkdown(editor.document, byId)),
   }), [editor, byId]);
 
-  function addChildAtCursor() {
-    const child = makePage({ parentId: page.id });
+  const databaseCommand = /^\.?\/(데이터베이스|database|db)$/i;
+  function databaseCommandText() {
+    const block = editor.getTextCursorPosition().block;
+    if (block.type !== 'paragraph' || block.content.length !== 1 || block.content[0].type !== 'text') return '';
+    const text = block.content[0].text;
+    return editor.prosemirrorState.selection.$from.parentOffset === text.length ? text : '';
+  }
+
+  function addChildAtCursor(kind = 'page') {
+    const child = kind === 'database' ? makeDatabasePage(page.id) : makePage({ parentId: page.id });
     synchronizing.current = true;
     try {
-      insertOrUpdateBlockForSlashMenu(editor, pageLinkBlock(child.id, pageTitle(child)));
+      // BlockNote removes the slash query before invoking the menu item.
+      const link = pageLinkBlock(child.id, pageTitle(child));
+      const text = child.database && databaseCommandText();
+      if (text && (text === '.' || databaseCommand.test(text))) {
+        editor.updateBlock(editor.getTextCursorPosition().block, { type: link.type, props: link.props });
+      } else {
+        insertOrUpdateBlockForSlashMenu(editor, link);
+      }
       onAddChild(child, editor.document);
     } finally {
       synchronizing.current = false;
@@ -298,7 +322,10 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
   function slashItems(query) {
     const pageItems = [
       { title: '하위 페이지 만들기', aliases: ['page', 'child', '하위', '페이지', '새 페이지'], group: '페이지',
-        subtext: '현재 페이지 아래에 만들고 본문에 삽입', icon: <Icon name="plus" />, onItemClick: addChildAtCursor },
+        subtext: '현재 페이지 아래에 만들고 본문에 삽입', icon: <Icon name="plus" />, onItemClick: () => addChildAtCursor() },
+      { title: '데이터베이스', aliases: ['database', 'db', '데이터베이스'], group: '페이지',
+        subtext: '하위 데이터베이스를 만들고 본문에 연결', icon: <Icon name="table" />,
+        onItemClick: () => addChildAtCursor('database') },
       { title: '기존 페이지 연결', aliases: ['link', '링크', '연결'], group: '페이지',
         icon: <Icon name="note" />, onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, pageLinkBlock()) },
       { title: '강조 상자', aliases: ['callout', '콜아웃', '강조'], group: '문서',
@@ -328,7 +355,7 @@ export default function NotionBlocks({ page, byId, onOpen, onAddChild, onChange,
         {attachments.map(({id,props})=><button key={id} type="button" onClick={()=>download(props)}>↓ {props.name||'첨부 파일'}</button>)}
       </details>}
       {languageBlock && <CodeLanguageDialog block={languageBlock} editor={editor} close={()=>setLanguageBlock(null)} />}
-      <div ref={editorRoot} onPasteCapture={insertImages} onDropCapture={insertImages} onKeyDownCapture={continueCallout} className={reading ? 'code-read-only' : undefined} onMouseDownCapture={e=>{
+      <div ref={editorRoot} onPasteCapture={insertImages} onDropCapture={insertImages} onKeyDownCapture={handleEditorEnter} className={reading ? 'code-read-only' : undefined} onMouseDownCapture={e=>{
         if (e.target.closest('.code-language-trigger')) { e.preventDefault(); e.stopPropagation(); }
       }} onClickCapture={e=>{
         const trigger = e.target.closest('.code-language-trigger');

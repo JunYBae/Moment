@@ -8,6 +8,6 @@
 | 캘린더 | [주간](calendar.jpg) · [작업주](workweek.png) · [월간](month.jpg) |
 | 할 일과 우선순위 | [TODO](todo.jpg) · [일정 편집](edit.jpg) |
 | 분류와 검색 | [카테고리](categories.jpg) · [통합 검색](search.jpg) |
-| 노트 | [편집기](notion-editor.jpg) · [목차와 강조 상자](notion-outline.png) · [보드](notion-board.jpg) |
+| 노트 | [편집기](notion-editor.jpg) · [페이지 아이콘](notion-emoji.jpg) · [목차와 강조 상자](notion-outline.png) · [보드](notion-board.jpg) · [속성 관리](notion-properties.jpg) |
 | 설정 | [설정 전체 보기](settings.jpg) · [알림 위치](position.jpg) · [백업 및 복원](backup.jpg) |
 | 바탕화면 | [월간](widget-month.png) · [목록](widget-list.png) · [좁은 창](widget-small.png) · [알림](reminder.png) |

@@ -1,17 +1,19 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
+import { PageIconContext, PageIconPicker } from './PageIcon.jsx';
 import NotionPage from './NotionPage.jsx';
 import NotionSidebar from './NotionSidebar.jsx';
-import {useEffect} from 'react';
-import { copyPageTree, groupChildren, indexPages, insertChildPage, makeDatabase, makePage, pageTitle, reorderPage, subtreeIds, updatePage } from './notionPages.mjs';
+import { copyPageTree, groupChildren, indexPages, insertChildPage, makeDatabasePage, makePage, pageTitle, reorderPage, subtreeIds, updatePage } from './notionPages.mjs';
 
 export default function Notion({ hidden, mode, workspace, request, connections }) {
   const { pages, commit } = workspace;
   const [selectedId, setSelectedId] = useState(null);
+  const [iconId, setIconId] = useState(null);
   const [renameId, setRenameId] = useState(null);
   const [notice, setNotice] = useState('');
   const byId = useMemo(() => indexPages(pages), [pages]);
   const childrenByParent = useMemo(() => groupChildren(pages), [pages]);
+  const iconPage = byId.get(iconId);
   const activePage = byId.get(selectedId) ?? childrenByParent.get(null)?.[0];
 
   const openPage = useCallback((id) => {
@@ -28,21 +30,19 @@ export default function Notion({ hidden, mode, workspace, request, connections }
     setRenameId(id);
   }
 
-  function addPage(settings) {
-    const page = makePage(settings);
+  function addPage(page) {
     commit((previous) => [page, ...previous]);
     openPage(page.id);
   }
 
   function create(kind) {
-    if (kind === 'database') addPage({ title: '새 데이터베이스', database: makeDatabase(), blocks: [] });
-    else addPage();
+    addPage(kind === 'database' ? makeDatabasePage() : makePage());
   }
 
   async function importFile(file) {
     try {
       const [{ parseRichMarkdown }, text] = await Promise.all([import('./NotionBlocks.jsx'), file.text()]);
-      addPage(parseRichMarkdown(text, file.name));
+      addPage(makePage(parseRichMarkdown(text, file.name)));
     } catch {
       setNotice('파일을 가져오지 못했어요.');
     }
@@ -102,29 +102,36 @@ export default function Notion({ hidden, mode, workspace, request, connections }
 
   const pageActions = { reorder, open: openPage, rename: renamePage, favorite: favoritePage, copy: copyPage, delete: confirmPageDeletion };
 
-  return <main className="notion-panel" aria-labelledby="notion-title" hidden={hidden}>
-    <NotionSidebar visible={!hidden} pages={pages} childrenByParent={childrenByParent} activeId={activePage?.id}
-      pageActions={pageActions} onCreate={create} onImport={importFile} />
-    <div className="notion-content">
-      {notice && <p className="notion-notice" role="status">{notice}</p>}
-      {activePage ? (
-        <NotionPage connections={connections} key={activePage.id} page={activePage} byId={byId} childrenByParent={childrenByParent}
-          workspace={workspace} visible={!hidden} mode={mode} onOpen={openPage} onUpdate={editActive} onValue={editValue}
-          renameRequested={renameId === activePage.id} onRenameHandled={finishRename}
-          onAddPage={addChildPage}
-          onAddEntry={(values) => addPage({ parentId: activePage.id, values })}
-          onFavorite={() => favoritePage(activePage.id)}
-          onCopy={() => copyPage(activePage.id)}
-          onDelete={() => confirmPageDeletion(activePage.id)} />
-      ) : (
-        <div className="notion-empty">{workspace.canUndo&&<button className="moment-chip" onClick={workspace.undo}>삭제 되돌리기</button>}
-          <Icon name="note" size={28} />
-          <p>새 페이지를 만들어 글을 써 보세요.</p>
-        </div>
-      )}
-      {workspace.saveFailed && !activePage && <div className="notion-notice" role="status">
-        저장하지 못했어요. <button type="button" onClick={workspace.retry}>다시 저장</button>
-      </div>}
-    </div>
-  </main>;
+  return <PageIconContext.Provider value={setIconId}>
+    <main className="notion-panel" aria-labelledby="notion-title" hidden={hidden}>
+      <NotionSidebar visible={!hidden} pages={pages} childrenByParent={childrenByParent} activeId={activePage?.id}
+        pageActions={pageActions} onCreate={create} onImport={importFile} />
+      <div className="notion-content">
+        {notice && <p className="notion-notice" role="status">{notice}</p>}
+        {activePage ? (
+          <NotionPage connections={connections} key={activePage.id} page={activePage} byId={byId} childrenByParent={childrenByParent}
+            workspace={workspace} visible={!hidden} mode={mode} onOpen={openPage} onUpdate={editActive} onValue={editValue}
+            renameRequested={renameId === activePage.id} onRenameHandled={finishRename}
+            onAddPage={addChildPage}
+            onAddEntry={(values) => addPage(makePage({ parentId: activePage.id, values }))}
+            onFavorite={() => favoritePage(activePage.id)}
+            onCopy={() => copyPage(activePage.id)}
+            onDelete={() => confirmPageDeletion(activePage.id)} />
+        ) : (
+          <div className="notion-empty">{workspace.canUndo&&<button className="moment-chip" onClick={workspace.undo}>삭제 되돌리기</button>}
+            <Icon name="note" size={28} />
+            <p>새 페이지를 만들어 글을 써 보세요.</p>
+          </div>
+        )}
+        {workspace.saveFailed && !activePage && <div className="notion-notice" role="status">
+          저장하지 못했어요. <button type="button" onClick={workspace.retry}>다시 저장</button>
+        </div>}
+      </div>
+      {iconPage && !hidden && <PageIconPicker page={iconPage} onClose={() => setIconId(null)}
+        onChoose={emoji => {
+          if (emoji !== (iconPage.emoji ?? null)) commit(previous => updatePage(previous, iconPage.id, { emoji }));
+          setIconId(null);
+        }} />}
+    </main>
+  </PageIconContext.Provider>;
 }
