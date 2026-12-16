@@ -112,7 +112,7 @@ export default function SettingsDialog({ position, setPosition, accent, setAccen
       <div className="settings-section widget-settings">
         <div><h3>바탕화면 위젯</h3><p>일정 확인과 추가, 완료를 바탕화면에서 처리합니다.</p></div>
         <button type="button" className="all-day-toggle" role="switch" aria-label="바탕화면 위젯 표시" aria-checked={widgetEnabled} onClick={() => setWidgetEnabled(!widgetEnabled)}><span /></button>
-        <p className="widget-settings-note">위젯 상단에서 목록과 달력을 바꾸거나 빈 곳을 끌어 위치를 옮기세요.</p>
+        <p className="widget-settings-note">상단을 끌어 이동하고 핀 고정, 투명도, 접기를 조절하세요. 표시·숨기기 단축키는 {window.moment?.development ? 'Ctrl+Alt+Shift+W' : 'Ctrl+Alt+W'}입니다.</p>
         <div className="widget-layout-options" role="group" aria-label="위젯 종류">
           {[{ id: 'list', label: '기본형', description: '오늘 일정 목록' }, { id: 'calendar', label: '캘린더형', description: '달력과 날짜별 일정' }].map((option) => <button type="button" key={option.id} className={`widget-layout-option ${widgetLayout === option.id ? 'selected' : ''}`} aria-pressed={widgetLayout === option.id} onClick={() => setWidgetLayout(option.id)}><strong>{option.label}</strong><span>{option.description}</span></button>)}
         </div>

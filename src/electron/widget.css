@@ -11,8 +11,7 @@ button{cursor:pointer;border-radius:8px;padding:5px 8px}
 button:hover{background:var(--wash)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 header,nav,.heading,#quick,.event{display:flex;align-items:center;gap:6px}
-header{padding:11px 13px;background:var(--head);border-bottom:1px solid var(--line);-webkit-app-region:drag;user-select:none}
-.mark{display:grid;place-items:center;width:33px;height:33px;border-radius:11px;background:var(--wash);color:var(--accent);font-size:23px}
+header{background:var(--head);border-bottom:1px solid var(--line);-webkit-app-region:drag;user-select:none}
 .brand{flex:1;display:grid;padding-left:4px;gap:2px}
 #date{font-size:11px;color:var(--muted)}
 header button,nav button{font-size:18px;line-height:22px;color:var(--muted)}
@@ -84,7 +83,7 @@ nav button:not(#today){font-size:24px}
  .month-date{height:20px}
  .month-cell:has(.month-entries){justify-content:center}
 }
-@media(max-height:390px){.body{overflow:auto;grid-template-rows:minmax(315px,1fr)}}
+[data-layout=list] .body{overflow:hidden;grid-template-rows:minmax(0,1fr)}
 
 
 @media(max-width:675px){.month-more{display:none}}
@@ -100,3 +99,33 @@ nav button:not(#today){font-size:24px}
  .events{margin:0}
  .event{padding-block:2px}
 }
+
+/* Keep the drag handle and window controls usable at the minimum width. */
+header{position:relative;flex:0 0 56px;gap:2px;padding:0 9px}
+.brand{min-width:0;white-space:nowrap;margin-right:3px}
+.brand>*{overflow:hidden;text-overflow:ellipsis}
+header button{display:flex;align-items:center;justify-content:center;flex:none;width:31px;height:32px;padding:0;color:color-mix(in srgb,var(--fg) 80%,var(--muted))}
+header button span{display:none}
+#hide{margin-left:5px;position:relative}
+#hide::before{content:"";position:absolute;left:-4px;width:1px;height:16px;background:var(--line)}
+@media(min-width:560px){
+ header{gap:5px;padding:0 13px}
+ header button:has(span){width:auto;gap:6px;padding:0 9px}
+ header button span{display:inline;font-size:12px;font-weight:600}
+}
+header svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header button:hover{color:var(--fg)}
+#switch,#done{width:40px;color:var(--accent);font-size:12px;font-weight:600;background:var(--wash)}
+#pin[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+#pin[aria-pressed=true] svg path:first-child{fill:currentColor}
+#pin[aria-pressed=false] svg{transform:rotate(35deg)}
+#hide:hover{background:color-mix(in srgb,var(--red) 15%,transparent)}
+[data-folded=true] .body{display:none}
+[data-folded=true] header{border:0}
+[data-folded=true] #fold svg{transform:rotate(180deg)}
+#opacity-panel:not([hidden]){position:absolute;inset:0;display:flex;align-items:center;gap:10px;background:var(--head);padding:0 12px;-webkit-app-region:no-drag}
+header:has(#opacity-panel:not([hidden]))>button{visibility:hidden}
+#opacity{flex:1;accent-color:var(--accent);cursor:pointer}
+#percent{font-variant-numeric:tabular-nums;color:var(--accent);width:36px;text-align:right}
+@media(max-width:365px){.brand{padding-left:3px}#date{font-size:10px}}
+@media(max-width:342px){header{gap:1px;padding:0 6px}header button{width:26px}}

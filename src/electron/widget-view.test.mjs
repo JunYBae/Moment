@@ -13,13 +13,27 @@ class Element {
 }
 
 test('monthly widget renders event titles, all-day bars and the selected date details', () => {
-  const elements = Object.fromEntries(['switch','today','progress','remaining','quick','task','date', 'count', 'events', 'calendar', 'calendar-days', 'list-title', 'title', 'month', 'open', 'hide', 'previous-month', 'next-month'].map((id) => [id, new Element()]));
+  const elements = Object.fromEntries(['pin','fold','fold-label','shade','opacity-panel','opacity','percent','done','switch','today','progress','remaining','quick','task','date', 'count', 'events', 'calendar', 'calendar-days', 'list-title', 'title', 'month', 'open', 'hide', 'previous-month', 'next-month'].map((id) => [id, new Element()]));
   const document = { documentElement: new Element(), querySelector: (selector) => elements[selector.slice(1)], createElement: () => new Element() };
-  let onUpdate;
+  let onUpdate, controls, change;
   let monthStep;
   let action;
-  const window = { desktopWidget: { action: value=>{action=value}, onUpdate: (callback) => { onUpdate = callback; }, open() {}, hide() {}, changeMonth: (step) => { monthStep = step; } } };
+  const window = { desktopWidget: { onControls: cb => { controls = cb; }, control: (...args) => { change = args; }, action: value=>{action=value}, onUpdate: (callback) => { onUpdate = callback; }, open() {}, hide() {}, changeMonth: (step) => { monthStep = step; } } };
   runInNewContext(readFileSync(new URL('./widget.js', import.meta.url), 'utf8'), { document, window, Date, Intl });
+  controls({pinned:true, collapsed:true, opacity:70});
+  assert.equal(elements.pin.attributes['aria-pressed'], 'true');
+  assert.equal(elements.fold.attributes['aria-expanded'], 'false');
+  assert.equal(elements['fold-label'].textContent, '펼치기');
+  assert.equal(elements.percent.textContent, '70%');
+  elements.fold.handlers.click();
+  assert.deepEqual(change, ['collapsed',false]);
+  elements.pin.handlers.click();
+  assert.deepEqual(change, ['pinned',false]);
+  elements.opacity.value='52';
+  elements.opacity.handlers.input();
+  assert.deepEqual(change, ['opacity',52]);
+  controls({pinned:false, collapsed:false, opacity:100});
+  assert.equal(elements['fold-label'].textContent, '접기');
   const now = new Date(2026, 11, 10, 12);
   const events = [
     { id: 'all', title: '휴가', date: '2026-12-09', endDate: '2026-12-11', allDay: true },
