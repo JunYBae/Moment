@@ -15,8 +15,17 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
   const handlers = new Map();
   ipcMain.handle = (name, handler) => handlers.set(name,handler);
   let shortcut;
-  const globalShortcut={register:(key,fn)=>{assert.equal(key,'Control+Alt+M');shortcut=fn;return true},unregister:()=>{}};
+  let toggleWidget;
+  const globalShortcut = {
+    register(key, fn) {
+      if (key === 'Control+Alt+W') toggleWidget = fn;
+      else { assert.equal(key, 'Control+Alt+M'); shortcut = fn; }
+      return true;
+    },
+    unregister() {},
+  };
   const windows = [];
+  const raisedWindows = [];
   const trays = [];
   const externalUrls = [];
   let mainReady;
@@ -54,12 +63,16 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     }
     loadURL() {}
     isDestroyed() { return false; }
+    setMinimumSize(w,h) { this.min = [w,h]; }
+    setMaximumSize(w,h) { this.max = [w,h]; }
+    setOpacity(value) { this.opacity = value; }
     setBounds(bounds) { this.bounds = bounds; }
     getBounds() { return this.bounds || { x: this.options.x, y: this.options.y, width: this.options.width, height: this.options.height }; }
     setIgnoreMouseEvents(value) { this.ignoreMouse = value; }
     isAlwaysOnTop() { return this.topmost; }
     setAlwaysOnTop(value) { this.topmost = value; }
-    moveTop() { this.raised = true; }
+    moveTop() { this.raised = true; raisedWindows.push(this); }
+    isFocused() { return Boolean(this.focused); }
     showInactive() { this.shownWithoutFocus = true; this.hidden = false; }
     isVisible() { return !this.hidden; }
     hide() { this.hidden = true; }
@@ -195,6 +208,16 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     assert.equal(widget.options.frame, false);
     assert.notEqual(widget.options.alwaysOnTop, true);
     assert.equal(widget.shownWithoutFocus, true);
+    assert.equal(widget.raised, true);
+    widget.raised = false;
+    raisedWindows.length = 0;
+    main.focus();
+    main.emit('focus');
+    assert.deepEqual(raisedWindows, [widget, main]);
+    assert.equal(widget.raised, true);
+    assert.notEqual(widget.focused, true);
+    assert.equal(widget.topmost, undefined);
+    widget.raised = false;
     assert.equal(widget.message.channel, 'widget:display');
     assert.equal(widget.message.reminders.events[0].title, 'Widget task');
     assert.equal(widget.message.reminders.events[0].color, '#123abc');
@@ -210,7 +233,32 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     assert.equal(main.message.reminders.id,'widget-event');
     ipcMain.emit('widget:hide', { sender: widget.webContents, senderFrame: widget.webContents.mainFrame });
     assert.equal(widget.hidden, true);
-    assert.equal(main.message.channel, 'widget:hidden');
+    assert.equal(main.message.channel, 'widget:visibility');
+    assert.equal(main.message.reminders, false);
+    assert.equal(widget.options.skipTaskbar, true);
+    main.emit('focus');
+    assert.equal(widget.hidden, true);
+    assert.equal(widget.raised, false);
+    assert.equal(widget.options.focusable, true);
+    ipcMain.emit('widget:control', source, 'pinned', true);
+    assert.equal(widget.topmost, undefined);
+    ipcMain.emit('widget:control', widgetSource, 'pinned', true);
+    assert.equal(widget.topmost, true);
+    ipcMain.emit('widget:control', widgetSource, 'opacity', 0);
+    assert.equal(widget.opacity, undefined);
+    ipcMain.emit('widget:control', widgetSource, 'opacity', 67);
+    assert.equal(widget.opacity, 0.67);
+    toggleWidget();
+    assert.equal(main.message.reminders, true);
+    ipcMain.emit('widget:sync', source, true, [], [], 'calendar');
+    assert.equal(widget.hidden, false);
+    assert.equal(widget.focused, true);
+    raisedWindows.length = 0;
+    main.emit('focus');
+    assert.deepEqual(raisedWindows, [widget]);
+    toggleWidget();
+    assert.equal(widget.hidden, true);
+    trays[0].menu.find(item => item.label === '위젯 열기').click();
     ipcMain.emit('widget:sync', source, true, [], [], 'calendar');
     assert.equal(widget.hidden, false);
     assert.equal(widget.bounds.width, 720);
@@ -230,6 +278,7 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     app.emit('before-quit');
     const profile = path.join(directory, 'moment');
     const history = path.join(profile, 'reminder-history.json');
+    fs.rmSync(path.join(profile, 'widget-window.json'), { force: true });
     if (fs.existsSync(history)) fs.unlinkSync(history);
     if (fs.existsSync(profile)) fs.rmdirSync(profile);
     fs.rmdirSync(directory);

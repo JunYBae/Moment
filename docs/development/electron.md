@@ -4,6 +4,10 @@
 
 ## 위젯
 
+위젯은 `skipTaskbar: true`로 생성합니다. 최초 표시와 메인 창 포커스 시 보이는 위젯을 `moveTop()`으로 올립니다. 메인 창에 포커스가 있고 위젯이 고정되지 않았다면 메인 창을 마지막으로 올립니다. 고정 상태와 키보드 포커스는 변경하지 않습니다.
+
+[widget-window.cjs](../../src/electron/widget-window.cjs)는 프로필의 `widget-window.json`에 펼친 창의 좌표·크기와 접힘·고정·불투명도를 저장합니다. 표시 여부와 목록·달력 선택은 기존 저장소에서 관리합니다. 본체는 `widget:show`로 포커스를 요청하고, 위젯 전용 프레임은 `widget:control`로 창 설정을 변경합니다. 자동 표시와 일정 동기화는 포커스를 가져오지 않습니다. 화면 배율과 모니터 변경 시 크기 보정은 [창 설정 테스트](../../src/electron/widget-window.test.cjs)에서 확인합니다.
+
 [useDesktopWidget.js](../../src/renderer/features/settings/useDesktopWidget.js)가 일정과 카테고리, 레이아웃과 테마를 전달합니다. [widget-data.mjs](../../src/electron/widget-data.mjs)가 선택 날짜의 목록과 월간 모델을 만들고 [widget.js](../../src/electron/widget.js)가 DOM을 갱신합니다. 위젯에서 완료, 상세 보기, 날짜 이동, 추가를 실행한 뒤 본체 상태와 비교합니다.
 
 ## 일정 알림

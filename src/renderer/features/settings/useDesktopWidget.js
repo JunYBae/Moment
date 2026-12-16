@@ -19,7 +19,7 @@ export default function useDesktopWidget(events, categories, palette) {
     window.moment?.syncWidget?.(widgetEnabled, events, categories, widgetLayout, palette);
   }, [widgetEnabled, widgetLayout, events, categories, palette]);
 
-  useEffect(() => window.moment?.onWidgetHidden?.(() => setWidgetEnabled(false)), []);
+  useEffect(() => window.moment?.onWidgetVisibility?.(setWidgetEnabled), []);
 
   return { widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout };
 }

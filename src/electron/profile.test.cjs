@@ -17,5 +17,5 @@ test('both development launches share only the dev profile', () => {
   assert.deepEqual(preview, { ...dev, useServer: false });
   assert.equal(dev.useServer, true);
   assert.equal(dev.name, 'Moment Dev');
-  for (const key of ['directory', 'appId', 'name', 'shortcut']) assert.notEqual(prod[key], dev[key]);
+  for (const key of ['directory', 'appId', 'name', 'shortcut', 'widgetShortcut']) assert.notEqual(prod[key], dev[key]);
 });

@@ -201,3 +201,53 @@ document.querySelector('#open').addEventListener('click', () => window.desktopWi
 document.querySelector('#hide').addEventListener('click', () => window.desktopWidget.hide());
 document.querySelector('#previous-month').addEventListener('click', () => { selectedDate = null; list.scrollTop=0; window.desktopWidget.changeMonth(-1); });
 document.querySelector('#next-month').addEventListener('click', () => { selectedDate = null; list.scrollTop=0; window.desktopWidget.changeMonth(1); });
+
+const pin = document.querySelector('#pin');
+const fold = document.querySelector('#fold');
+const shade = document.querySelector('#shade');
+const panel = document.querySelector('#opacity-panel');
+const opacity = document.querySelector('#opacity');
+const percent = document.querySelector('#percent');
+let pinned = false;
+let folded = false;
+
+function showOpacity(open) {
+  panel.hidden = !open;
+  shade.setAttribute('aria-expanded', String(open));
+  (open ? opacity : shade).focus();
+}
+shade.addEventListener('click', () => showOpacity(true));
+document.querySelector('#done').addEventListener('click', () => showOpacity(false));
+panel.addEventListener('keydown', event => {
+  if (event.key === 'Escape' || event.key === 'Enter') {
+    event.preventDefault();
+    showOpacity(false);
+  }
+});
+panel.addEventListener('focusout', event => {
+  if (!panel.hidden && !panel.contains(event.relatedTarget)) {
+    panel.hidden = true;
+    shade.setAttribute('aria-expanded', 'false');
+  }
+});
+opacity.addEventListener('input', () => {
+  percent.textContent = opacity.value + '%';
+  window.desktopWidget.control('opacity', Number(opacity.value));
+});
+pin.addEventListener('click', () => window.desktopWidget.control('pinned', !pinned));
+fold.addEventListener('click', () => window.desktopWidget.control('collapsed', !folded));
+window.desktopWidget.onControls(state => {
+  pinned = state.pinned;
+  folded = state.collapsed;
+  pin.setAttribute('aria-pressed', String(pinned));
+  pin.title = pinned ? '항상 위 고정 해제' : '항상 위 고정';
+  root.dataset.folded = String(folded);
+  document.querySelector('#fold-label').textContent = folded ? '펼치기' : '접기';
+  fold.title = folded ? '위젯 펼치기' : '위젯 접기';
+  fold.setAttribute('aria-label', fold.title);
+  fold.setAttribute('aria-expanded', String(!folded));
+  if (document.activeElement !== opacity) {
+    opacity.value = String(state.opacity);
+    percent.textContent = state.opacity + '%';
+  }
+});

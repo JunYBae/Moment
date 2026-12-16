@@ -63,6 +63,16 @@ const media=library(path.join(app.getPath('userData'),'attachments'));
 let selectedBackup=null;
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
+// Raise the pair back-to-front without transferring keyboard focus.
+function raiseVisibleWidget() {
+  if (!widgetVisible || !widgetReady || !widgetWindow || widgetWindow.isDestroyed()) return;
+  if (!widgetWindow.isVisible() || widgetWindow.isMinimized()) return;
+  widgetWindow.moveTop();
+  if (!widgetWindow.isAlwaysOnTop() && mainWindow && !mainWindow.isDestroyed() && mainWindow.isFocused()) {
+    mainWindow.moveTop();
+  }
+}
+
 function showMainWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
@@ -76,35 +86,67 @@ function refreshWidget() {
   widgetWindow.webContents.send('widget:display', { events: buildWidgetEvents(widgetSourceEvents, widgetCategories, now), calendar: widgetLayout === 'calendar' ? buildWidgetCalendar(widgetSourceEvents, widgetCategories, now, widgetMonthOffset) : null, layout: widgetLayout, palette:widgetPalette, accentText, theme: currentTheme, date: now.toISOString() });
 }
 
-function widgetBounds(layout, workArea, previous) {
-  const width = Math.max(300, Math.min(layout === 'calendar' ? 720 : 350, workArea.width));
-  const height = Math.max(300, Math.min(layout === 'calendar' ? 600 : 470, workArea.height));
-  const preferredX = previous ? previous.x + previous.width - width : profile.dev ? workArea.x + 24 : workArea.x + workArea.width - width - 24;
-  const preferredY = previous ? previous.y : workArea.y + Math.floor((workArea.height - height) / 2);
-  return { x: Math.max(workArea.x, Math.min(preferredX, workArea.x + workArea.width - width)), y: Math.max(workArea.y, Math.min(preferredY, workArea.y + workArea.height - height)), width, height };
+const { widgetPreferences, HEADER } = require('./widget-window.cjs');
+const widgetPrefs = widgetPreferences(profile.directory, screen, profile.dev);
+let focusRequested = false;
+
+function requestWidget() {
+  focusRequested = true;
+  if (widgetVisible) showWidget();
+  else mainWindow?.webContents.send('widget:visibility', true);
+}
+
+function dismissWidget() {
+  focusRequested = false;
+  hideWidget();
+  mainWindow?.webContents.send('widget:visibility', false);
+}
+
+function presentWidget(win) {
+  if (!widgetVisible) return;
+  if (focusRequested) {
+    focusRequested = false;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  } else if (!win.isVisible() && !win.isMinimized()) {
+    win.showInactive();
+    raiseVisibleWidget();
+  }
 }
 
 function showWidget() {
   if (!widgetWindow || widgetWindow.isDestroyed()) {
-    const bounds = widgetBounds(widgetLayout, screen.getPrimaryDisplay().workArea);
+    const bounds = widgetPrefs.fit(widgetLayout);
+    const { pinned, collapsed, opacity } = widgetPrefs.controls();
     widgetReady = false;
     widgetWindow = new BrowserWindow({
-      ...bounds, minWidth: 300, minHeight: 300,
-      show: false, frame: false, transparent: true, skipTaskbar: true, resizable: true,
+      ...bounds, minWidth: 300, minHeight: collapsed ? HEADER : 300,
+      ...(collapsed ? { maxHeight: HEADER } : {}),
+      alwaysOnTop: pinned, opacity: opacity / 100, icon: appIcon, maximizable: false,
+      show: false, frame: false, transparent: true, skipTaskbar: true, focusable: true, resizable: true,
       webPreferences: { additionalArguments, preload: path.join(__dirname, 'widget-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     const currentWindow = widgetWindow;
+    currentWindow.on('move', () => widgetPrefs.remember(currentWindow));
+    currentWindow.on('resize', () => widgetPrefs.remember(currentWindow));
+    currentWindow.on('close', event => {
+      if (isQuitting) return;
+      event.preventDefault();
+      dismissWidget();
+    });
     currentWindow.webContents.once('did-finish-load', () => {
       if (widgetWindow !== currentWindow) return;
       widgetReady = true;
+      currentWindow.webContents.send('widget:controls', widgetPrefs.controls());
       refreshWidget();
-      if (widgetVisible) currentWindow.showInactive();
+      presentWidget(currentWindow);
     });
     currentWindow.on('closed', () => { if (widgetWindow === currentWindow) { widgetWindow = null; widgetReady = false; } });
     currentWindow.loadFile(path.join(__dirname, 'widget.html'));
   } else if (widgetReady) {
     refreshWidget();
-    if (!widgetWindow.isVisible()) widgetWindow.showInactive();
+    presentWidget(widgetWindow);
   }
   if (!widgetTimer) widgetTimer = setInterval(refreshWidget, 60000);
 }
@@ -126,6 +168,7 @@ function createTray() {
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: profile.name + ' 열기', click: showMainWindow },
       { label: '빠른 추가', click: quickEntry },
+      { label: '위젯 열기', click: requestWidget },
       { type: 'separator' },
       { label: '종료', click: () => { isQuitting = true; app.quit(); } },
     ]));
@@ -280,6 +323,7 @@ function createWindow() {
     },
   });
   mainWindow = window;
+  window.on('focus', raiseVisibleWidget);
   if (profile.dev) window.on('page-title-updated', event => event.preventDefault());
   window.webContents.setWindowOpenHandler(({ url }) => {
     try {
@@ -333,13 +377,21 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     if (widgetLayout !== layout) {
       widgetMonthOffset = 0;
       if (widgetWindow && !widgetWindow.isDestroyed()) {
-        const bounds = widgetWindow.getBounds();
-        widgetWindow.setBounds(widgetBounds(layout, screen.getDisplayMatching(bounds).workArea, bounds));
+        widgetPrefs.resize(widgetWindow, layout, true);
       }
     }
     widgetLayout = layout;
     widgetVisible = enabled;
     if (enabled) showWidget(); else hideWidget();
+  });
+  ipcMain.on('widget:show', event => {
+    if (isMainFrame(event)) requestWidget();
+  });
+  ipcMain.on('widget:control', (event, key, value) => {
+    if (isWindowFrame(event, widgetWindow)) widgetPrefs.control(widgetWindow, widgetLayout, key, value);
+  });
+  screen.on?.('display-removed', () => {
+    if (widgetWindow && !widgetWindow.isDestroyed()) widgetPrefs.resize(widgetWindow, widgetLayout);
   });
   ipcMain.on('widget:month', (event, step) => {
     if (!isWindowFrame(event, widgetWindow) || ![-1, 0, 1].includes(step)) return;
@@ -351,8 +403,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   });
   ipcMain.on('widget:hide', (event) => {
     if (!isWindowFrame(event, widgetWindow)) return;
-    hideWidget();
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('widget:hidden');
+    dismissWidget();
   });
   require('./records.cjs').registerRecords({ ipcMain, app, isMainFrame });
   protocol?.handle('moment-media',media.serve);
@@ -499,6 +550,10 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   createTray();
   createWindow();
   if(globalShortcut && !globalShortcut.register(profile.shortcut, quickEntry)) console.warn(profile.shortcut + ' 단축키가 사용 중입니다.');
+  if (globalShortcut && !globalShortcut.register(profile.widgetShortcut, () => {
+    if (widgetVisible && widgetWindow?.isVisible() && !widgetWindow.isMinimized()) dismissWidget();
+    else requestWidget();
+  })) console.warn(profile.widgetShortcut + ' 단축키가 사용 중입니다.');
   app.on('activate', () => {
     if (!mainWindow) createWindow();
   });
@@ -506,6 +561,8 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
+  widgetPrefs.flush();
+  globalShortcut?.unregister(profile.widgetShortcut);
   globalShortcut?.unregister(profile.shortcut);
   clearTimeout(previewTimer);
   if (scheduler) powerMonitor?.off('resume', scheduler.check);

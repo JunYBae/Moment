@@ -9,7 +9,7 @@ const pages = [
   { id: 'notion', label: '노션', icon: 'note' },
 ];
 
-export default function Navigation({ setFinder, page, setPage, categories, setCategories, highlightedCategory, setHighlightedCategory, setManagingCategories, onOpenSettings }) {
+export default function Navigation({ widgetEnabled, setWidgetEnabled, setFinder, page, setPage, categories, setCategories, highlightedCategory, setHighlightedCategory, setManagingCategories, onOpenSettings }) {
   const categoryDrag = useRef(null);
   const [dropCategory, setDropCategory] = useState(null);
   function clearCategoryDrag() { categoryDrag.current = null; setDropCategory(null); }
@@ -35,6 +35,16 @@ export default function Navigation({ setFinder, page, setPage, categories, setCa
           <button type="button" className="rail-add" aria-label="카테고리 추가" title="카테고리 추가" onClick={() => setManagingCategories('add')}><Icon name="plus" /></button>
           </div>
         </>}
+        {window.moment?.showWidget && (
+          <button type="button" className="rail-button rail-widget" role="switch"
+            aria-checked={widgetEnabled} aria-label="위젯 표시"
+            title={window.moment.development ? '위젯 표시/숨기기 · Ctrl+Alt+Shift+W' : '위젯 표시/숨기기 · Ctrl+Alt+W'}
+            onClick={() => widgetEnabled ? setWidgetEnabled(false) : window.moment.showWidget()}>
+            <Icon name="widget" size={16} />
+            위젯
+            <span className="rail-widget-track" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" className="rail-button rail-settings" aria-label="설정" title="설정" onClick={onOpenSettings}><Icon name="settings" /></button>
       </aside>
   );

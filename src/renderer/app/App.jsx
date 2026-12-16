@@ -125,7 +125,7 @@ export default function App() {
 
   return <div className="app-shell">
     <div className={`workspace ${page === 'calendar' ? '' : 'workspace-single'}`}>
-      <Navigation setFinder={setFinder} page={page} setPage={setPage} categories={categories} setCategories={setCategories} highlightedCategory={highlightedCategory} setHighlightedCategory={setHighlightedCategory} setManagingCategories={setManagingCategories} onOpenSettings={() => setSettingsOpen(true)} />
+      <Navigation widgetEnabled={widget.widgetEnabled} setWidgetEnabled={widget.setWidgetEnabled} setFinder={setFinder} page={page} setPage={setPage} categories={categories} setCategories={setCategories} highlightedCategory={highlightedCategory} setHighlightedCategory={setHighlightedCategory} setManagingCategories={setManagingCategories} onOpenSettings={() => setSettingsOpen(true)} />
       {page === 'home' && <Home pages={workspace.pages} openPage={openPage} openEvent={setDialog} toggle={toggleEvent} add={()=>setFinder("quick")} events={events} now={now}
         onOpenToday={() => { calendar.showToday(); setPage('calendar'); }}
         onOpenInbox={() => { calendar.showInbox(); setPage('calendar'); }} />}

@@ -24,7 +24,12 @@ contextBridge.exposeInMainWorld('moment', {
   chooseBackup: () => ipcRenderer.invoke('backup:choose'),
   resetReminders: () => ipcRenderer.invoke('backup:reset-reminders'),
   syncWidget: (enabled, events, categories, layout, palette) => ipcRenderer.send('widget:sync', enabled, events, categories, layout, palette),
-  onWidgetHidden: (callback) => { const listener = () => callback(); ipcRenderer.on('widget:hidden', listener); return () => ipcRenderer.removeListener('widget:hidden', listener); },
+  showWidget: () => ipcRenderer.send('widget:show'),
+  onWidgetVisibility: callback => {
+    const listener = (_, enabled) => callback(enabled);
+    ipcRenderer.on('widget:visibility', listener);
+    return () => ipcRenderer.removeListener('widget:visibility', listener);
+  },
 });
 
 function records(action, payload) {
