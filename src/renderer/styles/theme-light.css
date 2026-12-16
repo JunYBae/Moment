@@ -8,7 +8,7 @@
 [data-theme="light"] .rail-add { border-color: #d4cddd; }
 [data-theme="light"] .rail-category .rail-category-dot { background: color-mix(in srgb, var(--category-color) 35%, white); }
 [data-theme="light"] .rail-category.selected .rail-category-dot { background: var(--category-color); box-shadow: 0 0 0 3px #f7f6f9, 0 0 0 5px var(--category-color); }
-[data-theme="light"] .eyebrow, [data-theme="light"] .settings-overline, [data-theme="light"] .home-kicker { color: #806a92; }
+[data-theme="light"] .eyebrow, [data-theme="light"] .home-kicker { color: #806a92; }
 [data-theme="light"] .tabs button, [data-theme="light"] .section-description, [data-theme="light"] .task-content span { color: #706c77; }
 [data-theme="light"] .tabs button.selected { color: #4d345f; background: #eee8f5; }
 [data-theme="light"] .section-heading .task-count { color: #80688f; background: transparent; }

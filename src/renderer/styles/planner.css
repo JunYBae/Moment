@@ -11,10 +11,10 @@
   --plan-line:var(--palette-border,#24213821); --plan-muted:var(--palette-muted,#645f6e);
   --plan-accent:#674394; --plan-alert:#ad3732;
 }
-:is(.task-dialog,.settings-dialog,.finder,.task-list,.rail-categories){
+:is(.task-dialog,#settings-panel,.finder,.task-list,.rail-categories){
   scrollbar-width:thin;scrollbar-color:#96929c66 transparent
 }
-:is(.task-dialog,.settings-dialog,.finder,.task-list,.rail-categories)::-webkit-scrollbar{display:block;width:6px}
+:is(.task-dialog,#settings-panel,.finder,.task-list,.rail-categories)::-webkit-scrollbar{display:block;width:6px}
 .home-panel { scrollbar-width: thin; scrollbar-color: #96929c66 transparent; }
 .home-panel .home-inner { padding: clamp(18px, 3vw, 36px); }
 .home-panel .home-welcome { min-height: 0; margin-top: 15px; padding: 20px 30px; }
@@ -132,20 +132,8 @@
 .task-dialog{scroll-padding-bottom:80px}
 
 /* Attached files and data management */
-.settings-jump {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.settings-jump button {
-  display:inline-flex;align-items:center;gap:7px;min-height:35px;position:relative;overflow:hidden;
-  border:1px solid var(--plan-line);background:var(--palette-selected,#a788d21c);color:var(--plan-accent);
-  padding:7px 13px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer
-}
-.settings-jump button:focus-visible{outline:2px solid var(--plan-accent);outline-offset:2px}
-.settings-jump button:hover{border-color:var(--plan-accent)}
 .notion-rich-editor :is(img,video){max-width:100%;border-radius:10px}
 .notion-rich-editor video{max-height:60vh;background:#101215}
-.settings-dialog .settings-heading{padding-bottom:14px}
-.settings-dialog .settings-jump{position:sticky;top:-26px;z-index:3;background:var(--plan-surface);padding:12px 0}
-.settings-jump button{flex:auto;justify-content:center;padding-inline:8px}
-.settings-section{scroll-margin-top:58px}
 .settings-dialog .settings-section p,.settings-dialog .theme-option-copy small,.home-panel .home-date,
 .sidebar .section-description,.sidebar .task-content span,.calendar-panel .timezone,.calendar-panel .time-labels div,
 .rail .rail-button:not(.active),.task-dialog .schedule-heading span,.task-dialog .all-day-toggle-row,
@@ -161,7 +149,7 @@
 .notion-panel :is(.notion-page-groups,.notion-content,.notion-editor),.calendar-scroll{scrollbar-width:thin;scrollbar-color:#9895ab77 transparent}
 .notion-panel :is(.notion-page-groups,.notion-content,.notion-editor)::-webkit-scrollbar,.calendar-scroll::-webkit-scrollbar{display:block;width:6px}
 @media(prefers-reduced-motion:reduce){.app-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:940px){.notion-panel .notion-document-toolbar{flex-wrap:wrap}.notion-panel .notion-document-actions{flex-wrap:wrap}.settings-jump button{font-size:12px}}
+@media(max-width:940px){.notion-panel .notion-document-toolbar{flex-wrap:wrap}.notion-panel .notion-document-actions{flex-wrap:wrap}}
 
 .original-files{font-size:12px;margin:0 0 12px;color:var(--plan-muted)}
 .original-files summary{cursor:pointer;line-height:2}
