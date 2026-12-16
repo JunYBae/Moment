@@ -5,7 +5,7 @@
 ## 렌더러
 
 1. [index.html](../../index.html)에서 [main.jsx](../../src/renderer/main.jsx)를 로드합니다. 시작 시 저장소를 이관하고 백업 형식으로 검증합니다. 실패하면 자동 저장을 중단하고 원본 내보내기와 복원 화면을 표시합니다.
-2. [App.jsx](../../src/renderer/app/App.jsx)가 일정·문서·카테고리와 대화상자를 연결합니다. 초기 화면은 캘린더입니다. 노션 편집 상태를 확인할 때는 숨김 처리와 페이지 선택 요청도 함께 봅니다.
+2. [App.jsx](../../src/renderer/app/App.jsx)가 일정·문서·카테고리와 대화상자를 연결합니다. 초기 화면은 캘린더입니다. 노트 편집 상태를 확인할 때는 숨김 처리와 페이지 선택 요청도 함께 봅니다.
 3. 날짜 변환은 [date.mjs](../../src/renderer/shared/date.mjs), 저장 키는 [storageKeys.mjs](../../src/renderer/shared/storageKeys.mjs)를 사용합니다. 날짜 키는 로컬 달력 기준입니다.
 
 ## 화면 스타일

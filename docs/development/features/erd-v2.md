@@ -1,4 +1,4 @@
-﻿# Moment SQLite v2 ERD
+# Moment SQLite v2 ERD
 
 Electron 프로필마다 하나의 moment.sqlite를 사용한다. [실행 스키마](schema-v2.sql)와 [저장 경로](data.md)를 함께 관리한다. 브라우저 단독 실행은 localStorage를 사용한다.
 
@@ -72,7 +72,7 @@ erDiagram
   }
 ```
 
-### 노션 데이터베이스
+### 노트 데이터베이스
 
 ```mermaid
 erDiagram
@@ -127,6 +127,19 @@ erDiagram
 | 페이지 이동 | 같은 ID와 저장 형식을 가진 속성은 이동한 DB에서 이어 쓴다. 나머지는 같은 cells 행에 database_id를 NULL로 두고 보관한다. 행 페이지 ID와 속성 ID가 기본 키다. 원래 DB로 돌아오거나 일치하는 속성을 추가하면 다시 활성화한다. 저장 형식이 충돌하면 문장 전체가 실패한다. |
 | DB 보기 | sort_property_id는 view_json.sortBy에서 계산한다. 빈 정렬과 제목 정렬은 NULL이다. 속성을 삭제하면 그 속성의 활성 셀을 삭제하고 해당 정렬만 초기화한다. |
 | 설정·메모 | settings는 저장 키와 원래 문자열을 유지한다. 위젯, 알림 설정도 포함한다. 첨부 원본과 알림 이력은 기존 파일로 유지한다. |
+
+### 강조 상자와 목차의 저장 예시
+
+한 페이지에서 글 사이에 이미지를 넣고 본문 목차를 추가하면 다음과 같이 기존 `blocks` 테이블에 저장한다. ID는 설명용 예시다.
+
+| id | kind | parent_block_id | position | 저장 내용 |
+| --- | --- | --- | --- | --- |
+| toc | workspaceToc | NULL | 0 | 목차 블록의 위치 |
+| box | workspaceCallout | NULL | 1 | 이미지 앞의 글 |
+| photo | image | box | 0 | 이미지 주소와 표시 너비 |
+| tail | paragraph | box | 1 | 이미지 뒤의 글 |
+
+이미지의 `props.url`과 `props.previewWidth`는 `content_json`에 인코딩한다. 로컬 원본은 첨부 보관소에 둔다. 목차 항목은 [문서의 제목 블록에서 계산](data.md#강조-상자와-목차)하므로 별도 행을 만들지 않는다.
 
 ### 추가·변경·삭제 시 처리 순서
 

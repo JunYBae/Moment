@@ -2,7 +2,7 @@
 
 ## 페이지와 블록
 
-[노션 모듈](../../../src/renderer/features/notion)의 `useNotionWorkspace.js`가 페이지 상태를 관리합니다. `notionPages.mjs`는 페이지 ID의 고유성, 부모 참조와 순환 여부를 검사합니다. `parentId`로 하위 페이지를 구성하며 `moment.notion.pages.v1`에 저장합니다.
+[노트 모듈](../../../src/renderer/features/notion)의 `useNotionWorkspace.js`가 페이지 상태를 관리합니다. `notionPages.mjs`는 페이지 ID의 고유성, 부모 참조와 순환 여부를 검사합니다. `parentId`로 하위 페이지를 구성하며 `moment.notion.pages.v1`에 저장합니다.
 
 | 변경 대상 | 확인할 코드 |
 | --- | --- |
@@ -14,6 +14,16 @@
 | 코드 언어 선택 | `CodeLanguage.jsx` |
 
 [페이지 테스트](../../../src/renderer/features/notion/notionPages.test.mjs)로 트리와 데이터베이스 규칙을, [연결 테스트](../../../src/renderer/features/events/planner.test.mjs)로 중첩 체크 항목 갱신을 확인합니다.
+
+## 강조 상자와 목차
+
+[편집기](../../../src/renderer/features/notion/NotionBlocks.jsx)에서 강조 상자와 목차 블록을 등록합니다. [삽입 처리](../../../src/renderer/features/notion/calloutImages.mjs)는 커서 또는 드롭 위치에서 본문을 나누고 링크와 글자 서식을 유지합니다. 상자의 첫 줄은 `workspaceCallout` 본문이며, 그 아래 이미지와 이어지는 문단은 같은 상자의 자식입니다.
+
+[제목 추출](../../../src/renderer/features/notion/notionContent.mjs)의 `documentHeadings`는 중첩 블록을 문서 순서로 순회합니다. 제목 1~3과 기존 `h1`~`h3` 형식을 읽고 빈 제목을 제외합니다. [상단 메뉴와 본문 목차](../../../src/renderer/features/notion/Outline.jsx)는 같은 목록을 사용합니다. 제목이 중복되면 블록 ID로 구분합니다. 이동할 때는 해당 제목을 감싼 접힌 블록을 펼칩니다.
+
+- [SQLite v2](erd-v2.md#저장-규칙)의 테이블, 인덱스, 버전과 백업 형식은 그대로입니다. 상단 목차는 화면에서 계산하며, 본문에 직접 삽입한 목차만 `workspaceToc` 블록으로 저장합니다.
+- 이전 앱에서 `workspaceToc`를 모르면 페이지 검증 또는 백업 불러오기가 실패할 수 있습니다. 새 블록 유형을 추가할 때는 편집기 등록, `isRichBlock` 검사, 페이지 복제와 전체 백업 복원을 함께 확인합니다.
+- [편집 테스트](../../../src/renderer/features/notion/outline.test.mjs)는 삽입 순서와 서식, 제목 변경과 복제를 검증합니다. [저장소 테스트](../../../src/electron/records.test.mjs)는 DB 재시작과 별도 DB 복원 후 목차 블록, 이미지 참조 및 너비를 대조합니다.
 
 ## 백업 경계
 

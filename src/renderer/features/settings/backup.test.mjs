@@ -80,7 +80,7 @@ test('Notion page text is restored and backups from before pages are still accep
   assert.deepEqual(JSON.parse(restored.getItem(key)), [page]);
 
   backup.data[key] = JSON.stringify([page, page]);
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /노션 페이지/);
+  assert.throws(() => parseBackup(JSON.stringify(backup)), /노트 페이지/);
   delete backup.data[key];
   assert.equal(parseBackup(JSON.stringify(backup))[key], null);
 });
