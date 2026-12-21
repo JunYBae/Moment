@@ -40,7 +40,15 @@ async function downloadAttachment(dir, url, name, choose, request = fetch) {
     } else {
       const response = await request(source.remote, {credentials:'omit',signal:AbortSignal.timeout(300000)});
       if (!response.ok || !response.body) throw new Error('HTTP '+response.status);
-      await pipeline(response.body, fs.createWriteStream(temp,{flags:'wx'}));
+      // An interrupted source can reject before Windows releases the output file.
+      const output = fs.createWriteStream(temp,{flags:'wx'});
+      const closed = new Promise(resolve => output.once('close', resolve));
+      try {
+        await pipeline(response.body, output);
+      } finally {
+        output.destroy();
+        await closed;
+      }
     }
     await fs.promises.rename(temp,dest);
     return true;

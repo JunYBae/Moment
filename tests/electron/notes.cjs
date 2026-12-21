@@ -269,9 +269,13 @@ async function categoryScroll() {
   assert.equal(list.bar,'none');
   // Wait for the compositor to receive the scroll region before sending wheel input.
   await wc.capturePage();
+  await run(()=>{
+    const list=document.querySelector('.rail-categories');
+    list.addEventListener('scrollend',()=>{list.dataset.wheelEnded='true';},{once:true});
+  });
   wc.sendInputEvent({type:'mouseMove',x:list.x,y:list.y});
   wc.sendInputEvent({type:'mouseWheel',x:list.x,y:list.y,deltaX:0,deltaY:-280,canScroll:true});
-  await waitFor(()=>document.querySelector('.rail-categories').scrollTop>0);
+  await waitFor(()=>document.querySelector('.rail-categories[data-wheel-ended="true"]')?.scrollTop>0);
   await run(()=>document.querySelector('.rail-add').focus());
   await waitFor(()=>{
     const list=document.querySelector('.rail-categories');
@@ -1419,13 +1423,19 @@ async function widgetCreate() {
     win.loadFile = () => win.webContents.loadFile(path.join(outDir,'index.html'));
     return win;
   }
+  async function clickToClose(win, selector) {
+    const closed = new Promise(resolve => win.once('closed', resolve));
+    // Return from executeJavaScript before the click disposes its own renderer.
+    await waitFor(s=>document.querySelector(s)?.checkVisibility() && !document.querySelector(s).disabled,selector);
+    await run(s=>{setTimeout(()=>document.querySelector(s).click(),0);},selector);
+    await Promise.race([closed,delay(4000).then(()=>{throw Error('Window did not close: '+selector)})]);
+  }
   async function answer(action,title,decision,expectFailure=false) {
     const original = wc;
     const ready = new Promise(resolve=>ipcMain.once('notice:ready',resolve));
     const result = action();
     await ready;
     wc = notice.webContents;
-    const closed = new Promise(resolve=>notice.once('closed',resolve));
     assert.equal(main.isVisible(),false);
     assert.equal(await run(()=>!!window.momentRecords || !!window.widgetEditor),false);
     assert.equal(await run(()=>document.querySelector('#notice-title').textContent),title);
@@ -1435,16 +1445,18 @@ async function widgetCreate() {
     if (decision==='close') await captureNotice('widget-switch',true);
     if (expectFailure) await captureNotice('widget-delete',true);
     const failureReady = expectFailure && new Promise(resolve=>ipcMain.once('notice:ready',resolve));
-    if (decision==='close') notice.close();
-    else await click(decision ? '.notice-accept' : '.notice-cancel');
-    await closed;
+    if (decision==='close') {
+      const closed = new Promise(resolve=>notice.once('closed',resolve));
+      notice.close();
+      await closed;
+    } else await clickToClose(notice,decision ? '.notice-accept' : '.notice-cancel');
     if (failureReady) {
       await failureReady;
       wc = notice.webContents;
       assert.equal(await run(()=>document.querySelector('#notice-title').textContent),'일정을 삭제하지 못했습니다');
       assert.equal(await run(()=>document.querySelector('.notice-cancel')),null);
       await captureNotice('widget-delete-failed',true);
-      await click('.notice-accept');
+      await clickToClose(notice,'.notice-accept');
     }
     wc = original;
     await result;
@@ -1466,9 +1478,7 @@ async function widgetCreate() {
     await waitFor(()=>!!document.querySelector('.task-title-input'));
   };
   const finish = async (selector='.task-dialog .primary-button') => {
-    const closed = new Promise(resolve=>popup.once('closed',resolve));
-    await click(selector);
-    await Promise.race([closed,delay(4000).then(()=>{throw Error('Editor did not close: '+selector)})]);
+    await clickToClose(popup,selector);
     wc = main.webContents;
   };
   await open();

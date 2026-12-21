@@ -6,6 +6,7 @@ Windows와 Node.js 24에서 저장소 루트를 기준으로 실행한다. 새 �
 
 - `npm run test:unit`은 tests 아래의 모든 `*.test.cjs`와 `*.test.mjs`를 실행한다.
 - `npm run test:electron`은 [화면 테스트](../../tests/electron/notes.e2e.mjs)를 실행한다. `npm test`는 두 범위를 함께 실행한다.
+- 다운로드가 중단되면 출력 스트림이 닫힌 뒤 임시 파일이 사라지는지 확인한다. 위젯에서 창을 닫는 버튼은 실제 창 종료 이벤트까지 검증한다. Outlook 모의 조회의 PowerShell 실행 제한은 로컬 15초, GitHub Actions 45초다.
 
 | 변경 | 먼저 실행할 예시 |
 | --- | --- |
