@@ -6,7 +6,7 @@
   <img src="public/moment.png" alt="Moment" width="144">
 </p>
 <h1 align="center">Moment</h1>
-<p align="center">할 일을 일정으로 옮기고, 그날의 문서와 연결하는 Windows 데스크톱 앱</p>
+<p align="center">할 일을 일정으로 옮기고 그날의 문서와 연결해 내 PC에 저장하는 Windows 데스크톱 앱</p>
 <p align="center">
   <a href="package.json"><img alt="개발 버전 1.3.0" src="https://img.shields.io/badge/dev-1.3.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
