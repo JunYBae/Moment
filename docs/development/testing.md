@@ -55,7 +55,7 @@ try {
 - `node --test tests/renderer/features/notion/links.test.mjs`로 동일 제목, 중첩 항목, 중복 방지와 100개 전송 순서를 확인한다. `node --test --test-name-pattern="checklist transfer" tests/electron/notes.e2e.mjs`로 마우스 전송, 전체 선택, 완료 항목 필터, 취소, 체크 동기화와 재시작 후 연결을 확인한다. [팝업 예시](../images/checklist-transfer.png)를 갱신할 때만 `MOMENT_CAPTURE_CHECKLIST=1`을 설정한다.
 - `node --test --test-name-pattern="home circle" tests/electron/notes.e2e.mjs`로 다섯 테마에서 주황색과 파란색을 선택해 홈 중앙 원의 그라데이션·그림자·테두리와 바깥쪽 두 원의 색이 바뀌는지 확인한다. 기본색 복원 후 처음 색과 일치해야 한다. [홈 예시 화면](../images/home-accent.png)을 갱신할 때만 `MOMENT_CAPTURE_HOME_ACCENT=1`을 설정한다.
 
-- `node --test --test-name-pattern="fresh callout" tests/electron/notes.e2e.mjs`로 새 콜아웃 첫 줄에서 제목 3, 체크리스트 명령, 데이터베이스 연결, 서식과 여러 줄 붙여넣기를 검증한다. 상자가 유지되고 빈 줄이나 마침표가 남지 않는지 확인한다.
+- `node --test --test-name-pattern="fresh callout|callout holds|note text colors" tests/electron/notes.e2e.mjs`로 새 콜아웃 첫 줄에서 제목 3, 체크리스트 명령, 데이터베이스 연결, 서식과 여러 줄 붙여넣기를 검증한다. BlockNote 0.58의 목록 접근성 요소를 건너뛰고 첫 콘텐츠 블록의 종류·문구·간격을 확인한다. 다섯 테마에서 각 글자색의 대비는 4.5 이상이어야 한다.
 - `node --test --test-name-pattern="callout holds" tests/electron/notes.e2e.mjs`로 콜아웃에서 체크리스트·표 추가, 서식과 여러 줄 붙여넣기, 블록 이동 후 다시 열기를 확인한다. 화면 예시를 갱신할 때만 `MOMENT_CAPTURE_CALLOUT=1`을 사용한다.
 
 - `node --test --test-name-pattern="note text colors" tests/electron/notes.e2e.mjs`로 설정에서 다섯 테마를 전환해 노트의 9가지 글자색이 서로 구분되고 기본 본문 배경과의 대비가 각각 4.5 이상인지 확인한다. 예시 화면을 갱신할 때만 `MOMENT_CAPTURE_COLORS=1`을 지정한다.

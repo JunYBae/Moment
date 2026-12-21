@@ -689,7 +689,9 @@ async function freshCallout() {
   async function check(type,text) {
     const state = await run(()=>{
       const box=document.querySelector('.node-workspaceCallout')?.closest('.bn-block');
-      const child=box?.querySelector(':scope > .bn-block-group > .bn-block-outer:first-child .bn-block-content');
+      // BlockNote can insert a non-content accessibility widget before a list item.
+      const firstBlock=box?.querySelector(':scope > .bn-block-group > .bn-block-outer');
+      const child=firstBlock?.querySelector('.bn-block-content');
       return {first:child?.dataset.contentType,content:child?.innerText,
         gap:child && child.getBoundingClientRect().top-box.getBoundingClientRect().top,
         body:document.querySelector('.bn-editor').innerText};

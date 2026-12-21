@@ -267,13 +267,13 @@
 
 .notion-panel .notion-rich-editor[data-color-scheme] {
   --bn-font-family: inherit;
-  --bn-colors-editor-background: var(--notion-surface);
-  --bn-colors-menu-background: var(--notion-sidebar);
-  --bn-colors-tooltip-background: var(--notion-sidebar);
-  --bn-colors-hovered-background: var(--notion-selection);
-  --bn-colors-hovered-text: var(--notion-accent);
-  --bn-colors-border: var(--notion-line);
-  --bn-colors-side-menu: var(--notion-muted);
+  --bn-editor-background: var(--notion-surface);
+  --bn-menu-background: var(--notion-sidebar);
+  --bn-tooltip-background: var(--notion-sidebar);
+  --bn-menu-item-hover-background: var(--notion-selection);
+  --bn-menu-item-hover-color: var(--notion-accent);
+  --bn-border-color: var(--notion-line);
+  --bn-side-menu-icon-color: var(--notion-muted);
   min-width: 0;
   margin-inline-start: -22px;
 }
@@ -283,27 +283,27 @@
 }
 
 .notion-panel .notion-rich-editor[data-color-scheme="dark"] {
-  --bn-colors-highlights-red-text: #ff8585;
-  --bn-colors-highlights-blue-text: #75bfff;
-  --bn-colors-highlights-green-text: #83cbb2;
-  --bn-colors-highlights-purple-text: #bf9aff;
-  --bn-colors-highlights-brown-text: #d1a48b;
-  --bn-colors-highlights-pink-text: #ff8ac8;
-  --bn-colors-highlights-orange-text: #ffa865;
-  --bn-colors-highlights-yellow-text: #f4ce63;
-  --bn-colors-highlights-gray-text: #bebdb8;
+  --bn-highlight-red-text: #ff8585;
+  --bn-highlight-blue-text: #75bfff;
+  --bn-highlight-green-text: #83cbb2;
+  --bn-highlight-purple-text: #bf9aff;
+  --bn-highlight-brown-text: #d1a48b;
+  --bn-highlight-pink-text: #ff8ac8;
+  --bn-highlight-orange-text: #ffa865;
+  --bn-highlight-yellow-text: #f4ce63;
+  --bn-highlight-gray-text: #bebdb8;
 }
 
 .notion-panel .notion-rich-editor[data-color-scheme="light"] {
-  --bn-colors-highlights-red-text: #bb454d;
-  --bn-colors-highlights-blue-text: #316fa3;
-  --bn-colors-highlights-green-text: #247961;
-  --bn-colors-highlights-purple-text: #8455ac;
-  --bn-colors-highlights-brown-text: #926048;
-  --bn-colors-highlights-pink-text: #af457d;
-  --bn-colors-highlights-orange-text: #ab571c;
-  --bn-colors-highlights-yellow-text: #906a09;
-  --bn-colors-highlights-gray-text: #696c75;
+  --bn-highlight-red-text: #bb454d;
+  --bn-highlight-blue-text: #316fa3;
+  --bn-highlight-green-text: #247961;
+  --bn-highlight-purple-text: #8455ac;
+  --bn-highlight-brown-text: #926048;
+  --bn-highlight-pink-text: #af457d;
+  --bn-highlight-orange-text: #ab571c;
+  --bn-highlight-yellow-text: #906a09;
+  --bn-highlight-gray-text: #696c75;
 }
 
 .notion-panel .notion-rich-editor .bn-editor {
