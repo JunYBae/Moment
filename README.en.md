@@ -8,7 +8,7 @@
 <h1 align="center">Moment</h1>
 <p align="center">A Windows app for scheduling tasks and linking them to your notes.</p>
 <p align="center">
-  <a href="package.json"><img alt="Development build 1.3.0" src="https://img.shields.io/badge/dev-1.3.0-78639f"></a>
+  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.0"><img alt="Moment 1.3.0" src="https://img.shields.io/badge/release-1.3.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
@@ -29,20 +29,20 @@
 
 ## Getting started
 
-This guide covers [development version 1.3.0](package.json). The **1.2.0 download** below predates the language selector, Outlook Classic integration and note loading improvements. Most screenshots and linked guides are in Korean.
+Moment 1.3.0 supports Korean, English and Japanese, Outlook Classic integration and automatic categorization. Most screenshots and linked guides are in Korean.
 
-### [Download Moment 1.2.0 for Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.2.0)
+### [Download Moment 1.3.0 for Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.3.0)
 
 | How to run Moment | Release file |
 | --- | --- |
-| Install on this PC | `Moment-Setup-1.2.0-x64.exe` |
-| Run without installing | `Moment-Windows-1.2.0-x64.zip` |
+| Install on this PC | [`Moment-Setup-1.3.0-x64.exe`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Setup-1.3.0-x64.exe) |
+| Run without installing | [`Moment-Windows-1.3.0-x64.zip`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Windows-1.3.0-x64.zip) |
 
-If you already use Moment, make a full backup in Settings and quit the app from the system tray before upgrading. Extract the entire ZIP into a new folder. Run `Moment/모먼트.exe` for [1.2.0](docs/releases/release-1.2.0.md) or `Moment/Moment.exe` for the [1.3.0 development build](docs/releases/release-1.3.0.md). The development build backs up existing SQLite v2 data before migrating to v3. Both editions share data under the same Windows account.
+Before upgrading, make a full backup in Settings and quit Moment from the system tray. Extract the entire ZIP into a new folder and run `Moment/Moment.exe`. On first launch, Moment backs up existing SQLite v2 data before migrating to v3. Both editions share data under the same Windows account.
 
 ### [Code signing policy](CODE_SIGNING.md)
 
-The installer and portable edition of 1.2.0 are **unsigned**. Updates are manual. Follow the [release instructions](docs/releases/release-1.2.0.md) to verify the SHA-256 checksum for your build. [Privacy](PRIVACY.md) · [Report a security issue](SECURITY.md)
+The installer and portable edition of 1.3.0 are **unsigned**. Updates are manual. Follow the [release instructions](docs/releases/release-1.3.0.md) to verify the SHA-256 checksum for your build. [Privacy](PRIVACY.md) · [Report a security issue](SECURITY.md)
 
 1. Press **Ctrl+Alt+M**, type a task and press Enter.
 2. In **Calendar → TODO**, drag the task onto a time slot. Drop it on a date in Month view to create an all-day event.
@@ -154,7 +154,7 @@ Development and local build previews share the **Moment Dev** profile. You can r
 
 ## Documentation and license
 
-[Documentation](docs/README.md) · [Project structure](AGENTS.md#구조) · [Code map](docs/development/README.md) · [Release process](docs/releases/releasing.md) · [1.2.0 release notes](docs/releases/release-1.2.0.md)
+[Documentation](docs/README.md) · [Project structure](AGENTS.md#구조) · [Code map](docs/development/README.md) · [Release process](docs/releases/releasing.md) · [1.3.0 release notes](docs/releases/release-1.3.0.md)
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
