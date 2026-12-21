@@ -76,10 +76,10 @@
     "wait-on": "^9.5.1"
   },
   "dependencies": {
-    "@blocknote/code-block": "0.57.1",
-    "@blocknote/core": "^0.57.1",
-    "@blocknote/mantine": "^0.57.1",
-    "@blocknote/react": "^0.57.1",
+    "@blocknote/code-block": "0.58.0",
+    "@blocknote/core": "^0.58.0",
+    "@blocknote/mantine": "^0.58.0",
+    "@blocknote/react": "^0.58.0",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.0",
     "react": "^19.3.1",
