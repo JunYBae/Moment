@@ -35,14 +35,24 @@
 .all-day-bars { grid-column: 2 / -1; grid-row: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: 25px; row-gap: 3px; padding: 4px 0; min-height: 43px; z-index: 1; pointer-events: none; }
 .all-day-column.drop-target { background: #bca3e718; box-shadow: inset 0 0 0 1px #c7aeec66; }
 .all-day-event, .all-day-preview { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 25px; margin: 0 3px; padding: 4px 5px; overflow: hidden; border-left: 3px solid var(--event-color); border-radius: 5px; background: color-mix(in srgb, var(--event-color) 25%, #27212d); color: #f4eafa; font-size: 11px; }
-.all-day-event { cursor: grab; user-select: none; pointer-events: auto; }
+.all-day-event { position:relative; border-left:0; box-shadow:inset 3px 0 var(--event-color); padding-inline:10px 8px; cursor: grab; user-select: none; pointer-events: auto; }
 .all-day-event:active { cursor: grabbing; }
 .all-day-event.dragging, .all-day-event.category-dimmed { opacity: .38; }
 .all-day-event.done > span { text-decoration: line-through; opacity: .58; }
 .all-day-event > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .all-day-preview { border: 1px dashed var(--event-color); opacity: .8; pointer-events: none; }
 .month-all-day-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 22px; row-gap: 2px; align-content: start; min-height: 0; overflow: hidden; padding-top: 34px; z-index: 1; pointer-events: none; }
-.month-all-day-bars .all-day-event { min-height: 0; font-size: 10px; }
+.all-day-resize {
+  position:absolute; inset-block:0; width:8px; padding:0; border:0; background:transparent;
+  color:inherit; cursor:ew-resize; touch-action:none;
+}
+.all-day-resize[data-edge=start] { left:0; width:10px; padding-left:2px }
+.all-day-resize[data-edge=end] { right:0 }
+.all-day-resize::after { content:""; display:block; width:2px; height:12px; margin:auto; border-radius:2px; background:currentColor; opacity:0 }
+.all-day-event:hover .all-day-resize::after, .all-day-resize:focus-visible::after { opacity:.65 }
+.all-day-resize:focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+.calendar-panel[data-resizing-days] * { cursor:ew-resize }
+.month-all-day-bars .all-day-event, .month-all-day-bars .all-day-preview { min-height: 0; font-size: 10px; }
 .month-all-day-bars .calendar-check { width: 14px; height: 14px; }
 
 .month-cell[aria-current="date"], .day-heading.current {

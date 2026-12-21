@@ -6,7 +6,7 @@ $directory = Join-Path $root "release/v$version"
 $notes = Get-Item -LiteralPath (Join-Path $root "docs/releases/release-$version.md")
 $setup = Get-Item -LiteralPath (Join-Path $root "release/build/Moment-Setup-$version-x64.exe")
 $unpacked = Get-Item -LiteralPath (Join-Path $root 'release/build/win-unpacked')
-$program = Get-Item -LiteralPath (Join-Path $unpacked.FullName '모먼트.exe')
+$program = Get-Item -LiteralPath (Join-Path $unpacked.FullName 'Moment.exe')
 foreach ($file in $setup, $program) {
     if ($file.VersionInfo.FileVersion -ne $version) { throw "Unexpected version in $file" }
 }

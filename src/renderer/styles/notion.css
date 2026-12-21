@@ -84,6 +84,9 @@
 .notion-page-groups { flex: 1; min-height: 0; padding-inline: 2px; overflow: hidden auto; scrollbar-width: thin; }
 .notion-tree { display: grid; gap: 3px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .notion-tree .notion-tree { margin-inline-start: 8px; padding-inline-start: 5px; border-inline-start: 1px solid var(--notion-line); }
+.notion-tree.virtual-tree { position:relative; display:block; overflow-anchor:none }
+.notion-tree.virtual-tree > li { position:absolute; inset-inline:0 }
+.virtual-tree .notion-tree-row { height:31px; margin-bottom:3px }
 .notion-tree-row { display: flex; align-items: center; }
 .notion-page-item { display:flex; align-items:center; flex:1; min-width:0; padding-inline-start:3px; border-radius:7px; color:var(--notion-muted) }
 .notion-page-item:hover, .notion-page-item:has([aria-current]) { background:var(--notion-selection); color:var(--plan-accent) }
@@ -279,6 +282,30 @@
   .notion-panel .notion-rich-editor[data-color-scheme] { margin-inline-start: 0; }
 }
 
+.notion-panel .notion-rich-editor[data-color-scheme="dark"] {
+  --bn-colors-highlights-red-text: #ff8585;
+  --bn-colors-highlights-blue-text: #75bfff;
+  --bn-colors-highlights-green-text: #83cbb2;
+  --bn-colors-highlights-purple-text: #bf9aff;
+  --bn-colors-highlights-brown-text: #d1a48b;
+  --bn-colors-highlights-pink-text: #ff8ac8;
+  --bn-colors-highlights-orange-text: #ffa865;
+  --bn-colors-highlights-yellow-text: #f4ce63;
+  --bn-colors-highlights-gray-text: #bebdb8;
+}
+
+.notion-panel .notion-rich-editor[data-color-scheme="light"] {
+  --bn-colors-highlights-red-text: #bb454d;
+  --bn-colors-highlights-blue-text: #316fa3;
+  --bn-colors-highlights-green-text: #247961;
+  --bn-colors-highlights-purple-text: #8455ac;
+  --bn-colors-highlights-brown-text: #926048;
+  --bn-colors-highlights-pink-text: #af457d;
+  --bn-colors-highlights-orange-text: #ab571c;
+  --bn-colors-highlights-yellow-text: #906a09;
+  --bn-colors-highlights-gray-text: #696c75;
+}
+
 .notion-panel .notion-rich-editor .bn-editor {
   padding: 3px 1px 22px 22px;
   font-size: 14px;
@@ -317,6 +344,9 @@
   min-width: 0;
 }
 .notion-rich-editor .bn-block:has(> .node-workspaceCallout) > .bn-block-group > .bn-block-outer::before { display: none; }
+.notion-rich-editor .node-workspaceCallout:has(.notion-document-callout[data-empty=true]):has(+ .bn-block-group) {
+  display:none;
+}
 .notion-document-callout { width: 100%; min-width: 0; }
 .outline-toggle, .outline-block strong {
   display: inline-flex; gap: 6px; align-items: center; padding: 5px 8px;
@@ -327,6 +357,7 @@
 }
 .outline-toggle:hover { border-color: var(--notion-accent); }
 .outline-menu { position: sticky; top: 8px; z-index: 4; align-self: flex-end; }
+.notion-document-menu .notion-menu-items { z-index: 5; }
 .outline-toggle span { color: var(--notion-muted); font-variant-numeric: tabular-nums; }
 .outline-menu nav {
   position: absolute; inset: calc(100% + 5px) 0 auto auto; width: min(305px, 45vw);
@@ -473,11 +504,72 @@
   box-shadow:inset 0 0 0 1px var(--plan-accent);
   border-radius:6px;
 }
-.notion-ordered-pages [data-insert] { position:relative }
-.notion-ordered-pages [data-insert]::after {
+.notion-ordered-pages h2[data-insert] { position:relative }
+.notion-ordered-pages [data-insert=inside] > .notion-tree-row {
+  background:var(--notion-selection); outline:2px solid var(--plan-accent); border-radius:6px;
+}
+.notion-ordered-pages.ordering h2::after { content:var(--move-top," · 최상위로 이동") }
+.notion-ordered-pages [data-insert]:not([data-insert=inside])::before {
   content:""; position:absolute; z-index:2; pointer-events:none;
   left:2px; right:2px; height:3px; border-radius:3px;
   background:var(--plan-accent);
 }
-.notion-ordered-pages [data-insert=before]::after { top:0 }
-.notion-ordered-pages [data-insert=after]::after { bottom:0 }
+.notion-ordered-pages li[data-insert=before]::before { top:0 }
+.notion-ordered-pages h2[data-insert]::before,
+.notion-ordered-pages [data-insert=after]::before { bottom:0 }
+
+/* Checklist actions live beside the editable text, never inside it. */
+.notion-rich-editor .bn-block-content[data-content-type=checkListItem] { position:relative; padding-right:32px }
+.notion-rich-editor button.checklist-action {
+  position:absolute; top:2px; right:0; height:24px; min-width:26px; padding:0 6px;
+  border:1px solid var(--plan-line); border-radius:7px; background:var(--plan-surface);
+  font-size:11px; font-weight:600; color:var(--plan-accent); cursor:pointer;
+}
+.notion-rich-editor .checklist-action[hidden] { display:none }
+.notion-rich-editor .checklist-action[data-linked=false] { opacity:0; pointer-events:none }
+.notion-rich-editor .bn-block-content:hover > .checklist-action,
+.notion-rich-editor .checklist-action:focus-visible { opacity:1; pointer-events:auto }
+.notion-rich-editor .checklist-action::after { content:"↗"; font-size:16px }
+.notion-rich-editor .bn-block-content:hover > .checklist-action[data-linked=false]::after,
+.notion-rich-editor .checklist-action[data-linked=false]:focus-visible::after { content:"↗ " attr(title); font-size:11px }
+.notion-rich-editor .checklist-action[data-linked=true] { background:transparent; border-color:transparent }
+.notion-rich-editor .checklist-action[data-linked=true]::after { content:"🔗"; font-size:13px }
+.notion-rich-editor button.checklist-action:hover { background:var(--notion-selection) }
+.moment-links > div { flex-wrap:wrap }
+.moment-links > div > strong { margin-right:auto }
+.notion-panel .checklist-transfer { display:inline-flex; align-items:center; gap:6px }
+.checklist-transfer b { font-variant-numeric:tabular-nums }
+.checklist-links { margin-top:14px; font-size:13px }
+.checklist-links summary { cursor:pointer; color:var(--plan-muted) }
+.checklist-links button {
+  display:flex; justify-content:space-between; width:100%; gap:12px; text-align:left;
+  padding:9px; border:0; background:none; color:inherit; border-radius:7px;
+}
+.checklist-links span,.transfer-items span { overflow-wrap:anywhere }
+.checklist-links small,.transfer-items small { flex:none; color:var(--plan-muted) }
+.checklist-dialog {
+  width:min(460px,92vw); max-height:80vh; padding:0; color:var(--plan-text);
+  border:1px solid var(--notion-line); background:var(--plan-surface); border-radius:16px;
+  box-shadow:0 16px 60px #0005; font-size:14px;
+}
+.checklist-dialog[open] { display:flex; flex-direction:column }
+.checklist-dialog::backdrop { background:#08091380 }
+.checklist-dialog :is(header,footer,.transfer-options,label,button) { display:flex; align-items:center; gap:9px }
+.checklist-dialog header,.transfer-options { justify-content:space-between; padding:16px 20px; flex-wrap:wrap }
+.checklist-dialog header { font-size:17px; padding-bottom:0 }
+.transfer-options { font-size:13px; color:var(--plan-muted); border-bottom:1px solid var(--plan-line) }
+.checklist-dialog input { margin:0; width:16px; height:16px; accent-color:var(--plan-accent); flex:none }
+.checklist-dialog label { cursor:pointer }
+.transfer-items { display:grid; gap:3px; overflow:auto; padding:8px 12px; min-height:0; scrollbar-width:thin }
+.transfer-items label { padding:10px 8px; border-radius:8px }
+.transfer-items label:has(:checked),.transfer-items label:hover,.checklist-links button:hover { background:var(--notion-selection) }
+.transfer-items small { margin-left:auto }
+.checklist-dialog footer { padding:14px 20px; border-top:1px solid var(--plan-line); justify-content:flex-end }
+.checklist-dialog button { padding:9px 12px; border:0; border-radius:8px }
+.checklist-dialog button:not(.primary-button) { background:none; color:var(--plan-muted) }
+.checklist-dialog button:not(.primary-button):hover { background:var(--notion-selection) }
+.checklist-dialog .primary-button { background:var(--plan-accent); color:var(--accent-ink,#21192b); font-weight:650 }
+[data-theme=light] .checklist-dialog .primary-button { color:var(--accent-ink,white) }
+
+:root[lang=en] { --move-top:" · Move to top level" }
+:root[lang=ja] { --move-top:"・最上位に移動" }

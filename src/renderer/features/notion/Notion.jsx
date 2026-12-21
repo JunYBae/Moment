@@ -1,9 +1,11 @@
+import { t } from '../../shared/i18n.mjs';
+import { ask } from '../../components/NoticeDialog.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { PageIconContext, PageIconPicker } from './PageIcon.jsx';
 import NotionPage from './NotionPage.jsx';
 import NotionSidebar from './NotionSidebar.jsx';
-import { copyPageTree, groupChildren, indexPages, insertChildPage, makeDatabasePage, makePage, pageTitle, reorderPage, subtreeIds, updatePage } from './notionPages.mjs';
+import { copyPageTree, hasDeferredBlocks, groupChildren, indexPages, insertChildPage, makeDatabasePage, makePage, pageTitle, reorderPage, subtreeIds, updatePage } from './notionPages.mjs';
 
 export default function Notion({ hidden, mode, workspace, request, connections }) {
   const { pages, commit } = workspace;
@@ -14,7 +16,11 @@ export default function Notion({ hidden, mode, workspace, request, connections }
   const byId = useMemo(() => indexPages(pages), [pages]);
   const childrenByParent = useMemo(() => groupChildren(pages), [pages]);
   const iconPage = byId.get(iconId);
-  const activePage = byId.get(selectedId) ?? childrenByParent.get(null)?.[0];
+  const [handled, setHandled] = useState(null);
+  const [visited, setVisited] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const target = request && request !== handled ? request.id : selectedId;
+  const activePage = byId.get(target) ?? childrenByParent.get(null)?.[0];
 
   const openPage = useCallback((id) => {
     setSelectedId(id);
@@ -22,7 +28,18 @@ export default function Notion({ hidden, mode, workspace, request, connections }
     setNotice('');
   }, []);
 
-  useEffect(()=>{if(request) openPage(request.id)},[request,openPage]);
+  useEffect(() => {
+    if (!hidden) setVisited(true);
+  }, [hidden]);
+  useEffect(() => {
+    if (request) openPage(request.id);
+    setHandled(request);
+  }, [request, openPage]);
+  const failed = useMemo(() => {
+    if (hidden || !activePage) return false;
+    try { void activePage.blocks; return false; }
+    catch { return true; }
+  }, [hidden, activePage, retry]);
   const finishRename = useCallback(() => setRenameId(null), []);
 
   function renamePage(id) {
@@ -44,7 +61,7 @@ export default function Notion({ hidden, mode, workspace, request, connections }
       const [{ parseRichMarkdown }, text] = await Promise.all([import('./NotionBlocks.jsx'), file.text()]);
       addPage(makePage(parseRichMarkdown(text, file.name)));
     } catch {
-      setNotice('파일을 가져오지 못했어요.');
+      setNotice(t("파일을 가져오지 못했어요."));
     }
   }
 
@@ -80,35 +97,48 @@ export default function Notion({ hidden, mode, workspace, request, connections }
     if (page) commit((previous) => updatePage(previous, id, { favorite: !page.favorite }));
   }
 
-  function confirmPageDeletion(id) {
+  async function confirmPageDeletion(id) {
     const page = byId.get(id);
     if (!page) return;
     const deleted = subtreeIds(childrenByParent, id);
-    const title = `“${pageTitle(page)}”`;
-    const target = deleted.size > 1 ? `${title} 페이지와 하위 페이지 ${deleted.size - 1}개` : `${title} 페이지`;
-    if (!window.confirm(`${target}를 삭제할까요?\n앱을 닫기 전에 되돌리기로 복구할 수 있습니다.`)) return;
+    if (!await ask({
+      title: t("문서를 삭제할까요?"), subject: pageTitle(page),
+      meta: deleted.size > 1 ? t("하위 페이지 {}개 포함",deleted.size-1) : '',
+      detail: t("앱을 닫기 전까지 되돌리기로 복구할 수 있어요."),
+      icon: 'trash', danger: true, accept: t("삭제"),
+    })) return;
     if (!workspace.deletePage(id)) {
-      setNotice('페이지를 삭제하지 못했어요. 다시 시도해 주세요.');
+      setNotice(t("페이지를 삭제하지 못했어요. 다시 시도해 주세요."));
       return;
     }
     setNotice('');
     if (deleted.has(activePage?.id)) openPage(page.parentId ?? null);
   }
 
-  const reorder = useCallback((id, targetId, after) => {
+  const reorder = useCallback((id, targetId, position) => {
     setSelectedId(activePage?.id);
-    commit(previous => reorderPage(previous, id, targetId, after));
+    try {
+      commit(previous => reorderPage(previous, id, targetId, position));
+      setNotice('');
+      return true;
+    } catch {
+      setNotice(t("페이지를 이동하지 못했어요. 다시 시도해 주세요."));
+      return false;
+    }
   }, [activePage?.id, commit]);
 
   const pageActions = { reorder, open: openPage, rename: renamePage, favorite: favoritePage, copy: copyPage, delete: confirmPageDeletion };
 
+  if (hidden && !visited) return null;
   return <PageIconContext.Provider value={setIconId}>
     <main className="notion-panel" aria-labelledby="notion-title" hidden={hidden}>
       <NotionSidebar visible={!hidden} pages={pages} childrenByParent={childrenByParent} activeId={activePage?.id}
         pageActions={pageActions} onCreate={create} onImport={importFile} />
       <div className="notion-content">
         {notice && <p className="notion-notice" role="status">{notice}</p>}
-        {activePage ? (
+        {failed ? (
+          <div role="alert" className="notion-notice">{t("본문을 불러오지 못했습니다.")} <button onClick={() => setRetry(n => n + 1)}>{t("다시 시도")}</button></div>
+        ) : activePage && (!hidden || !hasDeferredBlocks(activePage)) ? (
           <NotionPage connections={connections} key={activePage.id} page={activePage} byId={byId} childrenByParent={childrenByParent}
             workspace={workspace} visible={!hidden} mode={mode} onOpen={openPage} onUpdate={editActive} onValue={editValue}
             renameRequested={renameId === activePage.id} onRenameHandled={finishRename}
@@ -118,13 +148,13 @@ export default function Notion({ hidden, mode, workspace, request, connections }
             onCopy={() => copyPage(activePage.id)}
             onDelete={() => confirmPageDeletion(activePage.id)} />
         ) : (
-          <div className="notion-empty">{workspace.canUndo&&<button className="moment-chip" onClick={workspace.undo}>삭제 되돌리기</button>}
+          <div className="notion-empty">{workspace.canUndo&&<button className="moment-chip" onClick={workspace.undo}>{t("삭제 되돌리기")}</button>}
             <Icon name="note" size={28} />
-            <p>새 페이지를 만들어 글을 써 보세요.</p>
+            <p>{t("새 페이지를 만들어 글을 써 보세요.")}</p>
           </div>
         )}
         {workspace.saveFailed && !activePage && <div className="notion-notice" role="status">
-          저장하지 못했어요. <button type="button" onClick={workspace.retry}>다시 저장</button>
+          {t("저장하지 못했어요.")} <button type="button" onClick={workspace.retry}>{t("다시 저장")}</button>
         </div>}
       </div>
       {iconPage && !hidden && <PageIconPicker page={iconPage} onClose={() => setIconId(null)}

@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.mjs';
 ﻿import { useLayoutEffect, useRef, useState } from 'react';
 import { createCodeBlockSpec } from '@blocknote/core';
 import { codeBlockOptions } from '@blocknote/code-block';
@@ -5,6 +6,7 @@ import { blockText } from './notionContent.mjs';
 
 const languages = Object.entries(codeBlockOptions.supportedLanguages);
 const labels = new Map(languages.map(([id, info]) => [id, id === 'text' ? '일반 텍스트' : info.name]));
+const labelFor = id => t(labels.get(id));
 const aliases = new Map(languages.flatMap(([id, info]) =>
   [id, info.name, ...info.aliases].map(alias => [alias.toLowerCase(), id])));
 
@@ -31,8 +33,8 @@ export const codeBlock = {
         button.type = 'button';
         button.className = 'code-language-trigger';
         button.dataset.codeId = block.id;
-        button.textContent = (labels.get(resolve(language)) || language) + '  ▾';
-        button.setAttribute('aria-label', '코드 언어 선택 · ' + button.textContent);
+        button.textContent = (labelFor(resolve(language)) || language) + '  ▾';
+        button.setAttribute('aria-label', (t("코드 언어 선택 ·") + " ") + button.textContent);
         button.setAttribute('aria-haspopup','dialog');
         select.replaceWith(button);
       }
@@ -67,7 +69,7 @@ export function CodeLanguageDialog({ editor, block, close }) {
   const suggested = suggestLanguage(block);
   const filter = query.trim().toLowerCase();
   const matches = languages.filter(([id,info]) =>
-    [id, labels.get(id), info.name, ...info.aliases].some(v => v.toLowerCase().includes(filter)));
+    [id, labelFor(id), info.name, ...info.aliases].some(v => v.toLowerCase().includes(filter)));
   matches.sort(([a],[b]) => {
     const rank = id => filter ? Number(id !== aliases.get(filter)) : id === suggested ? 0 : id === selected ? 1 : 2;
     return rank(a) - rank(b);
@@ -84,11 +86,11 @@ export function CodeLanguageDialog({ editor, block, close }) {
     }
     close();
   }
-  return <dialog ref={dialog} className="code-language-dialog" aria-label="코드 언어 선택"
+  return <dialog ref={dialog} className="code-language-dialog" aria-label={t("코드 언어 선택")}
     onCancel={close} onClick={e=>{if(e.target===e.currentTarget) close()}}>
     <div>
-      <header><strong>코드 언어 선택</strong><button type="button" aria-label="닫기" onClick={close}>×</button></header>
-      <input type="search" aria-label="언어 검색" placeholder="언어 검색 (예: C++, Python, JS)" value={query}
+      <header><strong>{t("코드 언어 선택")}</strong><button type="button" aria-label={t("닫기")} onClick={close}>×</button></header>
+      <input type="search" aria-label={t("언어 검색")} placeholder={t("언어 검색 (예: C++, Python, JS)")} value={query}
         onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
           if (e.key==='Enter' && !e.nativeEvent.isComposing && matches.length) {
             e.preventDefault();
@@ -97,9 +99,9 @@ export function CodeLanguageDialog({ editor, block, close }) {
         }}/>
       <div className="code-language-options">
         {matches.map(([id])=><button key={id} type="button" aria-pressed={id===selected} onClick={()=>choose(id)}>
-          {labels.get(id)}<span>{id===selected?'✓ 선택됨':id===suggested?'추천':''}</span>
+          {labelFor(id)}<span>{id===selected?t("✓ 선택됨"):id===suggested?t("추천"):''}</span>
         </button>)}
-        {!matches.length && <p>일치하는 언어가 없습니다.</p>}
+        {!matches.length && <p>{t("일치하는 언어가 없습니다.")}</p>}
       </div>
     </div>
   </dialog>;

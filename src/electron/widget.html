@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>모먼트 · 위젯</title>
+  <title>Moment · 위젯</title>
   <link rel="stylesheet" href="widget.css">
 </head>
 <body>
 <main class="widget">
   <header>
-    <div class="brand"><b id="title">모먼트</b><span id="date"></span></div>
+    <div class="brand"><b id="title">Moment</b><span id="date"></span></div>
     <button id="switch" title="위젯 보기 전환">달력</button>
     <button id="pin" aria-label="항상 위 고정" aria-pressed="false" title="항상 위 고정">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12l-2 2v5l3 3v2H5v-2l3-3V5z"/><path d="M12 15v6"/></svg>
@@ -39,23 +39,40 @@
   </header>
   <div class="body" id="content">
     <section id="calendar" hidden aria-label="월간 달력">
-      <nav><strong id="month"></strong><button id="today">오늘</button>
-        <button id="previous-month" aria-label="이전 달">‹</button><button id="next-month" aria-label="다음 달">›</button>
+      <nav aria-label="달력 보기">
+        <button id="today">오늘</button>
+        <div class="period">
+          <button id="previous-month" aria-label="이전 달">‹</button>
+          <strong id="month" aria-live="polite"></strong>
+          <button id="next-month" aria-label="다음 달">›</button>
+        </div>
+        <div class="views" role="group" aria-label="표시 기간">
+          <button id="workweek" aria-pressed="false">작업주</button>
+          <button id="week" aria-pressed="false">주간</button>
+          <button id="month-view" aria-pressed="true">월간</button>
+        </div>
       </nav>
       <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div id="calendar-days" class="calendar-days"></div>
+      <div id="timeline" hidden tabindex="0" aria-label="시간별 일정"></div>
     </section>
     <section class="agenda" aria-labelledby="list-title">
-      <div class="heading"><h1 id="list-title">오늘의 일정</h1><span id="count"></span></div>
+      <div class="heading">
+        <h1 id="list-title">오늘의 일정</h1><span id="count"></span>
+      </div>
       <progress id="progress" aria-label="일정 완료율" value="0" max="1"></progress>
       <button id="remaining" aria-pressed="false">미완료만</button>
       <div id="events" class="events"></div>
-      <form id="quick">
-        <input id="task" required maxlength="200" autocomplete="off" aria-label="종일 일정 추가" placeholder="종일 일정 추가">
-        <button aria-label="일정 추가" title="일정 추가">＋</button>
-      </form>
+      <button id="quick" type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20">
+          <circle cx="10" cy="10" r="10" fill="currentColor" opacity=".18"/>
+          <path d="M10 5.5v9M5.5 10h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>일정 및 할일 추가</span>
+      </button>
     </section>
   </div>
 </main>
+<script src="./language.js"></script>
 <script src="widget.js"></script>
 </body></html>

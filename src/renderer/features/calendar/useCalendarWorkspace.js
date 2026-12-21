@@ -5,14 +5,14 @@ import { expandEvents } from '../events/recurrence.mjs';
 import { daysForView, moveAnchor } from './calendarViews.mjs';
 import useCalendarDrag from './useCalendarDrag.js';
 
-export default function useCalendarWorkspace({ events, now, page, setEvents, setDialog }) {
+export default function useCalendarWorkspace({ prepare, events, now, page, setEvents, setDialog }) {
   const [anchor, setAnchor] = useState(() => new Date());
   const [view, setView] = useState('주간');
   const [tab, setTab] = useState('오늘');
   const [search, setSearch] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const { drag, suppressClick, calendarScroll, startDrag, startSelection, resizeWithKeyboard } =
-    useCalendarDrag({ setDialog, setEvents, setTab, view, page });
+    useCalendarDrag({ prepare, setDialog, setEvents, setTab, view, page });
   const today = keyOf(now);
   const days = useMemo(() => daysForView(anchor, view), [anchor, view]);
   const occurrences = useMemo(() => expandEvents(events, [...days.map(keyOf), today]), [events, days, today]);

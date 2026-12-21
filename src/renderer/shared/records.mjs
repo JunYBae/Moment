@@ -1,6 +1,8 @@
 import { STORAGE_KEYS as keys } from './storageKeys.mjs';
 
-const collections = new Set([keys.events, keys.notionPages, keys.categories]);
+import { deferBlocks, loadNotionPages } from '../features/notion/notionPages.mjs';
+
+const collections = new Set([keys.events, keys.notionPages, keys.categories, keys.rules]);
 const path = (...parts) => JSON.stringify(parts);
 
 function parts(key, item) {
@@ -49,16 +51,17 @@ function decode(key, rows) {
   });
 }
 
-export function recordStorage(bridge) {
-  const initial = bridge.load();
+export function recordStorage(bridge, { lazyPages = false } = {}) {
+  const index = lazyPages ? bridge.loadIndex() : null;
+  const initial = lazyPages ? index?.rows ?? null : bridge.load();
   const rows = new Map(initial);
   // The immutable UI cache can still contain undoable links cleared by an FK
   // action. Read the persisted snapshot lazily for backups after edits.
   let persisted = rows;
   // React updates are immutable. Skip serializing unchanged objects.
   const cache = new Map();
-  function commit(changes, original, replaceAll = false) {
-    if (changes.size || original !== undefined || replaceAll) bridge.commit({ changes: [...changes], original, replaceAll });
+  function commit(changes, original, replaceAll = false, outlookCategories) {
+    if (changes.size || original !== undefined || replaceAll || outlookCategories?.length) bridge.commit({ changes: [...changes], original, replaceAll, ...(outlookCategories?.length ? {outlookCategories} : {}) });
     if (replaceAll) rows.clear();
     for (const [id, value] of changes) {
       if (value === null) rows.delete(id);
@@ -104,6 +107,7 @@ export function recordStorage(bridge) {
     for (const { item } of cache.get(keys.notionPages)?.values() ?? []) {
       const key = path(keys.notionPages,item.id);
       if (!changes.has(key) && Object.values(item.values ?? {}).some(value=>added.has(value))) {
+        if (index) void item.blocks;
         changes.set(key,rows.get(key));
       }
     }
@@ -123,13 +127,17 @@ export function recordStorage(bridge) {
         next.set(item.id, old);
         continue;
       }
+      if (index && key === keys.notionPages && old) void old.item.blocks;
       const encoded = encode(key, item);
       for (const id of old?.paths ?? []) if (!encoded.has(id)) changes.set(id, null);
       for (const [id, value] of encoded) put(id, value);
       next.set(item.id, { item, paths: [...encoded.keys()] });
     }
     for (const [id, old] of previous) {
-      if (!next.has(id)) for (const child of old.paths) changes.set(child, null);
+      if (next.has(id)) continue;
+      // Undo must still have the subtree after SQLite cascades the deletion.
+      if (index && key === keys.notionPages) void old.item.blocks;
+      for (const child of old.paths) changes.set(child, null);
     }
     if (replaceAll || originalOrderChanged(previous, next) || !rows.has(path(key))) {
       put(path(key), JSON.stringify([...next.keys()]));
@@ -139,10 +147,46 @@ export function recordStorage(bridge) {
     return next;
   }
 
+  function initializePages(headers) {
+    const links = new Map(), checks = new Map();
+    for (const {page_id, target} of index.links) {
+      if (!links.has(page_id)) links.set(page_id, new Set());
+      links.get(page_id).add(target);
+    }
+    for (const {page_id, id, done} of index.checks) {
+      if (!checks.has(page_id)) checks.set(page_id, new Map());
+      checks.get(page_id).set(id, {id,done:!!done});
+    }
+    const records = new Map();
+    const pages = loadNotionPages(headers, {strict:true});
+    for (const [i, page] of pages.entries()) {
+      const id = page.id;
+      const raw = headers[i];
+      const header = path(keys.notionPages,id);
+      const record = {item:page, paths:[header]};
+      records.set(id,record);
+      deferBlocks(page, () => {
+        const blocks = bridge.pageBlocks(id);
+        // The original paths are needed by the diff writer when a root is removed.
+        if (raw.blocks) {
+          const original = encode(keys.notionPages, {...raw,blocks});
+          for (const [key,value] of original) rows.set(key,value);
+          record.paths = [...original.keys()];
+        }
+        return blocks;
+      }, {links:links.get(id), checks:checks.get(id) ?? emptyChecks, pageText:bridge.pageText});
+    }
+    cache.set(keys.notionPages,records);
+    return pages;
+  }
+
+  const emptyChecks = new Map();
+  let pageList = [];
   for (const key of collections) {
     if (!rows.has(path(key))) continue;
     const items = decode(key, rows);
-    cache.set(key, stageCollection(key, items, new Map()));
+    if (index && key === keys.notionPages) pageList = initializePages(items);
+    else cache.set(key, stageCollection(key, items, new Map()));
   }
 
   function replace(data, original) {
@@ -157,19 +201,35 @@ export function recordStorage(bridge) {
     }
     commit(changes, original, true);
     cache.clear();
+    if (index) pageList = loadNotionPages(JSON.parse(data[keys.notionPages] ?? "[]"));
     for (const [key, records] of next) cache.set(key, records);
   }
 
   return {
     needsMigration: initial === null,
+    pageList: index ? () => pageList : undefined,
     replace,
     getItem(key) {
+      if (index && key === keys.notionPages && cache.has(key)) {
+        // Backups must include unopened pages and the persisted FK state.
+        return JSON.stringify(decode(key, new Map(bridge.load())));
+      }
       if (cache.has(key)) {
         if (persisted === rows) return JSON.stringify([...cache.get(key).values()].map(record => record.item));
-        persisted ??= new Map(bridge.load());
+        persisted ??= new Map(index ? bridge.loadIndex().rows : bridge.load());
         return JSON.stringify(decode(key,persisted));
       }
       return rows.get(path(key)) ?? null;
+    },
+    writeClassification(groups, outlookCategories) {
+      const changes = new Map(), next = new Map();
+      for (const [key,items] of Object.entries(groups)) {
+        if (![keys.categories,keys.rules,keys.events].includes(key)) throw Error('Invalid classification group');
+        next.set(key,stageCollection(key,items,changes));
+      }
+      commit(changes,undefined,false,outlookCategories);
+      for (const [key,items] of next) cache.set(key,items);
+      if (changes.size) persisted=null;
     },
     writeCollection(key, items) {
       if (!collections.has(key)) throw new Error('Unknown collection');
@@ -179,6 +239,7 @@ export function recordStorage(bridge) {
       commit(changes);
       if (changes.size) persisted = null;
       cache.set(key, next);
+      if (index && key === keys.notionPages) pageList = items;
     },
     setItem(key, value) {
       if (collections.has(key)) return this.writeCollection(key, JSON.parse(value));

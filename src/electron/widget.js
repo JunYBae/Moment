@@ -1,3 +1,4 @@
+const { t, locale, setLanguage, getLanguage } = globalThis.MomentLanguage;
 const root = document.documentElement;
 const dateLabel = document.querySelector('#date');
 const count = document.querySelector('#count');
@@ -11,9 +12,8 @@ let pendingOnly = false;
 const filter=document.querySelector('#remaining');
 const progress=document.querySelector('#progress');
 const switcher=document.querySelector('#switch');
-const task=document.querySelector('#task');
-function action(type,id){
-  window.desktopWidget.action({type,id,date:chosenDate()});
+function action(type,id,date=chosenDate()){
+  window.desktopWidget.action({type,id,date});
 }
 
 function localDateKey(date) {
@@ -21,13 +21,21 @@ function localDateKey(date) {
 }
 
 function timeLabel(event) {
-  if (event.allDay) return '종일';
+  if (event.allDay) return t("종일");
   const format = (time) => {
     if (!/^\d{2}:\d{2}$/.test(time || '')) return '';
     const [hour, minute] = time.split(':').map(Number);
-    return `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}:${String(minute).padStart(2, '0')}`;
+    if(getLanguage()==='en') return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour<12?' AM':' PM');
+    return `${hour < 12 ? t("오전") : t("오후")} ${hour % 12 || 12}:${String(minute).padStart(2, '0')}`;
   };
-  return [format(event.start), format(event.end)].filter(Boolean).join(' – ') || '시간 미정';
+  return [format(event.start), format(event.end)].filter(Boolean).join(' – ') || t("시간 미정");
+}
+
+function bindEventMenu(element,event,date) {
+  element.addEventListener('contextmenu', e=>{
+    e.preventDefault();
+    window.desktopWidget.action({type:'context',id:event.id,date});
+  });
 }
 
 function renderEvents(events, isToday) {
@@ -35,24 +43,31 @@ function renderEvents(events, isToday) {
   progress.value=0;
   progress.max=events.length||1;
   progress.value=done;
-  count.textContent=done+' / '+events.length+' 완료';
+  count.textContent=done+' / '+events.length+(" " + t("완료"));
   filter.setAttribute('aria-pressed',String(pendingOnly));
-  filter.textContent=pendingOnly?'✓ 미완료만':'미완료만';
-  const target=isToday?'오늘':Number(selectedDate.slice(5,7))+'월 '+Number(selectedDate.slice(8,10))+'일';
-  task.placeholder=target+' 종일 일정 추가';
-  task.setAttribute('aria-label',task.placeholder);
+  filter.textContent=pendingOnly?t("✓ 미완료만"):t("미완료만");
+  const target=isToday?t("오늘"):getLanguage()==='en'?new Date(selectedDate+'T12:00:00').toLocaleDateString(locale(),{month:'short',day:'numeric'}):Number(selectedDate.slice(5,7))+(getLanguage()==='ja'?'月':'월 ')+Number(selectedDate.slice(8,10))+(getLanguage()==='ja'?'日':'일');
+  const hasDue = events.some(event => event.due);
+  listTitle.textContent = (isToday ? t("오늘의 일정") : t("{} 일정",target)) + (hasDue ? (" " + t("· 마감")) : '');
   const visible=pendingOnly?events.filter(e=>!e.done):events;
   const previousScroll=list.scrollTop;
   list.replaceChildren();
   if (!visible.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = events.length ? '모든 일정을 완료했어요.' : target+' 일정이 없습니다.';
+    empty.textContent = events.length ? t("모두 완료했어요.") : t("{} 일정이 없습니다.",target);
     list.append(empty);
   }
   const now=new Date(payload.date);
   const clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  const next=isToday&&visible.find(e=>!e.done&&!e.allDay&&e.start>clock);
+  // Deadline rows appear first, so the agenda is not in start-time order.
+  let next;
+  if (isToday) {
+    for (const event of visible) {
+      if (event.deadlineOnly || event.done || event.allDay || !event.start || event.start <= clock) continue;
+      if (!next || event.start < next.start) next = event;
+    }
+  }
   for (const event of visible) {
     const item = document.createElement('div');
     item.className = `event${event.done ? ' done' : ''}`;
@@ -62,29 +77,170 @@ function renderEvents(events, isToday) {
     const copy = document.createElement('button');
     copy.className='details';
     copy.dataset.focus='detail-'+event.id;
-    copy.title=event.title+' · 편집';
-    copy.addEventListener('click',()=>action('detail',event.id));
+    copy.title=event.title+(" " + t("· 편집"));
+    const actionDate = event.actionDate || chosenDate();
+    copy.addEventListener('click',()=>action('detail',event.id,actionDate));
     const title = document.createElement('strong');
     title.textContent = event.title;
     const time = document.createElement('span');
-    time.textContent = `${timeLabel(event)}${event.done ? ' · 완료' : ''}`;
-    const ongoing=isToday&&!event.done&&!event.allDay&&event.start<=clock&&clock<event.end;
+    time.textContent = `${timeLabel(event)}${event.done ? (" " + t("· 완료")) : ''}`;
+    const ongoing=isToday&&!event.deadlineOnly&&!event.done&&!event.allDay&&event.start<=clock&&clock<event.end;
     if(ongoing||event===next){
-      time.textContent=(ongoing?'진행 중':'다음')+' · '+time.textContent;
+      time.textContent=(ongoing?t("진행 중"):t("다음"))+' · '+time.textContent;
       item.className+=ongoing?' ongoing':' next';
     }
-    copy.append(title, time);
+    copy.append(title);
+    if (event.due) {
+      const badge = document.createElement('span');
+      const late = isToday && event.due < chosenDate();
+      badge.className = late ? 'deadline overdue' : 'deadline';
+      badge.textContent = late ? (t("마감 지남 ·") + " ")+event.due : isToday ? t("오늘 마감") : t("마감일");
+      if (event.deadlineOnly && event.done) badge.textContent += (" " + t("· 완료"));
+      copy.append(badge);
+    }
+    if (!event.deadlineOnly) copy.append(time);
     const check=document.createElement('button');
     check.className='widget-check';
     check.textContent=event.done?'✓':'';
     check.dataset.focus='check-'+event.id;
     check.setAttribute('aria-pressed',String(!!event.done));
-    check.setAttribute('aria-label',event.title+(event.done?' 완료 취소':' 완료'));
-    check.addEventListener('click',()=>window.desktopWidget.action({type:'toggle',id:event.id,date:chosenDate()}));
+    check.setAttribute('aria-label',event.title+(event.done?(" " + t("완료 취소")):(" " + t("완료"))));
+    check.addEventListener('click',()=>action('toggle',event.id,actionDate));
+    bindEventMenu(item,event,actionDate);
     item.append(marker, copy,check);
     list.append(item);
   }
   list.scrollTop=previousScroll;
+}
+
+const views = {workweek:'작업주', week:'주간', 'month-view':'월간'};
+let view = 'month-view';
+function moveWeek(step) {
+  // Keep the selected weekday and ask for a new month only across a boundary.
+  const date = new Date(selectedDate + 'T12:00:00');
+  date.setDate(date.getDate() + step * 7);
+  selectedDate = localDateKey(date);
+  const {year, month} = payload.calendar;
+  const delta = (date.getFullYear() - year) * 12 + date.getMonth() + 1 - month;
+  if (delta) window.desktopWidget.changeMonth(Math.sign(delta));
+  else redraw();
+}
+
+function calendarPeriod(model, today) {
+  const monthly = view === 'month-view';
+  const work = view === 'workweek';
+  const columns = work ? 5 : 7;
+  const monthKey = `${model.year}-${String(model.month).padStart(2, '0')}`;
+  const monthStart = monthKey + '-01';
+  const last = model.days.findLastIndex(day => day.currentMonth);
+  const rows = monthly ? Math.ceil((last + 1) / 7) : 1;
+  const beforeGrid = selectedDate && selectedDate < model.days[0].date;
+  let index = model.days.findIndex(day => day.date === selectedDate);
+  if (index < 0 || (monthly && index >= rows * 7)) {
+    selectedDate = today.startsWith(monthKey) ? today : monthStart;
+    index = model.days.findIndex(day => day.date === selectedDate);
+  }
+  // A Sunday belongs to the preceding Monday–Friday workweek.
+  // When the host reaches its navigation limit, do not request the same month again.
+  if (work && index === 0 && !beforeGrid) {
+    const monday = new Date(selectedDate + 'T12:00:00');
+    monday.setDate(monday.getDate() - 6);
+    selectedDate = localDateKey(monday);
+    window.desktopWidget.changeMonth(-1);
+    return null;
+  }
+  if (work && index > 0 && index % 7 === 0) index -= 7;
+  const firstWeek = monthly ? 0 : Math.floor(index / 7);
+  const offset = work ? 1 : 0;
+  const first = firstWeek * 7 + offset;
+  const visible = model.days.slice(first, first + rows * columns);
+  if (!visible.some(day => day.date === selectedDate)) selectedDate = visible[0].date;
+  const weeks = model.weeks.slice(firstWeek,firstWeek + rows).map(bars => bars
+    .filter(bar => bar.end >= offset && bar.start < columns + offset)
+    .map(bar => ({...bar, start:Math.max(0,bar.start-offset), end:Math.min(columns-1,bar.end-offset)})));
+  const from = visible[0].date, to = visible.at(-1).date;
+  let title = monthly ? t("{}년 {}월", model.year, model.month) : t("{}년 {}월", from.slice(0,4), Number(from.slice(5,7)));
+  calendar.dataset.crossYear = String(!monthly && from.slice(0,4) !== to.slice(0,4));
+  if (!monthly && from.slice(0,7) !== to.slice(0,7)) {
+    const year = from.slice(0,4) === to.slice(0,4) ? '' : to.slice(0,4) + (getLanguage()==='ja'?'年':'년 ');
+    title += (" " + t("– {}{}월", year, Number(to.slice(5,7))));
+  }
+  if (getLanguage()==='en') {
+    const month = d=>new Date(d+'T12:00:00').toLocaleDateString(locale(),{month:'short',year:'numeric'});
+    title = monthly ? new Date(model.year,model.month-1,1).toLocaleDateString(locale(),{month:'short',year:'numeric'}) :
+      month(from)+(from.slice(0,7)===to.slice(0,7)?'':' – '+month(to));
+  }
+  document.querySelector('#month').textContent=title;
+  calendar.setAttribute('aria-label', t(views[view]) + (" " + t("달력")));
+  document.querySelector('#previous-month').setAttribute('aria-label', monthly ? t("이전 달") : t("이전 주"));
+  document.querySelector('#next-month').setAttribute('aria-label', monthly ? t("다음 달") : t("다음 주"));
+  for (const id of Object.keys(views)) document.querySelector('#' + id).setAttribute('aria-pressed', String(id === view));
+  root.dataset.view = view;
+  calendar.style.setProperty('--columns',columns);
+  calendar.style.setProperty('--weeks',rows);
+  return {visible, weeks, columns, monthly, rows};
+}
+
+const timeline = document.querySelector('#timeline');
+const hourHeight = 36;
+
+function selectDay(date) {
+  selectedDate = date;
+  list.scrollTop = 0;
+  redraw();
+}
+
+function renderTimeline(visible, today, now) {
+  const scroll = timeline.hidden ? 9 * hourHeight : timeline.scrollTop;
+  timeline.hidden = false;
+  timeline.style.setProperty('--hour', hourHeight + 'px');
+  const grid = document.createElement('div');
+  grid.className = 'time-grid';
+  const labels = document.createElement('div');
+  labels.className = 'hours';
+  for (let hour = 0; hour < 24; hour++) {
+    const label = document.createElement('span');
+    label.textContent = String(hour).padStart(2,'0') + ':00';
+    labels.append(label);
+  }
+  grid.append(labels);
+  for (const day of visible) {
+    const column = document.createElement('div');
+    column.className = 'time-column';
+    column.dataset.selected = String(day.date === selectedDate);
+    column.addEventListener('click', () => selectDay(day.date));
+    for (const event of day.events) {
+      if (!event.slot) continue;
+      const {top, duration, column:index, columns, start, end} = event.slot;
+      const block = document.createElement('button');
+      block.type = 'button';
+      block.dataset.focus = 'slot-' + day.date + '-' + event.id;
+      block.className = 'time-event' + (event.done ? ' done' : '');
+      block.style.setProperty('--event-color',event.color);
+      block.style.top = top / 60 * hourHeight + 'px';
+      block.style.height = duration / 60 * hourHeight + 'px';
+      block.style.left = index * 100 / columns + '%';
+      block.style.width = 100 / columns + '%';
+      block.title = start + ' – ' + end + ' · ' + event.title;
+      block.setAttribute('aria-label',day.date + ' ' + block.title);
+      const name = document.createElement('strong');
+      name.textContent = event.title;
+      const time = document.createElement('span');
+      time.textContent = start;
+      block.append(name, time);
+      bindEventMenu(block,event,day.date);
+      column.append(block);
+    }
+    if (day.date === today) {
+      const line = document.createElement('div');
+      line.className = 'current-time';
+      line.style.top = (now.getHours() + now.getMinutes() / 60) * hourHeight + 'px';
+      column.append(line);
+    }
+    grid.append(column);
+  }
+  timeline.replaceChildren(grid);
+  timeline.scrollTop = scroll;
 }
 
 function render() {
@@ -94,64 +250,77 @@ function render() {
   root.dataset.theme = theme;
   root.dataset.palette=payload.palette||theme;
   root.style.setProperty('--accent',payload.accentText || '');
-  switcher.textContent=layout==='calendar'?'목록':'달력';
-  switcher.title=switcher.textContent+' 보기로 전환';
+  switcher.textContent=layout==='calendar'?t("목록"):t("달력");
+  switcher.title=getLanguage()==='en'?'Switch to '+switcher.textContent:switcher.textContent+(" " + t("보기로 전환"));
   root.dataset.layout = layout;
-  document.querySelector('#title').textContent = window.desktopWidget.development ? 'Moment Dev' : '모먼트';
-  dateLabel.textContent = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(date));
+  document.querySelector('#title').textContent = window.desktopWidget.development ? 'Moment Dev' : t("Moment");
+  dateLabel.textContent = new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', weekday: getLanguage()==='en'?'short':'long' }).format(new Date(date));
   calendar.hidden = layout !== 'calendar';
   if (layout !== 'calendar' || !payload.calendar) {
-    listTitle.textContent = '오늘의 일정';
     renderEvents(payload.events, true);
     return;
   }
   const model = payload.calendar;
-  const currentMonthKey = `${model.year}-${String(model.month).padStart(2, '0')}`;
-  if (!selectedDate || !model.days.some((day) => day.date === selectedDate)) selectedDate = today.startsWith(currentMonthKey) ? today : `${currentMonthKey}-01`;
-  document.querySelector('#month').textContent = `${model.year}년 ${model.month}월`;
+  const period = calendarPeriod(model, today);
+  if (!period) return;
+  const {visible, weeks, columns, monthly, rows} = period;
   days.replaceChildren();
-  for (const [index, day] of model.days.entries()) {
+  if (monthly) timeline.hidden = true;
+  const lanesShown = Math.min(2, weeks[0].reduce((count, bar) => Math.max(count, bar.lane + 1), 1));
+  days.style.setProperty('--lanes', lanesShown);
+  const height = days.clientHeight || 380;
+  const monthCapacity = days.clientWidth / columns < 40 ? 0 : Math.max(0, Math.floor((height / rows - 28) / 18));
+  const capacity = monthly ? monthCapacity : lanesShown;
+  const compact = capacity === 0;
+  days.dataset.compact = String(compact);
+  for (const [index, day] of visible.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.dataset.focus=day.date;
-    button.title=day.date+' · '+day.events.length+'개';
-    button.className = `month-cell${day.currentMonth ? '' : ' outside'}${day.date === selectedDate ? ' selected' : ''}`;
-    button.style.gridColumn = String(index % 7 + 1);
-    button.style.gridRow = String(Math.floor(index / 7) + 1);
-    button.setAttribute('aria-label', `${day.date} 일정 ${day.events.length}개`);
+    button.dataset.focus = day.date;
+    button.title = [day.date, ...day.events.map(event => event.title)].join('\n');
+    button.className = `month-cell${monthly && !day.currentMonth ? ' outside' : ''}${day.date === selectedDate ? ' selected' : ''}`;
+    const col = index % columns;
+    const row = Math.floor(index / columns);
+    button.style.gridColumn = String(col + 1);
+    button.style.gridRow = String(row + 1);
+    button.setAttribute('aria-label', t("{} 일정 {}개", day.date, day.events.length));
     button.setAttribute('aria-pressed', String(day.date === selectedDate));
     const dateNumber = document.createElement('span');
     dateNumber.className = `month-date${day.date === today ? ' today' : ''}`;
     dateNumber.textContent = String(day.day);
     button.append(dateNumber);
-    if(day.events.length)button.style.setProperty('--dot',day.events[0].color);
-    const weekBars = model.weeks[Math.floor(index / 7)];
-    const visibleBars = weekBars.filter((bar) => bar.lane < 2);
-    const lanes = visibleBars.reduce((max, bar) => Math.max(max, bar.lane + 1), 0);
+    if (day.events.length) button.style.setProperty('--dot',day.events[0].color);
+    const bars = weeks[row].filter(bar => bar.start <= col && bar.end >= col && bar.lane < capacity);
+    const lanes = bars.reduce((max, bar) => Math.max(max, bar.lane + 1), 0);
     const entries = document.createElement('span');
     entries.className = 'month-entries';
-    entries.style.paddingTop = `${lanes * 17}px`;
-    const timed = day.events.filter((event) => !event.allDay);
-    if (timed.length) {
+    entries.style.paddingTop = `${lanes * 18}px`;
+    const timed = monthly ? day.events.filter(event => !event.allDay).slice(0,Math.max(0,capacity - lanes)) : [];
+    for (const event of timed) {
       const item = document.createElement('span');
-      item.className = `month-entry${timed[0].done ? ' done' : ''}`;
-      item.style.setProperty('--event-color', timed[0].color);
-      item.textContent=timed[0].title;
-      item.title=timeLabel(timed[0])+' · '+timed[0].title;
+      item.className = `month-entry${event.done ? ' done' : ''}`;
+      item.style.setProperty('--event-color',event.color);
+      item.textContent = event.title;
+      item.title = timeLabel(event) + ' · ' + event.title;
+      bindEventMenu(item,event,day.date);
       entries.append(item);
     }
-    const visibleAllDay = visibleBars.filter((bar) => bar.start <= index % 7 && bar.end >= index % 7).length;
-    const remaining = day.events.length - visibleAllDay - Math.min(timed.length, 1);
-    if (remaining > 0) { const more = document.createElement('span'); more.className = 'month-more'; more.textContent = `+${remaining}`; entries.append(more); }
+    const remaining = (monthly ? day.events : day.events.filter(event => event.allDay)).length - bars.length - timed.length;
+    if (remaining > 0 && !compact) {
+      const more = document.createElement('span');
+      more.className = 'month-more';
+      more.textContent = '+' + remaining;
+      entries.append(more);
+    }
     button.append(entries);
-    button.addEventListener('click', () => { selectedDate = day.date; list.scrollTop=0; redraw(); });
+    button.addEventListener('click', () => selectDay(day.date));
     days.append(button);
   }
-  for (const [week, bars] of model.weeks.entries()) {
+  for (const [week, bars] of weeks.entries()) {
     const layer = document.createElement('div');
     layer.className = 'month-bars';
     layer.style.gridRow = String(week + 1);
-    for (const bar of bars.filter((item) => item.lane < 2)) {
+    for (const bar of bars.filter((item) => item.lane < capacity)) {
       const item = document.createElement('span');
       item.className = `month-bar${bar.event.done ? ' done' : ''}`;
       item.style.gridColumn = `${bar.start + 1} / ${bar.end + 2}`;
@@ -159,25 +328,27 @@ function render() {
       item.style.setProperty('--event-color', bar.event.color);
       item.textContent = bar.event.title;
       item.title = bar.event.title;
+      const first = week * columns + bar.start;
+      bindEventMenu(item,bar.event,visible[first].date);
+      item.addEventListener('click',e=>{
+        const rect = item.getBoundingClientRect();
+        const count = bar.end - bar.start + 1;
+        const index = Math.floor((e.clientX - rect.left) * count / rect.width);
+        selectDay(visible[first + Math.max(0, Math.min(count-1,index))].date);
+      });
       layer.append(item);
     }
     days.append(layer);
   }
+  if (!monthly) renderTimeline(visible, today, new Date(date));
   const chosen = model.days.find((day) => day.date === selectedDate);
-  listTitle.textContent = selectedDate === today ? '오늘의 일정' : `${Number(selectedDate.slice(5, 7))}월 ${Number(selectedDate.slice(8, 10))}일 일정`;
-  renderEvents(chosen?.events || [], selectedDate === today);
+  renderEvents(chosen?.agenda || chosen?.events || [], selectedDate === today);
 }
 
 function chosenDate(){
   return payload?.layout==='calendar'&&selectedDate?selectedDate:localDateKey(new Date(payload?.date||Date.now()));
 }
-document.querySelector('#quick')?.addEventListener('submit',e=>{
-  e.preventDefault();
-  const input=document.querySelector('#task');
-  if(!input.value.trim())return;
-  window.desktopWidget.action({type:'add',title:input.value.trim(),date:chosenDate()});
-  input.value='';
-});
+document.querySelector('#quick').addEventListener('click', () => action('create'));
 function redraw(){
   const focus=document.activeElement?.dataset?.focus;
   render();
@@ -188,10 +359,56 @@ function redraw(){
 }
 filter.addEventListener('click',()=>{pendingOnly=!pendingOnly;list.scrollTop=0;redraw()});
 switcher.addEventListener('click',()=>action('layout'));
-document.querySelector('#today').addEventListener('click',()=>{
-  selectedDate=null;list.scrollTop=0;window.desktopWidget.changeMonth(0);
-});
+for (const id of Object.keys(views)) {
+  document.querySelector('#' + id).addEventListener('click', () => {
+    if (id === view) return;
+    view = id;
+    list.scrollTop = 0;
+    if (view === 'month-view') moveWeek(0);
+    else redraw();
+  });
+}
+function navigate(step) {
+  list.scrollTop = 0;
+  if (step && view !== 'month-view') return moveWeek(step);
+  selectedDate = null;
+  window.desktopWidget.changeMonth(step);
+}
+document.querySelector('#today').addEventListener('click', () => navigate(0));
+document.querySelector('#previous-month').addEventListener('click', () => navigate(-1));
+document.querySelector('#next-month').addEventListener('click', () => navigate(1));
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => {
+    if (days.clientHeight && payload?.layout === 'calendar') redraw();
+  }).observe(days);
+}
+// Capture only static markup, before any calendar or user content is rendered.
+const widgetLabels = [];
+for (const el of document.querySelectorAll?.('title,header *,#content *') || []) {
+  for (const node of el.childNodes) {
+    if (node.nodeType===3 && /[가-힣]/.test(node.data)) {
+      const key=node.data.trim();
+      widgetLabels.push(()=>{node.data=t(key);});
+    }
+  }
+  for(const attr of ['aria-label','title']) {
+    const key=el.getAttribute(attr);
+    if(key) widgetLabels.push(()=>el.setAttribute(attr,t(key)));
+  }
+}
+function updatePinLabel() {
+  pin.title = pinned ? t("항상 위 고정 해제") : t("항상 위 고정");
+  pin.setAttribute('aria-label',pin.title);
+}
 window.desktopWidget.onUpdate(next=>{
+  if (next.language && next.language!==getLanguage()) {
+    setLanguage(next.language);
+    widgetLabels.forEach(apply=>apply());
+    document.querySelector('#fold-label').textContent=folded?t('펼치기'):t('접기');
+    fold.title=folded?t('위젯 펼치기'):t('위젯 접기');
+    fold.setAttribute('aria-label',fold.title);
+    updatePinLabel();
+  }
   if(payload && (payload.layout!==next.layout || selectedDate===localDateKey(new Date(payload.date)) &&
     localDateKey(new Date(next.date))!==selectedDate)) selectedDate=null;
   payload=next;
@@ -199,8 +416,6 @@ window.desktopWidget.onUpdate(next=>{
 });
 document.querySelector('#open').addEventListener('click', () => window.desktopWidget.action({type:'date',date:chosenDate()}));
 document.querySelector('#hide').addEventListener('click', () => window.desktopWidget.hide());
-document.querySelector('#previous-month').addEventListener('click', () => { selectedDate = null; list.scrollTop=0; window.desktopWidget.changeMonth(-1); });
-document.querySelector('#next-month').addEventListener('click', () => { selectedDate = null; list.scrollTop=0; window.desktopWidget.changeMonth(1); });
 
 const pin = document.querySelector('#pin');
 const fold = document.querySelector('#fold');
@@ -240,10 +455,11 @@ window.desktopWidget.onControls(state => {
   pinned = state.pinned;
   folded = state.collapsed;
   pin.setAttribute('aria-pressed', String(pinned));
-  pin.title = pinned ? '항상 위 고정 해제' : '항상 위 고정';
+  updatePinLabel();
   root.dataset.folded = String(folded);
-  document.querySelector('#fold-label').textContent = folded ? '펼치기' : '접기';
-  fold.title = folded ? '위젯 펼치기' : '위젯 접기';
+  root.dataset.upward = String(!!state.upward);
+  document.querySelector('#fold-label').textContent = folded ? t("펼치기") : t("접기");
+  fold.title = folded ? t("위젯 펼치기") : t("위젯 접기");
   fold.setAttribute('aria-label', fold.title);
   fold.setAttribute('aria-expanded', String(!folded));
   if (document.activeElement !== opacity) {

@@ -1,9 +1,10 @@
+const { t, locale, setLanguage } = globalThis.MomentLanguage;
 const container = document.getElementById('reminders');
-window.reminderOverlay.onTheme((theme, accent) => {
+window.reminderOverlay.onTheme((theme, accent, palette) => {
   const root = document.documentElement;
   root.dataset.theme = theme === 'light' ? 'light' : 'dark';
   root.style.setProperty('--accent', accent || '');
-  root.style.setProperty('--button', accent ? 'color-mix(in srgb, var(--accent) 12%, var(--panel))' : '');
+  root.dataset.palette = palette || root.dataset.theme;
 });
 
 let audio;
@@ -33,17 +34,17 @@ function formatTime(time) {
     const [hour, minute] = time.split(':').map(Number);
     date = new Date(2000, 0, 1, hour, minute);
   }
-  return new Intl.DateTimeFormat('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
+  return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
 }
 
 function formatRemaining(start, now = Date.now(), end = null) {
   const remaining = start - now;
-  if (remaining > 0) return `시작까지 ${Math.ceil(remaining / 60000)}분 남음`;
-  return Number.isFinite(end) && now >= end ? '일정이 종료됐어요' : '일정이 시작됐어요';
+  if (remaining > 0) return t("시작까지 {}분 남음", Math.ceil(remaining / 60000));
+  return Number.isFinite(end) && now >= end ? t("일정이 종료됐어요") : t("일정이 시작됐어요");
 }
 
 function formatRange(start, end) {
-  return end ? `${formatTime(start)} ~ ${formatTime(end)}` : `${formatTime(start)} 시작`;
+  return end ? `${formatTime(start)} ~ ${formatTime(end)}` : t("{} 시작", formatTime(start));
 }
 
 function updateCountdowns() {
@@ -55,14 +56,25 @@ function updateCountdowns() {
     const end = button.dataset.end ? Number(button.dataset.end) : null;
     const plan = globalThis.reminderTiming.snoozePlan(Number(button.dataset.start), end, Date.now(), Number(button.dataset.snoozeMinutes));
     button.disabled = !plan;
-    const label = plan ? plan.label : '다시 알림 불가';
+    const label = plan ? plan.label : t("다시 알림 불가");
     if (button.textContent !== label) button.textContent = label;
   }
 }
 
-window.reminderOverlay.onUpdate((reminders) => {
+let visibleReminders = [];
+window.reminderOverlay.onLanguage?.(language=>{
+  setLanguage(language);
+  document.title=t('일정 알림');
+  container.setAttribute('aria-label',t('일정 알림'));
+  if (visibleReminders.length) renderReminders(visibleReminders, false);
+});
+window.reminderOverlay.onUpdate(reminders=>{
+  visibleReminders=reminders;
+  renderReminders(reminders);
+});
+function renderReminders(reminders, playSound = true) {
   container.replaceChildren();
-  if (reminders.some(r => r.chime)) {
+  if (playSound && reminders.some(r => r.chime)) {
     container.scrollTop = 0;
     playChime(reminders[0].volume).catch(error => console.error('알림 소리 재생 실패',error));
   }
@@ -74,16 +86,20 @@ window.reminderOverlay.onUpdate((reminders) => {
     const header = document.createElement('div');
     header.className = 'reminder-header';
     const label = document.createElement('span');
-    const name = window.reminderOverlay.development ? 'Moment Dev' : '모먼트';
-    label.textContent = name + ' · ' + (preview ? '미리보기' : reminder.kind === 'started' ? '일정 시작' : '사전 알림');
+    const name = window.reminderOverlay.development ? 'Moment Dev' : t("Moment");
+    label.textContent = name + ' · ' + (preview ? t("미리보기") : reminder.kind === 'started' ? t("일정 시작") : t("사전 알림"));
+    const icons = document.getElementById('reminder-icons').content.cloneNode(true);
+    const badge = document.createElement('div');
+    badge.className = 'reminder-icon';
+    badge.append(icons.querySelector('.reminder-bell'));
     header.append(label);
     card.setAttribute('role', 'status');
 
     const content = document.createElement('div');
     content.className = 'reminder-content';
     const title = document.createElement('strong');
-    title.textContent = reminder.title;
-    title.title = reminder.title;
+    title.textContent = preview ? t("테스트 알림") : reminder.title;
+    title.title = title.textContent;
     const detail = document.createElement('div');
     detail.className = 'reminder-detail';
     const remaining = document.createElement('span');
@@ -94,10 +110,10 @@ window.reminderOverlay.onUpdate((reminders) => {
     const time = document.createElement('span');
     time.className = 'reminder-time';
     time.textContent = formatRange(reminder.start, reminder.end ?? reminder.endTime);
-    header.append(time);
-    if (preview) detail.textContent = reminder.chime ? '알림음과 팝업을 확인하세요.' : '소리가 꺼져 있어 팝업만 표시됩니다.';
+    content.append(header, title, time);
+    if (preview) detail.textContent = reminder.chime ? t("알림음과 팝업을 확인하세요.") : t("소리가 꺼져 있어 팝업만 표시됩니다.");
     else detail.append(remaining);
-    content.append(header, title, detail);
+
 
     const actions = document.createElement('div');
     actions.className = 'reminder-actions';
@@ -111,13 +127,15 @@ window.reminderOverlay.onUpdate((reminders) => {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'reminder-close';
-    close.textContent = '닫기';
+    close.setAttribute('aria-label',t("닫기"));
+    close.title = t("닫기");
+    close.append(icons);
     close.addEventListener('click', () => window.reminderOverlay.dismiss(reminder.key));
+    actions.append(detail);
     if (!preview) actions.append(snooze);
-    actions.append(close);
-    card.append(content, actions);
+    card.append(badge, content, close, actions);
     container.append(card);
   }
   updateCountdowns();
-});
+}
 setInterval(updateCountdowns, 1000);

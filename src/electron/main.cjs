@@ -1,3 +1,4 @@
+const { t, getLanguage, setLanguage } = require('./language.js');
 const { app, powerMonitor, BrowserWindow, Tray, Menu, globalShortcut, protocol, ipcMain, screen, dialog, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +19,7 @@ function filterEvents(events) {
     && (!item.date || typeof item.date === 'string'));
 }
 
-const { runtimeProfile } = require('./profile.cjs');
+const { runtimeProfile, loginStartup } = require('./profile.cjs');
 const profile = runtimeProfile(app.getPath('appData'), app.isPackaged, process.argv);
 const additionalArguments = [
   '--moment-version=' + require('../../package.json').version,
@@ -42,6 +43,8 @@ let pendingChime = false;
 let previewTimer;
 let scheduler = null;
 let currentTheme = 'dark';
+let reminderPalette = 'dark';
+const REMINDER_HEIGHT = 172;
 let reminderPosition = profile.dev ? 'left' : 'right';
 let currentSnoozeMinutes = 5;
 let widgetWindow = null;
@@ -83,7 +86,7 @@ function showMainWindow() {
 function refreshWidget() {
   if (!widgetWindow || widgetWindow.isDestroyed() || !widgetReady || !buildWidgetEvents) return;
   const now = new Date();
-  widgetWindow.webContents.send('widget:display', { events: buildWidgetEvents(widgetSourceEvents, widgetCategories, now), calendar: widgetLayout === 'calendar' ? buildWidgetCalendar(widgetSourceEvents, widgetCategories, now, widgetMonthOffset) : null, layout: widgetLayout, palette:widgetPalette, accentText, theme: currentTheme, date: now.toISOString() });
+  widgetWindow.webContents.send('widget:display', { language:getLanguage(), events: buildWidgetEvents(widgetSourceEvents, widgetCategories, now), calendar: widgetLayout === 'calendar' ? buildWidgetCalendar(widgetSourceEvents, widgetCategories, now, widgetMonthOffset) : null, layout: widgetLayout, palette:widgetPalette, accentText, theme: currentTheme, date: now.toISOString() });
 }
 
 const { widgetPreferences, HEADER } = require('./widget-window.cjs');
@@ -121,7 +124,7 @@ function showWidget() {
     const { pinned, collapsed, opacity } = widgetPrefs.controls();
     widgetReady = false;
     widgetWindow = new BrowserWindow({
-      ...bounds, minWidth: 300, minHeight: collapsed ? HEADER : 300,
+      ...bounds, minWidth: 300, minHeight: collapsed ? HEADER : Math.min(300, bounds.height),
       ...(collapsed ? { maxHeight: HEADER } : {}),
       alwaysOnTop: pinned, opacity: opacity / 100, icon: appIcon, maximizable: false,
       show: false, frame: false, transparent: true, skipTaskbar: true, focusable: true, resizable: true,
@@ -161,17 +164,21 @@ function quickEntry() {
   showMainWindow();
   mainWindow?.webContents.send('moment:action',{type:'quick'});
 }
+function updateTrayMenu() {
+    tray.setToolTip(profile.dev ? profile.name : t("Moment"));
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: getLanguage()==='ko' ? profile.name+' 열기' : getLanguage()==='en' ? 'Open Moment' : 'モーメントを開く', click: showMainWindow },
+      { label: t("빠른 추가"), click: quickEntry },
+      { label: t("위젯 열기"), click: requestWidget },
+      { type: 'separator' },
+      { label: t("종료"), click: () => { isQuitting = true; app.quit(); } },
+    ]));
+  }
+
 function createTray() {
   try {
     tray = new Tray(appIcon);
-    tray.setToolTip(profile.name);
-    tray.setContextMenu(Menu.buildFromTemplate([
-      { label: profile.name + ' 열기', click: showMainWindow },
-      { label: '빠른 추가', click: quickEntry },
-      { label: '위젯 열기', click: requestWidget },
-      { type: 'separator' },
-      { label: '종료', click: () => { isQuitting = true; app.quit(); } },
-    ]));
+    updateTrayMenu();
     tray.on('click', showMainWindow);
     tray.on('double-click', showMainWindow);
   } catch (error) {
@@ -192,7 +199,7 @@ function refreshReminderWindow() {
   }
   const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
   const windowWidth = Math.min(440, width - 24);
-  const windowHeight = Math.min(height - 24, activeReminders.size * 148);
+  const windowHeight = Math.min(height - 24, activeReminders.size * REMINDER_HEIGHT);
   const offset = reminderPosition === 'center' ? Math.round((width - windowWidth) / 2)
     : reminderPosition === 'left' ? 12 : width - windowWidth - 12;
   reminderWindow.setBounds({ x: x + offset, y: y + 12, width: windowWidth, height: windowHeight });
@@ -247,7 +254,8 @@ function snoozeReminder(key) {
   refreshReminderWindow();
 }
 
-function endTimestamp(start, endTime) {
+function endTimestamp(start, endTime, endDate) {
+  if (endDate && Number.isFinite(Date.parse(endDate+'T'+endTime))) return Date.parse(endDate+'T'+endTime);
   if (!/^\d{2}:\d{2}$/.test(endTime || '')) return null;
   const end = new Date(start);
   const [hours, minutes] = endTime.split(':').map(Number);
@@ -260,11 +268,11 @@ function ensureReminderWindow() {
   reminderWindowReady = false;
   reminderWindow = new BrowserWindow({
     width: 440,
-    height: 172,
+    height: REMINDER_HEIGHT,
     show: false,
     frame: false,
-    transparent: false,
-    backgroundColor: '#22252e',
+    transparent: true,
+    hasShadow: false,
     alwaysOnTop: true,
     // showInactive keeps the initial focus in the user's app. The popup must
     // still be focusable for Windows to deliver pointer input to its buttons.
@@ -285,7 +293,8 @@ function ensureReminderWindow() {
   reminderWindow.setIgnoreMouseEvents(false);
   reminderWindow.webContents.once('did-finish-load', () => {
     reminderWindowReady = true;
-    reminderWindow.webContents.send('reminders:theme', currentTheme, accentText);
+    reminderWindow.webContents.send('reminders:language',getLanguage());
+    reminderWindow.webContents.send('reminders:theme', currentTheme, accentText, reminderPalette);
     refreshReminderWindow();
   });
   reminderWindow.on('closed', () => { reminderWindow = null; reminderWindowReady = false; });
@@ -301,7 +310,7 @@ function showReminders(reminders) {
     }
     if (activeReminders.has(key) || snoozedReminders.has(key)) continue;
     pendingChime = true;
-    activeReminders.set(key, { key, lead: event.lead ?? 10, baseKey, eventId: event.id, date: event.date, title: event.title, time: event.start, endTime: event.end, start, end: endTimestamp(start, event.end), kind });
+    activeReminders.set(key, { key, lead: event.lead ?? 10, baseKey, eventId: event.id, date: event.date, title: event.title, time: event.start, endTime: event.end, start, end: endTimestamp(start, event.end, event.endDate), kind });
   }
   if (activeReminders.size) {
     ensureReminderWindow();
@@ -392,9 +401,11 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   ipcMain.on('widget:control', (event, key, value) => {
     if (isWindowFrame(event, widgetWindow)) widgetPrefs.control(widgetWindow, widgetLayout, key, value);
   });
-  screen.on?.('display-removed', () => {
+  function refitWidget() {
     if (widgetWindow && !widgetWindow.isDestroyed()) widgetPrefs.resize(widgetWindow, widgetLayout);
-  });
+  }
+  screen.on?.('display-removed', refitWidget);
+  screen.on?.('display-metrics-changed', refitWidget);
   ipcMain.on('widget:month', (event, step) => {
     if (!isWindowFrame(event, widgetWindow) || ![-1, 0, 1].includes(step)) return;
     widgetMonthOffset = step===0 ? 0 : Math.max(-120, Math.min(120, widgetMonthOffset + step));
@@ -407,12 +418,16 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     if (!isWindowFrame(event, widgetWindow)) return;
     dismissWidget();
   });
-  require('./records.cjs').registerRecords({ ipcMain, app, isMainFrame });
+  const syncOutlook = require('./records.cjs').registerRecords({ ipcMain, app, isMainFrame });
   protocol?.handle('moment-media',media.serve);
   const handle=(name,fn)=>ipcMain.handle(name,(event,...args)=>{
     if(!isMainFrame(event))throw new Error('Invalid sender');
     return fn(...args);
   });
+  const startup = loginStartup(app,profile);
+  handle('startup:read', startup.read);
+  handle('startup:write', startup.write);
+  handle('outlook:sync', syncOutlook);
   ipcMain.on('reminders:position', (event, position) => {
     if (!isMainFrame(event) || !['left', 'center', 'right'].includes(position)) return;
     reminderPosition = position;
@@ -427,7 +442,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     const key = 'preview';
     clearTimeout(previewTimer);
     activeReminders.delete(key);
-    activeReminders.set(key, {key, kind:'preview', title:'테스트 알림', start:Date.now()});
+    activeReminders.set(key, {key, kind:'preview', title:t("테스트 알림"), start:Date.now()});
     pendingChime = true;
     ensureReminderWindow();
     refreshReminderWindow();
@@ -443,30 +458,30 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   handle('backup:export',async content=>{
     const backup=JSON.parse(content);
     const result=await dialog.showSaveDialog(mainWindow,{
-      title:'전체 백업 저장',defaultPath:'Moment-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.moment',
-      filters:[{name:'모먼트 전체 백업',extensions:['moment']}]
+      title:t("전체 백업 저장"),defaultPath:'Moment-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.moment',
+      filters:[{name:t("Moment 전체 백업"),extensions:['moment']}]
     });
     if(result.canceled||!result.filePath)return false;
     if(selectedBackup && path.resolve(result.filePath).toLowerCase()===selectedBackup.file.toLowerCase())
-      throw new Error('불러오는 파일과 다른 이름으로 저장하세요.');
-    const count=await media.save(result.filePath,backup,{
+      throw new Error(t("불러오는 파일과 다른 이름으로 저장하세요."));
+    const count=await media.save(result.filePath,backup,require('./outlook.cjs').localReminders({
       seen:scheduler.snapshot(),active:[...activeReminders.values()].filter(r=>r.kind!=='preview'),
       snoozed:[...snoozedReminders.values()].map(({reminder,resumeAt})=>({reminder,resumeAt}))
-    });
+    }));
     return {count};
   });
   handle('backup:choose',async ()=>{
     selectedBackup=null;
-    const result=await dialog.showOpenDialog(mainWindow,{title:'전체 백업 불러오기',properties:['openFile'],
-      filters:[{name:'모먼트 전체 백업',extensions:['moment']}]});
+    const result=await dialog.showOpenDialog(mainWindow,{title:t("전체 백업 불러오기"),properties:['openFile'],
+      filters:[{name:t("Moment 전체 백업"),extensions:['moment']}]});
     const file=result.filePaths[0];
     if(result.canceled||!file)return null;
     const {text,files,state}=await media.inspect(file);
-    selectedBackup={file,files,state};
+    selectedBackup={file,files,state:require('./outlook.cjs').localReminders(state)};
     return {text,count:files.length};
   });
   handle('backup:stage',async ()=>{
-    if(!selectedBackup) throw new Error('선택한 백업이 없습니다.');
+    if(!selectedBackup) throw new Error(t("선택한 백업이 없습니다."));
     const {file,files}=selectedBackup;
     await media.restore(file,files);
   });
@@ -506,7 +521,7 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
           reminder.title = current.title;
           const previousEnd = reminder.end;
           reminder.endTime = current.end;
-          reminder.end = endTimestamp(reminder.start, current.end);
+          reminder.end = endTimestamp(reminder.start, current.end, current.endDate);
           const snoozed = snoozedReminders.get(reminder.key);
           if (snoozed && reminder.end !== previousEnd) {
             clearTimeout(snoozed.timer);
@@ -517,13 +532,27 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
       }
       refreshReminderWindow();
     }
+    if (!validEvents.some(e=>e.outlook)) {
+      const seen = scheduler.snapshot();
+      if (Object.keys(seen).some(key=>key.startsWith('["outlook-'))) scheduler.reset(require('./outlook.cjs').localReminders({seen}).seen);
+    }
     scheduler.sync(validEvents, previousSeen);
   });
-  ipcMain.on('theme:sync', (event, theme, accent) => {
+  ipcMain.on('language:sync',(event,code)=>{
+    if (!isMainFrame(event) || !['ko','en','ja'].includes(code) || getLanguage()===code) return;
+    setLanguage(code);
+    if (tray && !tray.isDestroyed()) updateTrayMenu();
+    if (reminderWindowReady && reminderWindow && !reminderWindow.isDestroyed()) {
+      reminderWindow.webContents.send('reminders:language',code);
+    }
+    refreshWidget();
+  });
+  ipcMain.on('theme:sync', (event, theme, accent, palette) => {
     if (!isMainFrame(event) || !['dark', 'light'].includes(theme)) return;
     currentTheme = theme;
+    reminderPalette = ['ocean','forest','sand'].includes(palette) ? palette : theme;
     accentText = typeof accent === 'string' && /^#[a-f0-9]{6}$/i.test(accent) ? accent : null;
-    if (reminderWindowReady && reminderWindow && !reminderWindow.isDestroyed()) reminderWindow.webContents.send('reminders:theme', theme);
+    if (reminderWindowReady && reminderWindow && !reminderWindow.isDestroyed()) reminderWindow.webContents.send('reminders:theme', theme, accentText, reminderPalette);
     refreshWidget();
   });
   ipcMain.on('snooze:sync', (event, minutes) => {
@@ -537,17 +566,18 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   ipcMain.on('reminders:snooze', (event, key) => {
     if (event.sender === reminderWindow?.webContents && typeof key === 'string') snoozeReminder(key);
   });
+  require('./widget-editor.cjs').registerWidgetEditor({BrowserWindow,ipcMain,screen,Menu,isWindowFrame,
+    main:()=>mainWindow,widget:()=>widgetWindow,useServer:profile.useServer,showMainWindow});
   ipcMain.on('widget:action',(event,action)=>{
     if(!isWindowFrame(event,widgetWindow)||!action||!/^\d{4}-\d{2}-\d{2}$/.test(action.date)) return;
-    const {type,date,id,title}=action;
-    if(type==='date'||type==='detail'&&typeof id==='string')showMainWindow();
+    const {type,date,id}=action;
+    if(type==='date'||(type==='detail'&&typeof id==='string'))showMainWindow();
     else if(type==='layout'){
       mainWindow?.webContents.send('moment:action',{type,layout:widgetLayout==='list'?'calendar':'list'});
       return;
     }
-    else if(type==='toggle'){ if(typeof id!=='string')return; }
-    else if(type!=='add'||typeof title!=='string'||!title.trim()||title.length>200)return;
-    mainWindow?.webContents.send('moment:action',{type,date,id,title});
+    else if(type!=='create' && (!['toggle','context'].includes(type)||typeof id!=='string'))return;
+    mainWindow?.webContents.send('moment:action',{type,date,id});
   });
   createTray();
   createWindow();

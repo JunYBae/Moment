@@ -1,5 +1,5 @@
 import { recordStorage } from './records.mjs';
-import { migrateStorage, MIGRATION_KEY, previousStorageKey } from './storageKeys.mjs';
+import { STORAGE_KEYS, migrateStorage, MIGRATION_KEY, previousStorageKey } from './storageKeys.mjs';
 import { createBackup, parseBackup } from '../features/settings/backup.mjs';
 
 export let storage;
@@ -7,7 +7,7 @@ let pending;
 
 export function initializeStorage() {
   if (window.moment && !window.momentRecords) throw new Error('Missing desktop storage bridge');
-  const db = window.momentRecords && recordStorage(window.momentRecords);
+  const db = window.momentRecords && recordStorage(window.momentRecords, {lazyPages:true});
   if (db && !db.needsMigration) {
     storage = db;
   } else {
@@ -24,7 +24,9 @@ export function initializeStorage() {
       migrateStorage(storage);
     }
   }
-  const snapshot = JSON.stringify(createBackup(storage));
+  // Page headers were validated by recordStorage. Validate blocks on first use.
+  const source = db?.pageList ? {getItem: key => key === STORAGE_KEYS.notionPages ? null : db.getItem(key)} : storage;
+  const snapshot = JSON.stringify(createBackup(source));
   const data = parseBackup(snapshot);
   if (pending) {
     pending.replace(data, snapshot);

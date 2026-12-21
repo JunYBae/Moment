@@ -1,10 +1,11 @@
+import { t } from '../../shared/i18n.mjs';
 import { useEffect, useRef, useState } from 'react';
-import { moveTime, moveToAllDay, moveToInbox, resizeStartTime, resizeTime, selectionTime } from './dragTime.mjs';
+import { resizeAllDay, moveTime, moveToAllDay, moveToInbox, resizeStartTime, resizeTime, selectionTime } from './dragTime.mjs';
 import { updateOccurrence } from '../events/recurrence.mjs';
 import { daysBetween, shiftDate } from '../events/dateRange.mjs';
 import { mins, clamp } from '../../shared/date.mjs';
 
-export default function useCalendarDrag({ setDialog, setEvents, setTab, view, page }) {
+export default function useCalendarDrag({ prepare, setDialog, setEvents, setTab, view, page }) {
   const [drag, setDrag] = useState(null);
   const dragRef = useRef(null);
   const suppressClick = useRef(false);
@@ -16,7 +17,9 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
       const current = dragRef.current;
       if (!current?.active) return;
       const hovered = document.elementFromPoint(pointer.clientX, pointer.clientY);
-      const month = hovered?.closest('[data-month-date]');
+      // Month bars sit above their date cells, including when crossing another event.
+      const month = hovered?.closest('.month-grid') && document.elementsFromPoint(pointer.clientX, pointer.clientY)
+        .find(element => element.hasAttribute('data-month-date'));
       const target = hovered?.closest('.day-column');
       let allDayTarget = hovered?.closest('[data-all-day-drop]');
       const allDayRow = hovered?.closest('.all-day');
@@ -29,7 +32,10 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
       const overInbox = Boolean(hovered?.closest('[data-inbox-drop]')) && current.event?.date && (current.mode === 'move' || current.mode === 'sidebar');
       current.overInbox = Boolean(overInbox);
       current.allDayDropDate = allDayTarget?.dataset.allDayDrop || null;
-      if (current.mode === 'resize-start' || current.mode === 'resize-end') {
+      if (current.allDayEdge) {
+        const date = month?.dataset.monthDate || current.allDayDropDate;
+        current.preview = date ? resizeAllDay(current.event, current.allDayEdge, date) : null;
+      } else if (current.mode === 'resize-start' || current.mode === 'resize-end') {
         const column = calendarScroll.current?.querySelector(`.day-column[data-date="${current.event.date}"]`);
         if (!column) return;
         const pointerMinute = (pointer.clientY - column.getBoundingClientRect().top) / 76 * 60;
@@ -40,7 +46,7 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
         const column = calendarScroll.current?.querySelector(`.day-column[data-date="${current.date}"]`);
         if (!column) return;
         const raw = (pointer.clientY - column.getBoundingClientRect().top) / 76 * 60;
-        current.preview = { ...selectionTime(current.date, current.startMinute, raw), title: '새 일정', color: 'violet' };
+        current.preview = { ...selectionTime(current.date, current.startMinute, raw), title: t("새 일정"), color: 'violet' };
       } else if (overInbox) {
         current.preview = moveToInbox(current.event);
       } else if (month) {
@@ -76,7 +82,7 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
       current.active = true;
       current.lastPointer = { clientX: pointer.clientX, clientY: pointer.clientY };
       updatePreview(current.lastPointer);
-      if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollWhileDragging);
+      if (!current.allDayEdge && !scrollFrame) scrollFrame = requestAnimationFrame(scrollWhileDragging);
     }
     function finish(pointer) {
       const current = dragRef.current;
@@ -88,9 +94,13 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
       if (current.active) {
         suppressClick.current = true;
         setTimeout(() => { suppressClick.current = false; }, 0);
-        if (pointer.type !== 'pointercancel' && current.preview) {
+        if (current.allDayEdge && pointer.type === 'pointerup') updatePreview(pointer);
+        if (pointer.type !== 'pointercancel' && current.preview && current.preview !== current.event) {
           if (current.mode === 'create') setDialog({ ...current.preview, title: '', done: false });
           else {
+            if (!current.event.seriesId && Boolean(current.event.date) !== Boolean(current.preview.date)) {
+              current.preview = current.prepare(current.preview);
+            }
             setEvents((items) => current.event.seriesId ? updateOccurrence(items, current.preview) : items.map((item) => item.id === current.event.id ? current.preview : item));
             if (current.overInbox) setTab('TODO');
           }
@@ -100,8 +110,8 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
       setDrag(null);
     }
     function cancel(event) {
-      if (event.key === 'Escape' && dragRef.current) {
-        if (dragRef.current.active) suppressClick.current = true;
+      if ((event.key === 'Escape' || event.type === 'blur') && dragRef.current) {
+        suppressClick.current = event.type !== 'blur' && dragRef.current.active;
         dragRef.current = null;
         setDrag(null);
       }
@@ -110,22 +120,26 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
     window.addEventListener('pointerup', finish);
     window.addEventListener('pointercancel', finish);
     window.addEventListener('keydown', cancel);
+    window.addEventListener('blur', cancel);
     return () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', finish);
       window.removeEventListener('pointercancel', finish);
       window.removeEventListener('keydown', cancel);
+      window.removeEventListener('blur', cancel);
       cancelAnimationFrame(scrollFrame);
     };
   }, []);
   function startDrag(pointer, event, mode, displayDate) {
+    if (event.outlook) return;
     if (pointer.button !== 0) return;
     if (mode.startsWith('resize-')) { pointer.preventDefault(); pointer.stopPropagation(); }
     const column = pointer.currentTarget.closest('.day-column');
     const offset = mode === 'move' && column && !event.allDay ? clamp((pointer.clientY - column.getBoundingClientRect().top) / 76 * 60 - mins(event.start), 0, mins(event.end) - mins(event.start)) : 0;
     const pointerStartMinute = column ? (pointer.clientY - column.getBoundingClientRect().top) / 76 * 60 : 0;
     const dayOffset = event.allDay && event.date && displayDate ? daysBetween(event.date, displayDate) : 0;
-    dragRef.current = { event, mode, offset, dayOffset, pointerStartMinute, pointerId: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, active: false, preview: null };
+    const allDayEdge = event.allDay && mode.startsWith('resize-') ? mode.slice(7) : null;
+    dragRef.current = { prepare, event, mode, allDayEdge, offset, dayOffset, pointerStartMinute, pointerId: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, active: false, preview: null };
   }
   function startSelection(pointer, date) {
     if (pointer.button !== 0) return;
@@ -135,11 +149,20 @@ export default function useCalendarDrag({ setDialog, setEvents, setTab, view, pa
     dragRef.current = { mode: 'create', date, startMinute, pointerId: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, active: false, preview: null };
   }
   function resizeWithKeyboard(keyEvent, event, edge) {
-    if (keyEvent.key !== 'ArrowUp' && keyEvent.key !== 'ArrowDown') return;
+    if (event.outlook) return;
+    let updated;
+    if (event.allDay) {
+      if (!['ArrowLeft','ArrowRight'].includes(keyEvent.key)) return;
+      const date = edge === 'start' ? event.date : event.endDate || event.date;
+      updated = resizeAllDay(event, edge, shiftDate(date, keyEvent.key === 'ArrowLeft' ? -1 : 1));
+    } else {
+      if (keyEvent.key !== 'ArrowUp' && keyEvent.key !== 'ArrowDown') return;
+      const raw = mins(edge === 'start' ? event.start : event.end) + (keyEvent.key === 'ArrowUp' ? -15 : 15);
+      updated = edge === 'start' ? resizeStartTime(event, raw) : resizeTime(event, raw);
+    }
     keyEvent.preventDefault();
     keyEvent.stopPropagation();
-    const raw = mins(edge === 'start' ? event.start : event.end) + (keyEvent.key === 'ArrowUp' ? -15 : 15);
-    const updated = edge === 'start' ? resizeStartTime(event, raw) : resizeTime(event, raw);
+    if (updated === event) return;
     setEvents((items) => event.seriesId ? updateOccurrence(items, updated) : items.map((item) => item.id === event.id ? updated : item));
   }
   return { drag, suppressClick, calendarScroll, startDrag, startSelection, resizeWithKeyboard };

@@ -1,5 +1,5 @@
 import { keyOf, shift } from '../../shared/date.mjs';
-import { expandEvents } from '../events/recurrence.mjs';
+import { deadlineEvents, expandEvents } from '../events/recurrence.mjs';
 import { occursOn } from '../events/dateRange.mjs';
 
 export function dashboardEvents(events, today) {
@@ -11,14 +11,7 @@ export function dashboardEvents(events, today) {
   const schedule = expanded.filter(item => item.date && item.date <= dates.at(-1));
   const weekDates = dates.slice(6 - date.getDay(), 13 - date.getDay());
   const week = schedule.filter(item => weekDates.some(day => occursOn(item, day)));
-  const due = events.filter(item => !item.recurrence && isDue(item));
-  const series = new Map(events.filter(item => item.recurrence).map(item => [item.id, item]));
-  for (const item of expanded) {
-    if (!item.seriesId || !isDue(item)) continue;
-    if (!item.date || series.get(item.seriesId)?.exceptions?.[item.occurrenceDate]?.due) {
-      due.push(item);
-    }
-  }
+  const due = deadlineEvents(events, expanded, isDue);
   const pending = schedule.filter(item => !item.done && occursOn(item, today));
   const remaining = [...new Map([...due, ...pending].map(item => [item.id, item])).values()]
     .sort((a, b) => (a.due || 'z').localeCompare(b.due || 'z') ||

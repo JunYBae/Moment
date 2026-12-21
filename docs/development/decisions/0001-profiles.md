@@ -6,4 +6,4 @@
 
 **영향** 개발 명령을 바꿔도 새 테스트 환경이 생기지 않는다. 초기화나 이관 검증에는 별도 임시 프로필을 쓴다. 배포 프로필에서 개발 프로필로 자동 복사하지 않는다.
 
-[이슈 #3](https://github.com/JunYBae/Moment/issues/3) · [프로필 구현](../../../src/electron/profile.cjs) · [테스트](../../../src/electron/profile.test.cjs)
+[이슈 #3](https://github.com/JunYBae/Moment/issues/3) · [프로필 구현](../../../src/electron/profile.cjs) · [테스트](../../../tests/electron/profile.test.cjs)

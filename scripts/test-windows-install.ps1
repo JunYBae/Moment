@@ -26,7 +26,7 @@ function Test-MomentStartup($file) {
             Start-Sleep -Seconds 1
             if ($process.HasExited) { throw "Early exit: $($process.ExitCode)" }
             if ((Test-Path -LiteralPath "$profile/moment.sqlite") -and
-                (Get-Process -Name '모먼트' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0)) {
+                (Get-Process -Name 'Moment' -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0)) {
                 Write-Output "Startup OK: $file"
                 return
             }
@@ -42,7 +42,7 @@ foreach ($pass in 1,2) {
     $archive = Join-Path $target 'resources/app.asar'
     if ((Get-FileHash -LiteralPath $archive).Hash -ne $expected) { throw 'Installed app mismatch' }
     Write-Output "Install pass $pass verified"
-    Test-MomentStartup (Join-Path $target '모먼트.exe')
+    Test-MomentStartup (Join-Path $target 'Moment.exe')
     $uninstaller = Get-ChildItem -LiteralPath $target -Filter 'Uninstall*.exe' -File
     Invoke-MomentInstaller $uninstaller.FullName '/S /currentuser'
     if (Test-Path -LiteralPath $archive) { throw 'Uninstall failed' }
@@ -61,4 +61,4 @@ foreach ($file in $files) {
         throw "ZIP mismatch: $entry"
     }
 }
-Test-MomentStartup (Join-Path $folder '모먼트.exe')
+Test-MomentStartup (Join-Path $folder 'Moment.exe')

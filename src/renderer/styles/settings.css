@@ -99,3 +99,35 @@
   content: ""; height: 2px; margin-left: 12%; border-radius: 2px; width: 65%; background: var(--plan-surface);
 }
 .position-screen i::after { width: 41%; opacity: .6; }
+
+.outlook-connected { margin-left: 6px; font-size: 12px; color: var(--plan-muted); }
+.outlook-info { display: grid; grid-template-columns: 110px 1fr; gap: 12px; font-size: 13px; padding: 16px; border: 1px solid var(--plan-line); border-radius: 10px; align-items: center; }
+.outlook-info dt, .outlook-schedule p { color: var(--plan-muted); }
+.outlook-info dd { margin: 0; overflow-wrap: anywhere; }
+.outlook-info select { color: var(--plan-text); background: var(--plan-surface); border: 1px solid var(--plan-line); padding: 6px; border-radius: 6px; }
+.outlook-schedule { font-size: 13px; overflow-wrap: anywhere; }
+.outlook-schedule p { margin: 6px 0; line-height: 1.5; }
+
+.startup-setting {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding-bottom:20px; border-bottom:1px solid var(--plan-line);
+}
+.startup-setting p { margin-bottom:0 }
+.startup-setting button { flex:none }
+.startup-setting button:disabled { opacity:.5; cursor:default }
+
+.language-settings [role=group] { display:grid; gap:10px }
+.language-settings button {
+  display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--plan-line);
+  border-radius:13px; background:transparent; color:var(--plan-text); text-align:left;
+}
+.language-settings button span {
+  padding:8px; min-width:42px; border-radius:9px; background:color-mix(in srgb,var(--plan-muted) 12%,transparent);
+  font-size:12px; font-weight:700; text-align:center;
+}
+.language-settings strong { flex:1 }
+.language-settings button:hover { background:color-mix(in srgb,var(--plan-accent) 6%,transparent) }
+.language-settings button[aria-pressed=true] {
+  border-color:var(--plan-accent); background:color-mix(in srgb,var(--plan-accent) 12%,transparent); color:var(--plan-accent);
+}
+:root:is([lang=en],[lang=ja]) .settings-sidebar [role=tab] { padding-inline:7px; gap:7px; font-size:13px }

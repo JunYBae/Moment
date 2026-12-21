@@ -1,25 +1,137 @@
-import {useEffect,useState,useRef} from 'react';
-import {searchPages,pageTitle} from '../notion/notionPages.mjs';
-import {expandEvents} from '../events/recurrence.mjs';
-export default function Finder({quick,events,pages,openPage,openEvent,save,close}) {
-  const [text,setText]=useState('');
-  const ref=useRef(null);
-  useEffect(()=>{const el=ref.current;el.showModal();return ()=>el.close()},[]);
-  const query=text.trim().toLowerCase();
-  const found=[];
-  if(!quick&&query){
-    for(const e of events){
-      const items=[e,...(e.recurrence?expandEvents([e],Object.keys(e.exceptions||{})).filter(i=>e.exceptions?.[i.occurrenceDate]&&!e.exceptions[i.occurrenceDate].deleted&&(i.title!==e.title||i.note!==e.note||i.date===null)):[])];
-      for(const item of items) if(query.split(/\s+/).every(t=>[item.title,item.note,item.link,item.date,item.due].join(' ').toLowerCase().includes(t))) found.push({key:'e'+item.id,title:item.title,label:(item.date||'TODO')+(item.recurrence?' · 반복':''),run:()=>openEvent(item)});
+import { t } from '../../shared/i18n.mjs';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { pageTitle } from '../notion/notionPages.mjs';
+import { finderSource } from './finderSearch.mjs';
+import FinderWorker from './finder.worker.js?worker&inline';
+
+function useSearch(enabled, events, pages, query) {
+  const worker = useRef(null);
+  const sequence = useRef(0);
+  const [response, setResponse] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    setFailed(false);
+    try {
+      const instance = new FinderWorker();
+      worker.current = instance;
+      instance.onerror = () => setFailed(true);
+      instance.postMessage({source:finderSource(events, pages)});
+    } catch {
+      setFailed(true);
     }
-    for(const page of searchPages(pages,query)) found.push({key:'p'+page.id,title:pageTitle(page),label:'문서',run:()=>openPage(page.id)});
+    return () => {
+      worker.current?.terminate();
+      worker.current = null;
+    };
+  }, [enabled, events, pages]);
+
+  useEffect(() => {
+    const instance = worker.current;
+    if (!instance || !query) return;
+    const id = ++sequence.current;
+    instance.onmessage = ({data}) => {
+      if (data.id === id) setResponse({query, events, pages, matches:data.matches});
+    };
+    instance.postMessage({id, query});
+    return () => { instance.onmessage = null; };
+  }, [enabled, events, pages, query]);
+
+  const current = response?.query === query && response.events === events && response.pages === pages;
+  return {failed, matches:current ? response.matches : null};
+}
+
+const ROW_HEIGHT = 44;
+const BUFFER = 6;
+
+function Results({matches, events, pages, select}) {
+  const ref = useRef(null);
+  const [range, setRange] = useState([0, 20]);
+  useLayoutEffect(() => {
+    const list = ref.current;
+    function update() {
+      const start = Math.max(0, Math.floor(list.scrollTop / ROW_HEIGHT) - BUFFER);
+      const end = Math.ceil((list.scrollTop + list.clientHeight) / ROW_HEIGHT) + BUFFER;
+      setRange(prev => prev[0] === start && prev[1] === end ? prev : [start, end]);
+    }
+    list.scrollTop = 0;
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    list.addEventListener('scroll', update);
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('scroll', update);
+    };
+  }, [matches]);
+
+  return <div className="finder-results" ref={ref} role="list" aria-label={t("검색 결과")}>
+    <div style={{height:matches.length * ROW_HEIGHT, position:'relative'}}>
+      {matches.slice(...range).map((match, offset) => {
+        const index = range[0] + offset;
+        const page = typeof match === 'number' && match >= events.length ? pages[match - events.length] : null;
+        const item = typeof match === 'number' ? events[match] : match;
+        return <div key={index} role="listitem" aria-posinset={index+1} aria-setsize={matches.length}
+          style={{position:'absolute', top:index * ROW_HEIGHT, width:'100%', height:ROW_HEIGHT}}>
+          <button className="result" onClick={() => select(match)}>
+            <span>{page ? pageTitle(page) : item.title}</span>
+            <small>{page ? t("문서") : (item.date || 'TODO') + (item.recurrence ? (" " + t("· 반복")) : '')}</small>
+          </button>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+export default function Finder({quick, events, pages, openPage, openEvent, save, close}) {
+  const [text, setText] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  const query = text.trim();
+  const {failed, matches} = useSearch(!quick, events, pages, query);
+
+  function select(match) {
+    if (typeof match !== 'number') openEvent(match);
+    else if (match < events.length) openEvent(events[match]);
+    else openPage(pages[match - events.length].id);
+    close();
   }
-  return <dialog ref={ref} className="finder" onCancel={close} aria-label={quick?'빠른 추가':'통합 검색'}>
-    <form onSubmit={e=>{e.preventDefault();if(!query)return;if(quick)save(text.trim());else if(found.length)found[0].run();else return;close()}}>
-      <input autoFocus aria-label={quick?'새 할 일':'검색어'} placeholder={quick?'TODO에 추가할 할 일':'일정, 메모, 문서 검색'} value={text} onChange={e=>setText(e.target.value)}/>
-      <button className="moment-chip">{quick?'추가':'열기'}</button><button type="button" className="moment-chip" onClick={close}>닫기</button>
+
+  // Enter can arrive before the worker has answered the current query.
+  useEffect(() => {
+    if (!submitted || !matches) return;
+    setSubmitted(false);
+    if (matches.length) select(matches[0]);
+  }, [submitted, matches]);
+
+  function submit(event) {
+    event.preventDefault();
+    if (!query) return;
+    if (quick) {
+      save(query);
+      close();
+    } else if (!failed) setSubmitted(true);
+  }
+
+  let status = t("전체 기간 · 일정 및 TODO · 문서 제목과 속성");
+  if (quick) status = t("Enter로 TODO에 저장");
+  else if (failed) status = t("검색을 시작하지 못했습니다. 창을 닫고 다시 열어 주세요.");
+  else if (query) status = matches ? (t("검색 결과") + " ") + matches.length + t("개") : t("검색 중…");
+
+  return <dialog ref={ref} className="finder" onCancel={close} aria-label={quick ? t("빠른 추가") : t("통합 검색")}>
+    <form onSubmit={submit}>
+      <input autoFocus aria-label={quick ? t("새 할 일") : t("검색어")} placeholder={quick ? t("TODO에 추가할 할 일") : t("일정, 메모, 문서 제목과 속성 검색")}
+        value={text} onChange={event => { setSubmitted(false); setText(event.target.value); }} />
+      <button className="moment-chip">{quick ? t("추가") : t("열기")}</button>
+      <button type="button" className="moment-chip" onClick={close}>{t("닫기")}</button>
     </form>
-    <small>{quick?'Enter로 TODO에 저장':query?'검색 결과 '+found.length+'개':'전체 기간 · TODO · 문서 본문'}</small>
-    {found.map(i=><button className="result" key={i.key} onClick={()=>{i.run();close()}}><span>{i.title}</span><small>{i.label}</small></button>)}
+    <small role="status">{status}</small>
+    {!!matches?.length && <Results matches={matches} events={events} pages={pages} select={select} />}
   </dialog>;
 }

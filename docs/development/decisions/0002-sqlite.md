@@ -6,4 +6,4 @@
 
 **영향** 필드를 추가하면 쓰기와 읽기, 기존 DB 이관, 백업 왕복을 함께 점검한다. 첨부 파일은 DB 외부에도 있으므로 DB 파일만 복사하면 전체 백업이 되지 않는다.
 
-[이슈 #13](https://github.com/JunYBae/Moment/issues/13) · [저장 경로](../features/data.md) · [ERD](../features/erd-v2.md) · [성능 측정](../../../scripts/benchmark-storage.mjs)
+[이슈 #13](https://github.com/JunYBae/Moment/issues/13) · [저장 경로](../features/data.md) · [v3 통합 ERD](../features/erd-v3.md) · [성능 측정](../../../scripts/benchmark-storage.mjs)
