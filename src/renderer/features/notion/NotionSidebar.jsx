@@ -92,7 +92,9 @@ function PageTree({ childrenByParent, activeId, collapsed, onCollapse, onOpen, o
       return <li key={'page-' + page.id} data-page-id={page.id} style={style}
         aria-posinset={index + 1} aria-setsize={nodes.length}>
         <div className="notion-tree-row" title={t("위·아래로 끌어 순서 변경 · 가운데로 끌어 하위로 이동 · Alt + ↑ / ↓")}
-          onGotPointerCapture={() => setPinned(start)} onLostPointerCapture={() => setPinned(null)}>
+          onGotPointerCapture={() => setPinned(start)}
+          // Reparenting can unmount this row before lostpointercapture reaches it.
+          onPointerUp={() => setPinned(null)} onLostPointerCapture={() => setPinned(null)}>
           {childrenByParent.has(page.id) && <button type="button" className="notion-expand" aria-expanded={expanded} aria-label={t("{} 하위 페이지", pageTitle(page))}
             onClick={() => onCollapse(page.id)}><Icon name={expanded ? 'down' : 'right'} size={13} /></button>}
           <PageLink language={getLanguage()} sortable page={page} activeId={activeId} onOpen={onOpen} onPageMenu={onPageMenu} />

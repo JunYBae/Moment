@@ -306,7 +306,7 @@ async function resizeDays() {
     },edge,selector,index);
     wc.sendInputEvent({type:'mouseMove',...from});
     wc.sendInputEvent({type:'mouseDown',...from,button:'left',clickCount:1});
-    wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftButton']});
+    wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftbuttondown']});
     if (selector==='.today-button') await waitFor(()=>document.querySelector('[data-resizing-days]') && !document.querySelector('.all-day-preview'));
     else await waitFor(()=>!!document.querySelector('.all-day-preview'));
     if (process.env.MOMENT_CAPTURE_ALL_DAY==='1' && edge==='end' && index===5) {
@@ -479,7 +479,7 @@ async function movePages() {
     const to = await point(selector,ratio);
     wc.sendInputEvent({type:'mouseMove',...from});
     wc.sendInputEvent({type:'mouseDown',...from,button:'left',clickCount:1});
-    wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftButton']});
+    wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftbuttondown']});
     await waitFor(() => !!document.querySelector('[data-moving]'));
     if (process.env.MOMENT_CAPTURE_PAGE_MOVE==='1' && cancel==='escape') {
       await waitFor(()=>document.querySelector('[data-page-id="board"]')?.dataset.insert==='before');
@@ -584,16 +584,20 @@ async function virtualSidebar() {
     const r = document.querySelector('[data-page-id="child"] .notion-page-link').getBoundingClientRect();
     return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+15)};
   });
+  wc.sendInputEvent({type:'mouseMove',...from});
   wc.sendInputEvent({type:'mouseDown',...from,button:'left',clickCount:1});
-  wc.sendInputEvent({type:'mouseMove',...from,y:from.y+35,modifiers:['leftButton']});
-  await waitFor(() => !!document.querySelector('[data-moving]'));
+  wc.sendInputEvent({type:'mouseMove',...from,y:from.y+35,modifiers:['leftbuttondown']});
+  await waitFor(() => !!document.querySelector('[data-page-id="child"][data-moving]'));
   await scroll(true);
   await waitFor(() => !!document.querySelector('[data-page-id="long499"]'));
+  // Wait for Chromium to paint the new hit-test region before targeting a recycled row.
+  await wc.capturePage();
   const to = await run(() => {
     const r = document.querySelector('[data-page-id="long495"]').getBoundingClientRect();
     return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+4)};
   });
-  wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftButton']});
+  wc.sendInputEvent({type:'mouseMove',...to,modifiers:['leftbuttondown']});
+  await waitFor(() => document.querySelector('[data-page-id="long495"]')?.dataset.insert === 'before');
   wc.sendInputEvent({type:'mouseUp',...to,button:'left',clickCount:1});
   await waitFor(() => document.querySelector('[data-page-id="long495"]')?.previousElementSibling?.dataset.pageId === 'child');
   await click('.notion-history button:first-child');
