@@ -385,7 +385,7 @@ export default function NotionBlocks({ checks, linked, checkAction, page, byId, 
     const block = editor.getTextCursorPosition().block;
     if (block.type !== 'paragraph' || block.content.length !== 1 || block.content[0].type !== 'text') return '';
     const text = block.content[0].text;
-    return editor.prosemirrorState.selection.$from.parentOffset === text.length ? text : '';
+    return editor.transact(tr => tr.selection.$from.parentOffset === text.length ? text : '');
   }
 
   function addChildAtCursor(kind = 'page') {
@@ -409,14 +409,12 @@ export default function NotionBlocks({ checks, linked, checkAction, page, byId, 
   function createCallout() {
     // Let native input rules transform the first paragraph, not the container.
     const id = crypto.randomUUID();
-    editor.transact(()=>{
-      const current = editor.getTextCursorPosition().block;
-      const children = current.content?.length ? [] : current.children;
-      insertOrUpdateBlockForSlashMenu(editor,{
-        type:'workspaceCallout', children:[{id,type:'paragraph',content:[]}, ...children],
-      });
-      editor.setTextCursorPosition(id,'start');
+    const current = editor.getTextCursorPosition().block;
+    const children = current.content?.length ? [] : current.children;
+    insertOrUpdateBlockForSlashMenu(editor,{
+      type:'workspaceCallout', children:[{id,type:'paragraph',content:[]}, ...children],
     });
+    editor.setTextCursorPosition(id,'start');
   }
 
   function slashItems(query) {

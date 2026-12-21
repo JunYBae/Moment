@@ -1,13 +1,13 @@
 Moment third-party notices
 
-The document editor includes BlockNote Core, React, Mantine and Code Block 0.57.1 under
-the Mozilla Public License 2.0. The complete source for those releases is
-available in the npm packages below. Moment uses the unmodified packages.
+The document editor includes BlockNote Core, React, Mantine and Code Block 0.58.0 under
+the Mozilla Public License 2.0. Moment uses the unmodified packages below.
+Source code: https://github.com/TypeCellOS/BlockNote/tree/v0.58.0
 
-https://registry.npmjs.org/@blocknote/code-block/-/code-block-0.57.1.tgz
-https://registry.npmjs.org/@blocknote/core/-/core-0.57.1.tgz
-https://registry.npmjs.org/@blocknote/react/-/react-0.57.1.tgz
-https://registry.npmjs.org/@blocknote/mantine/-/mantine-0.57.1.tgz
+https://registry.npmjs.org/@blocknote/code-block/-/code-block-0.58.0.tgz
+https://registry.npmjs.org/@blocknote/core/-/core-0.58.0.tgz
+https://registry.npmjs.org/@blocknote/react/-/react-0.58.0.tgz
+https://registry.npmjs.org/@blocknote/mantine/-/mantine-0.58.0.tgz
 
 Mozilla Public License Version 2.0
 ==================================

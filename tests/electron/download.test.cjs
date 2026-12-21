@@ -49,3 +49,24 @@ test('remote stream replaces destination only after success',async t=>{
   assert.equal(await fs.readFile(filePath,'utf8'),'original');
   assert.deepEqual(await fs.readdir(dir),['저장.txt']);
 });
+
+test('interrupted download waits for pending output to close before cleanup',async t=>{
+  const {dir,choose}=await fixture(t);
+  const nativeFs = require('node:fs');
+  const { Writable } = require('node:stream');
+  let closed = false;
+  t.mock.method(nativeFs,'createWriteStream',file=>new Writable({
+    write(chunk, encoding, callback) { callback(); },
+    destroy(error, callback) {
+      // Model an open that finishes only after the source has failed.
+      fs.writeFile(file,'partial').then(()=>{ closed=true; callback(error); },callback);
+    },
+  }));
+  const request=async()=>({ok:true,body:(async function*(){
+    yield Buffer.from('partial');
+    throw new Error('interrupted');
+  })()});
+  await assert.rejects(downloadAttachment(dir,'https://example.org/file','',choose,request),/interrupted/);
+  assert.equal(closed,true);
+  assert.deepEqual(await fs.readdir(dir),[]);
+});

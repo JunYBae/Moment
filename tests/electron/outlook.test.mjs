@@ -14,7 +14,7 @@ function query(scenario) {
   const stub = readFileSync(new URL('./outlook-fixture.ps1',import.meta.url),'utf8');
   const output = execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
     functions + "\n$scenario = '" + scenario + "'\n" + stub],
-    {encoding:'utf8',windowsHide:true,timeout:15000});
+    {encoding:'utf8',windowsHide:true,timeout:process.env.GITHUB_ACTIONS === 'true' ? 45000 : 15000});
   return JSON.parse(output);
 }
 
