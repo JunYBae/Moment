@@ -95,7 +95,7 @@ node --test --test-name-pattern="sidebar drag|virtual sidebar|page move" tests/e
 
 - [계층 테스트](../../tests/renderer/features/notion/notionPages.test.mjs)는 같은 제목을 가진 4단계 트리에서 원본 8개, 목적지 9개(최상위 포함), 놓는 위치 3개를 조합한 216가지 경우를 확인한다. 순환과 중복을 막고 이동에 관계없는 형제 순서를 유지해야 한다.
 - [SQLite 테스트](../../tests/electron/records.test.mjs)는 DB 행 이동 후 기존 부모 삭제와 되돌리기, 재시작, 백업 복원에서 속성값·즐겨찾기·본문 링크·일정 연결을 확인한다. 본문 조회 실패 후 재시도도 검증한다.
-- [Electron 화면 테스트](../../tests/electron/notes.cjs)는 최상위와 접힌 부모로 이동, 취소와 창 포커스 이탈, 실행 취소·다시 실행, 본문 읽기 오류 안내, 선택한 페이지 유지와 가상 스크롤 중 이동을 검증한다. [가이드 화면](../images/notion-move.png)을 갱신할 때만 `MOMENT_CAPTURE_PAGE_MOVE=1`을 설정한다.
+- [Electron 화면 테스트](../../tests/electron/notes.cjs)는 최상위와 접힌 부모로 이동, 취소와 창 포커스 이탈, 실행 취소·다시 실행, 본문 읽기 오류 안내, 선택한 페이지 유지와 가상 스크롤 중 이동을 검증한다. Electron 드래그 입력은 마우스 이동 시 `leftbuttondown`을 지정해 포인터 캡처를 유지한다. 목록을 스크롤한 뒤 대상 행에 삽입 표시가 나타나는지 확인하고 버튼을 놓은 다음 실제 순서를 검증한다. [가이드 화면](../images/notion-move.png)을 갱신할 때만 `MOMENT_CAPTURE_PAGE_MOVE=1`을 설정한다.
 
 ## 노트 로딩 측정
 
