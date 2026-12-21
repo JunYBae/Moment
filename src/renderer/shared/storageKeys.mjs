@@ -1,9 +1,12 @@
 export const STORAGE_KEYS = Object.freeze({
+  rules: 'moment.categoryRules.v1',
+  rulesEnabled: 'moment.categoryRules.enabled.v1',
   events: 'moment.events.v1',
   categories: 'moment.categories.v1',
   memo: 'moment.memo.v1',
   notionPages: 'moment.notion.pages.v1',
   userName: 'moment.user.name',
+  language: 'moment.language.v1',
   theme: 'moment.theme.v1',
   accent: 'moment.accent.v1',
   volume: 'moment.volume.v1',

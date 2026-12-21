@@ -9,7 +9,7 @@
 ## 저장과 오류 처리
 
 1. [저장 키](../../src/renderer/shared/storageKeys.mjs)에서 읽기·쓰기, 기본값, 백업 검증, 복원까지 추적한다. 화면 이름을 바꿀 때도 기존 데이터 식별자는 유지한다.
-2. [저장 방식](features/data.md)과 [ERD](features/erd-v2.md)를 확인한다. [schema-v2.sql](features/schema-v2.sql)은 앱에서 실행하고 패키지에 포함하는 파일이다. 기존 DB에도 적용할 이관 경로와 실패 시 복구 방법을 함께 설계한다.
+2. [저장 방식](features/data.md)과 [v3 통합 ERD](features/erd-v3.md)를 확인한다. [schema-v2.sql](features/schema-v2.sql), [outlook-events.sql](features/outlook-events.sql), [category-rules.sql](features/category-rules.sql)은 앱에서 실행하고 패키지에 포함하는 파일이다. 기존 DB에도 적용할 이관 경로와 실패 시 복구 방법을 함께 설계한다.
 3. 읽기 실패와 빈 데이터를 구분한다. 로드나 검증에 실패한 원본을 기본값으로 덮어쓰지 않는다. 저장 취소와 실제 장애를 구분하고, 복구 가능한 동작을 사용자에게 알린다. 로그에 노트 본문, 일정, 첨부 원본을 남기지 않는다.
 4. [저장·복원 테스트](testing.md#데이터-변경)를 수행한다. 기존 환경에 영향을 주는 선택은 [설계 결정](decisions/README.md)에 남긴다.
 

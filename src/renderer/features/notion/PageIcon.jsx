@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.mjs';
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { isPageEmoji, pageTitle } from './notionPages.mjs';
@@ -20,8 +21,8 @@ export function PageIcon({ page, size = 16 }) {
 
 export function PageIconButton({ page, size }) {
   const open = useContext(PageIconContext);
-  return <button type="button" className="note-icon-button" title="아이콘 변경"
-    aria-label={pageTitle(page) + ' 아이콘 변경'} aria-haspopup="dialog" onClick={() => open(page.id)}>
+  return <button type="button" className="note-icon-button" title={t("아이콘 변경")}
+    aria-label={pageTitle(page) + (" " + t("아이콘 변경"))} aria-haspopup="dialog" onClick={() => open(page.id)}>
     <PageIcon page={page} size={size} />
   </button>;
 }
@@ -54,25 +55,25 @@ export function PageIconPicker({ page, onClose, onChoose }) {
     <div className="note-icon-inner">
       <header>
         <PageIcon page={page} size={23} />
-        <div><strong id="note-icon-heading">페이지 아이콘</strong><small>{pageTitle(page)}</small></div>
-        <button type="button" className="icon-button" aria-label="닫기" onClick={onClose}><Icon name="close" /></button>
+        <div><strong id="note-icon-heading">{t("페이지 아이콘")}</strong><small>{pageTitle(page)}</small></div>
+        <button type="button" className="icon-button" aria-label={t("닫기")} onClick={onClose}><Icon name="close" /></button>
       </header>
       <form onSubmit={event => { event.preventDefault(); if (valid) onChoose(value); }}>
-        <input aria-label="이모지 직접 입력" placeholder="이모지 하나를 붙여넣거나 입력하세요" value={input}
+        <input aria-label={t("이모지 직접 입력")} placeholder={t("이모지 하나를 붙여넣거나 입력하세요")} value={input}
           onChange={event => setInput(event.target.value)} aria-invalid={Boolean(value && !valid)} />
-        <button disabled={!valid}>적용</button>
+        <button disabled={!valid}>{t("적용")}</button>
       </form>
-      {value && !valid && <p role="alert" className="note-icon-error">이모지 한 개만 입력해 주세요.</p>}
+      {value && !valid && <p role="alert" className="note-icon-error">{t("이모지 한 개만 입력해 주세요.")}</p>}
       <div className="note-emoji-list" onKeyDown={moveFocus}>
-        {groups.map(([label, icons]) => <section key={label} aria-label={label}>
-          <h3>{label}</h3>
+        {groups.map(([label, icons]) => <section key={label} aria-label={t(label)}>
+          <h3>{t(label)}</h3>
           <div>{icons.split(' ').map(emoji => <button type="button" key={emoji}
             tabIndex={focused === emoji ? 0 : -1} onFocus={() => setFocused(emoji)}
             aria-pressed={page.emoji === emoji} onClick={() => onChoose(emoji)}>{emoji}</button>)}</div>
         </section>)}
       </div>
       <footer><button type="button" disabled={!page.emoji} onClick={() => onChoose(null)}>
-        <Icon name={page.database ? 'table' : 'note'} size={15} />기본 아이콘으로 복원
+        <Icon name={page.database ? 'table' : 'note'} size={15} />{t("기본 아이콘으로 복원")}
       </button></footer>
     </div>
   </dialog>;

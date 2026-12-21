@@ -1,3 +1,4 @@
+import { getLanguage } from '../../shared/i18n.mjs';
 // Korean civil calendar. Movable holidays use the Korean lunar calendar in ICU.
 const cache = new Map();
 const lunar = new Intl.DateTimeFormat('en-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
@@ -28,6 +29,7 @@ function yearMap(y) {
   return days;
 }
 export function holiday(date){
+  if (getLanguage() !== 'ko') return undefined;
   const y=Number(date.slice(0,4));
   return (cache.get(y)||yearMap(y)).get(date);
 }

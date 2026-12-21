@@ -32,7 +32,7 @@ export default function useTheme() {
       if (colors) storage.setItem(STORAGE_KEYS.accent, accent);
       else storage.removeItem(STORAGE_KEYS.accent);
     } catch { /* Session only */ }
-    window.moment?.syncTheme?.(selected.mode, colors?.text ?? null);
+    window.moment?.syncTheme?.(selected.mode, colors?.text ?? null, selected.id);
   }, [theme, accent]);
   return { theme, setTheme, accent, setAccent };
 }

@@ -12,6 +12,15 @@ export function moveToInbox(event) {
 export function moveToAllDay(event, date) {
   return { ...event, date, endDate: shiftDate(date, allDayLength(event)), allDay: true, start: null, end: null };
 }
+export function resizeAllDay(event, edge, date) {
+  if (!event.allDay || event.outlook || !date) return event;
+  const end = event.endDate || event.date;
+  const startDate = edge === 'start' ? (date > end ? end : date) : event.date;
+  const endDate = edge === 'end' ? (date < event.date ? event.date : date) : end;
+  if (startDate === event.date && endDate === end) return event;
+  return { ...event, date:startDate, endDate };
+}
+
 export function moveTime(event, date, rawMinutes) {
   const duration = event.date && !event.allDay && event.start && event.end ? toMinutes(event.end) - toMinutes(event.start) : 60;
   const start = clamp(Math.round(rawMinutes / 15) * 15, 0, Math.floor((1439 - duration) / 15) * 15);

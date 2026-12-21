@@ -14,5 +14,9 @@ export function allDayLength(event) {
   return Math.max(0, daysBetween(event.date, event.endDate || event.date));
 }
 export function occursOn(event, date) {
+  if (event.outlookWindow && (date < event.outlookWindow.from || date > event.outlookWindow.through)) return false;
+  if (event.outlook && !event.allDay && event.endDate) {
+    return event.date <= date && (date < event.endDate || (date === event.endDate && event.end !== '00:00'));
+  }
   return Boolean(event.date && event.date <= date && (event.allDay ? (event.endDate || event.date) >= date : event.date === date));
 }

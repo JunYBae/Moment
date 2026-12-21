@@ -13,12 +13,19 @@
 .home-name-form { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
 .home-name-form input { width: 145px; min-width: 0; padding: 8px; border: 1px solid #665971; border-radius: 6px; background: #1d1b20; color: #f2ecf4; }
 .home-name-form button { padding: 8px; border: 0; border-radius: 6px; background: #594b61; color: #f0e8f2; font-size: 11px; }
-.home-welcome-art { position: absolute; width: 300px; height: 300px; right: 3%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; color: #d0b7df; }
-.orbit { position: absolute; border: 1px solid #cbb5d842; border-radius: 50%; }
+.home-welcome-art { position: absolute; width: 300px; height: 300px; right: 3%; top: 50%; transform: translateY(-50%); display: grid; place-items: center; color: var(--accent-text, var(--palette-accent, var(--plan-accent))); }
+.orbit { position: absolute; border: 1px solid color-mix(in srgb, currentColor 26%, transparent); border-radius: 50%; }
 .orbit-one { width: 210px; height: 210px; }
-.orbit-two { width: 270px; height: 270px; border-color: #cbb5d820; }
-.orbit-core { display: grid; place-items: center; width: 105px; height: 105px; border: 1px solid #cbb5d84d; border-radius: 50%; background: radial-gradient(circle, #8a7295, #55465e); box-shadow: 0 0 60px #c5a8ed30; font-size: 42px; }
-.orbit-sparkle { position: absolute; font-style: normal; color: #d4bddf; }
+.orbit-two { width: 270px; height: 270px; border-color: color-mix(in srgb, currentColor 13%, transparent); }
+.orbit-core {
+  display: grid; place-items: center; width: 105px; height: 105px; border-radius: 50%; font-size: 42px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--accent-fill, currentColor) 45%, var(--plan-surface)),
+    color-mix(in srgb, currentColor 21%, var(--plan-surface)));
+  box-shadow: 0 0 60px color-mix(in srgb, currentColor 19%, transparent);
+}
+.orbit-sparkle { position: absolute; font-style: normal; color: inherit; }
 .sparkle-one { right: 53px; top: 63px; font-size: 15px; }.sparkle-two { left: 48px; bottom: 74px; font-size: 22px; }
 .home-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
 .home-summary-card { min-width: 0; min-height: 190px; padding: 27px 28px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid #27292b; border-radius: 20px; background: #101213; color: #f0f1f2; text-align: left; transition: border-color .15s ease, background-color .15s ease; }

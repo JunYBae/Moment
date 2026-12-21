@@ -1,4 +1,5 @@
-import { safeWebUrl } from './notionContent.mjs';
+import { t } from '../../shared/i18n.mjs';
+import { safeWebUrl, walkBlocks } from './notionContent.mjs';
 
 export function clipboardImages(data) {
   const files = Array.from(data.files);
@@ -18,7 +19,7 @@ export function clipboardImages(data) {
     const url = /^moment-media:\/\/local\/[a-f0-9]{64}\.[a-z0-9]{2,5}$/.test(src) ? src : safeWebUrl(src);
     if (!url) return [];
     const width = Number(image.getAttribute('data-preview-width') || img.getAttribute('width'));
-    result.push({ url, name: image.getAttribute('data-name') || img.getAttribute('alt') || '이미지',
+    result.push({ url, name: image.getAttribute('data-name') || img.getAttribute('alt') || t("이미지"),
       ...(width >= 64 && width <= 4096 ? { previewWidth: width } : {}) });
     image.remove();
   }
@@ -60,7 +61,7 @@ export function calloutPosition(editor, coords) {
       if (!block) return null;
       const parent = block.type === 'workspaceCallout' ? block : editor.getParentBlock(block);
       if (parent?.type !== 'workspaceCallout') return null;
-      if (block.type !== 'image' && !Array.isArray(block.content)) return null;
+      if (block.type === 'codeBlock' || block.type === 'table') return null;
       return { parentId: parent.id, id: block.id, offset: pos.parentOffset };
     }
     return null;
@@ -68,6 +69,10 @@ export function calloutPosition(editor, coords) {
 }
 
 export function insertAtPosition(editor, position, images) {
+  return insertBlocksAtPosition(editor,position,images.map(props=>({type:'image',props})));
+}
+
+export function insertBlocksAtPosition(editor, position, blocks, needsTail = false) {
   if (!editor.isEditable || !position) return false;
   const {parentId, id, offset} = position;
   const box = editor.getBlock(parentId);
@@ -77,17 +82,18 @@ export function insertAtPosition(editor, position, images) {
   const block = first ? box : box.children[index];
   if (!block) return false;
   const children = [...box.children];
-  const inserted = images.map(props => ({ id: crypto.randomUUID(), type: 'image', props }));
+  const inserted = blocks.map(block => ({...block,id:block.id ?? crypto.randomUUID()}));
   const patch = { children };
-  if (block.type !== 'image') {
-    if (!Array.isArray(block.content)) return false;
+  if (Array.isArray(block.content)) {
     const [before, after] = splitInline(block.content, offset);
     if (first) patch.content = before;
     else children[index] = { ...block, content: before };
-    inserted.push({ id: crypto.randomUUID(), type: 'paragraph', content: after });
+    if (needsTail || after.length || !blocks.length || ['image','file','audio','video','workspacePage','workspaceToc','divider'].includes(blocks.at(-1).type)) {
+      inserted.push({ id: crypto.randomUUID(), type: 'paragraph', content: after });
+    }
   }
   if (!inserted.length) return false;
-  // An empty child paragraph is the insertion slot, not a spacer above the image.
+  // An empty child paragraph is the insertion slot, not a spacer above the new blocks.
   if (!first && block.type === 'paragraph' && !block.children.length && !children[index].content.length) {
     children.splice(index, 1, ...inserted);
   } else children.splice(index + 1, 0, ...inserted);
@@ -96,4 +102,24 @@ export function insertAtPosition(editor, position, images) {
     editor.setTextCursorPosition(inserted.at(-1).id, 'start');
   });
   return inserted[0].id;
+}
+
+export function copyCalloutBlocks(blocks) {
+  return blocks.map(block=>({...block,id:crypto.randomUUID(),children:copyCalloutBlocks(block.children ?? [])}));
+}
+
+export function moveIntoCallout(editor,position,ids) {
+  if (!editor.isEditable || !position || !ids.length) return false;
+  const blocks = ids.map(id=>editor.getBlock(id));
+  if (blocks.some(block=>!block)) return false;
+  // Never remove the drop target or one of its ancestors.
+  for (const block of walkBlocks(blocks)) {
+    if (block.id===position.parentId || block.id===position.id) return false;
+  }
+  const box = editor.getBlock(position.parentId);
+  if (box?.type!=='workspaceCallout' || (position.id!==box.id && !box.children.some(child=>child.id===position.id))) return false;
+  return editor.transact(()=>{
+    editor.removeBlocks(ids);
+    return insertBlocksAtPosition(editor,position,blocks);
+  });
 }

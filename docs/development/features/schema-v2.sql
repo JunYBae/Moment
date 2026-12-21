@@ -70,6 +70,7 @@ CREATE TABLE blocks (
     DEFERRABLE INITIALLY DEFERRED
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX blocks_tree ON blocks(page_id, parent_block_id, position);
+CREATE INDEX IF NOT EXISTS blocks_page_links ON blocks(kind) WHERE kind IN ('workspacePage','page');
 
 CREATE TRIGGER blocks_cycle_insert AFTER INSERT ON blocks
 WHEN NEW.parent_block_id IS NOT NULL

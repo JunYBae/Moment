@@ -8,8 +8,16 @@
     <link rel="stylesheet" href="./reminder.css" />
   </head>
   <body>
+    <template id="reminder-icons">
+      <svg class="reminder-bell" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M6 10a6 6 0 1 1 12 0c0 4 2.5 5 2.5 7H3.5C3.5 15 6 14 6 10ZM10 20a2.5 2.5 0 0 0 4 0M12 2v2" />
+        <path class="ring" d="M3 8q.5-3 3-5m15 5q-.5-3-3-5" />
+      </svg>
+      <svg class="close-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></svg>
+    </template>
     <main id="reminders" aria-label="일정 알림"></main>
-    <script src="./reminder-timing.js"></script>
+    <script src="./language.js"></script>
+<script src="./reminder-timing.js"></script>
     <script src="./reminder.js"></script>
   </body>
 </html>

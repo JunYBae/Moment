@@ -1,13 +1,26 @@
 # Moment 기능별 화면
 
-예시 일정과 문서로 촬영했습니다. 위젯과 알림은 동일한 화면 코드에 예시 데이터를 전달해 표시했습니다.
+예시 일정과 문서로 촬영했습니다. 위젯과 알림도 앱에서 직접 촬영했으며 Outlook 화면에는 가상 캘린더를 사용했습니다. [화면 갱신 방법](../development/testing.md#화면-변경)
 
 | 기능 | 스크린샷 |
 | --- | --- |
-| 홈 | [다크](dashboard.jpg) · [라이트](light.jpg) |
-| 캘린더 | [주간](calendar.jpg) · [작업주](workweek.png) · [월간](month.jpg) |
+| 홈 | [다크](dashboard.jpg) · [라이트](light.jpg) · [홈 강조색](home-accent.png) |
+| 캘린더 | [주간](calendar.jpg) · [작업주](workweek.png) · [월간](month.jpg) · [종일 일정 기간 조절](all-day-resize.png) |
 | 할 일과 우선순위 | [TODO](todo.jpg) · [일정 편집](edit.jpg) |
 | 분류와 검색 | [카테고리](categories.jpg) · [통합 검색](search.jpg) |
-| 노트 | [편집기](notion-editor.jpg) · [페이지 아이콘](notion-emoji.jpg) · [목차와 강조 상자](notion-outline.png) · [보드](notion-board.jpg) · [속성 관리](notion-properties.jpg) |
-| 설정 | [설정 전체 보기](settings.jpg) · [알림 위치](position.jpg) · [백업 및 복원](backup.jpg) |
-| 바탕화면 | [월간](widget-month.png) · [목록](widget-list.png) · [좁은 창](widget-small.png) · [알림](reminder.png) |
+| 노트 글자색 | [다크](note-colors-dark.png) · [오션](note-colors-ocean.png) · [포레스트](note-colors-forest.png) · [화이트](note-colors-light.png) · [샌드](note-colors-sand.png) |
+| 노트 | [페이지 옵션](note-options.png) · [편집기·목차와 강조 상자](notion-editor.jpg) · [하위 페이지 이동](notion-move.png) · [체크리스트 일괄 전송](checklist-transfer.png) · [페이지 아이콘](notion-emoji.jpg) · [콜아웃 안의 여러 블록](notion-callout.png) · [보드](notion-board.jpg) · [속성 관리](notion-properties.jpg) |
+| 자동 분류 | [규칙 목록과 우선순위](category-rules.png) · [새 분류 규칙](category-rule-editor.png) · [카테고리별 규칙](category-linked-rules.png) · [기존 일정에 적용](category-rule-preview.png) · [자동 분류 선택](category-auto-picker.png) |
+| 표시 언어 | [영어 위젯 상단](widget-header-en.png) · [한국어](language-ko.png) · [English](language-en.png) · [日本語](language-ja.png) |
+| 설정 | [설정 전체 보기](settings.jpg) · [로그인 시 자동 실행](startup.png) · [알림 위치](position.jpg) · [백업 및 복원](backup.jpg) · [실험실](labs.jpg) · [Outlook 연동](outlook.jpg) |
+| 바탕화면 | [새 할 일](widget-editor.png) · [작업주](widget-workweek.png) · [주간](widget-week.png) · [월간](widget-month.png) · [위로 펼친 달력](widget-upward.png) · [목록](widget-list.png) · [마감 표시](widget-deadlines.png) · [좁은 창](widget-small.png) |
+| 일정 알림 | [사전 알림 · 다크](reminder.png) · [일정 시작 · 화이트](reminder-started.png) |
+
+## 확인 및 경고창
+
+| 작업 | 화면 |
+| --- | --- |
+| 노트 | [문서와 하위 페이지 삭제](note-delete.png) · [속성과 저장된 값 삭제](property-delete.png) |
+| 설정 | [Outlook 연동 해제](outlook-disconnect.png) · [백업으로 교체](backup-replace.png) · [현재 데이터 보관](backup-keep.png) |
+| 위젯에서 삭제 | [일반 일정](widget-delete.png) · [선택한 회차](widget-occurrence.png) · [전체 반복 일정](widget-notice.png) |
+| 위젯에서 편집 | [다른 일정으로 전환](widget-switch.png) · [삭제 실패 안내](widget-delete-failed.png) |

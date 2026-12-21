@@ -18,8 +18,8 @@ function startUpdates(updater, dialog, prepareQuit) {
       if (stopped) return;
       const { response } = await dialog.showMessageBox({
         type: 'info',
-        title: '모먼트 업데이트',
-        message: `모먼트 ${result.updateInfo.version} 설치 준비가 끝났습니다.`,
+        title: 'Moment 업데이트',
+        message: `Moment ${result.updateInfo.version} 설치 준비가 끝났습니다.`,
         detail: '지금 재시작하면 업데이트가 설치됩니다.',
         buttons: ['재시작 및 설치', '나중에'],
         defaultId: 1,

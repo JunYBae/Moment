@@ -1,3 +1,4 @@
+const { sourceOf } = require('../renderer/features/categories/rules.mjs');
 const { keys, collections, metadata, blockTree } = require('./record-codec.cjs');
 
 // Identifiers in these statements are constants from this module, never IPC data.
@@ -99,11 +100,12 @@ function recordWriter(db) {
     const page = e.pageId && query('SELECT 1 FROM pages WHERE id=?').get(e.pageId) ? e.pageId : null;
     const block = page && e.blockId && query('SELECT 1 FROM blocks WHERE page_id=? AND id=?').get(page,e.blockId);
     put('events', { id:e.id }, {
+      category_source:sourceOf(e), category_rule_id:e.categoryRuleId,
       title:e.title, position, category_id:e.color || 'violet', event_date:e.date, end_date:e.endDate || null,
       start_time:e.start || null, end_time:e.end || null, all_day:Number(!!e.allDay),
       due:e.due || null, done:Number(!!e.done), priority:e.priority, lead:e.lead, note:e.note,
       link:e.link, page_id:page, block_id:block ? e.blockId : null,
-      extra_json:metadata(e,['id','title','color','date','endDate','start','end','allDay','due','done',
+      extra_json:metadata(e,['categorySource','categoryRuleId','id','title','color','date','endDate','start','end','allDay','due','done',
         'priority','lead','note','link','pageId','blockId','recurrence','exceptions'],e.exceptions),
     });
     if (rule) put('recurrence_rules',{event_id:e.id},{
@@ -160,6 +162,12 @@ function recordWriter(db) {
 
     each(keys.categories,(c,position)=>put('categories',{id:c.id},{
       name:c.name, color:c.color, shape:c.shape, position, extra_json:metadata(c,['id','name','color','shape']),
+    }));
+    each(keys.rules,(r,position)=>put('category_rules',{id:r.id},{
+      name:r.name,position,category_id:r.categoryId,enabled:Number(r.enabled),targets_json:JSON.stringify(r.targets),
+      field:r.field,operator:r.operator,match_mode:r.matchMode,keywords_json:JSON.stringify(r.keywords),
+      exclude_keywords_json:JSON.stringify(r.excludeKeywords),case_sensitive:Number(r.caseSensitive),
+      extra_json:metadata(r,['id','name','categoryId','enabled','targets','field','operator','matchMode','keywords','excludeKeywords','caseSensitive']),
     }));
     const pages = headers.get(keys.notionPages);
     // Break old parent paths first when a single undo rearranges several levels.

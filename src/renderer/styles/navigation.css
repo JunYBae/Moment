@@ -9,6 +9,7 @@
   text-align: left;
 }
 .rail-main .rail-button.active { font-weight: 600; }
+.rail > :not(.rail-categories) { flex-shrink: 0; }
 .rail-categories { align-items: stretch; padding: 0 8px 6px; }
 .rail-category { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-width: 0; height: 38px; padding: 0 9px; text-align: left; cursor: grab; }
 .rail-category:active { cursor: grabbing; }
@@ -58,7 +59,7 @@
 .rail-widget + .rail-settings { margin-top: 0; }
 .rail-widget-track {
   margin-left: auto;
-  width: 31px;
+  flex: 0 0 31px;
   height: 18px;
   border-radius: 10px;
   padding: 3px;
@@ -80,4 +81,19 @@
 }
 @media (max-width: 800px) {
   .rail .rail-widget { padding-inline: 6px; gap: 5px; font-size: 12px; }
+}
+
+.rail .rail-widget:lang(ja) {
+  width: calc(100% - 8px);
+  padding-inline: 6px;
+  gap: 5px;
+}
+.rail-widget:lang(ja) > svg { display: none; }
+@media (max-width: 1050px) {
+  .rail .rail-widget:lang(ja) {
+    width: calc(100% - 4px);
+    padding-inline: 3px;
+    gap: 4px;
+    font-size: 12px;
+  }
 }

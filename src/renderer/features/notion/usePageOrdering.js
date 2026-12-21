@@ -9,39 +9,44 @@ export default function usePageOrdering(enabled, reorder) {
     const section = root.current;
     if (!enabled || !section) return;
     const scroller = section.closest('.notion-page-groups');
+    const heading = section.querySelector('h2');
+    const list = section.querySelector('ul');
     const listeners = new AbortController();
     const { signal } = listeners;
     let drag;
     let suppressClick = false;
 
-    function mark(target, after) {
-      if (drag.target === target && drag.after === after) return;
+    function mark(target, position) {
+      if (drag.target === target && drag.position === position) return;
       drag.target?.removeAttribute('data-insert');
       drag.target = target;
-      drag.after = after;
-      if (target) target.dataset.insert = after ? 'after' : 'before';
+      drag.position = position;
+      if (target) target.dataset.insert = position;
     }
 
     function locate() {
       const { x, y, source } = drag;
       const bounds = scroller.getBoundingClientRect();
-      if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
+      if (x < bounds.left || x >= bounds.right || y < bounds.top || y >= bounds.bottom) {
         mark(null);
         return 0;
       }
-      // A sibling's bounds include its expanded subtree. Search only this level.
-      const { items } = drag;
-      let first = 0;
-      let last = items.length - 1;
-      while (first < last) {
-        const mid = (first + last) >> 1;
-        if (items[mid].getBoundingClientRect().bottom < y) first = mid + 1;
-        else last = mid;
+      const speed = y < bounds.top + 28 ? -7 : y > bounds.bottom - 28 ? 7 : 0;
+      const hit = document.elementFromPoint(x, y);
+      if (heading.contains(hit)) mark(heading, 'before');
+      else if (y >= list.getBoundingClientRect().bottom) mark(list, 'after');
+      else {
+        // Hit-test visible rows, not the container spanning an expanded branch.
+        const row = hit?.closest('.notion-tree-row')
+          ?? document.elementFromPoint(x, y + 3)?.closest('.notion-tree-row');
+        if (!row || !section.contains(row) || source.contains(row)) mark(null);
+        else {
+          const box = row.getBoundingClientRect();
+          const ratio = (y - box.top) / box.height;
+          mark(row.parentElement, ratio < 0.3 ? 'before' : ratio > 0.7 ? 'after' : 'inside');
+        }
       }
-      const target = items[first];
-      const box = target.getBoundingClientRect();
-      mark(target === source ? null : target, y > box.top + box.height / 2);
-      return y < bounds.top + 28 ? -7 : y > bounds.bottom - 28 ? 7 : 0;
+      return speed;
     }
 
     function scroll() {
@@ -82,14 +87,13 @@ export default function usePageOrdering(enabled, reorder) {
       const button = event.target.closest(rowSelector);
       if (!button) return;
       const source = button.closest('li');
-      const items = source.parentElement.querySelectorAll(':scope > li[data-page-id]');
-      if (items.length < 2) return;
       const { pointerId, clientX:x, clientY:y } = event;
       button.setPointerCapture(pointerId);
-      drag = { button, pointerId, source, items, x, y, startY:y, timer:setTimeout(hold, HOLD_MS) };
+      drag = { button, pointerId, source, x, y, startY:y, timer:setTimeout(hold, HOLD_MS) };
     }, { signal });
 
-    section.addEventListener('pointermove', event => {
+    // The pointer can leave the tree before capture takes effect.
+    window.addEventListener('pointermove', event => {
       if (event.pointerId !== drag?.pointerId) return;
       drag.x = event.clientX;
       drag.y = event.clientY;
@@ -107,16 +111,16 @@ export default function usePageOrdering(enabled, reorder) {
     section.addEventListener('touchmove', event => {
       if (drag?.held && event.cancelable) event.preventDefault();
     }, { signal, passive:false });
-    section.addEventListener('pointerup', event => {
+    window.addEventListener('pointerup', event => {
       if (event.pointerId !== drag?.pointerId) return;
       if (drag.held) {
         drag.x = event.clientX;
         drag.y = event.clientY;
         locate();
       }
-      const { source, target, after } = drag;
+      const { source, target, position } = drag;
       cancel();
-      if (target) reorder(source.dataset.pageId, target.dataset.pageId, after);
+      if (target) reorder(source.dataset.pageId, target.dataset.pageId ?? null, position);
     }, { signal });
     section.addEventListener('click', event => {
       if (suppressClick && event.detail) {
@@ -131,7 +135,9 @@ export default function usePageOrdering(enabled, reorder) {
         event.stopPropagation();
       }
     }, { signal, capture:true });
-    section.addEventListener('pointercancel', cancel, { signal });
+    window.addEventListener('pointercancel', event => {
+      if (event.pointerId === drag?.pointerId) cancel();
+    }, { signal });
     section.addEventListener('lostpointercapture', cancel, { signal });
     window.addEventListener('blur', cancel, { signal });
     window.addEventListener('keydown', event => {
@@ -144,7 +150,7 @@ export default function usePageOrdering(enabled, reorder) {
       const down = event.key === 'ArrowDown';
       const target = down ? source.nextElementSibling : source.previousElementSibling;
       if (!target?.hasAttribute('data-page-id')) return;
-      reorder(source.dataset.pageId, target.dataset.pageId, down);
+      reorder(source.dataset.pageId, target.dataset.pageId, down ? 'after' : 'before');
       requestAnimationFrame(() => {
         if (!button.isConnected) return;
         button.focus({ preventScroll:true });

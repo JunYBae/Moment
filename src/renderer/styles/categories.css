@@ -13,10 +13,19 @@
 .category-choice.selected { color: #f3eef8; border-color: #b79ad8; background: #38303f; }
 .category-swatch { width: 10px; height: 10px; flex: none; border-radius: 50%; }
 .category-manage-link { margin-top: 9px; border: 0; padding: 3px 0; background: none; color: #c0a4e1; font-size: 11px; }
-.rail-categories { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; overflow: auto; min-height: 0; padding: 0 0 6px; }
+.rail-categories { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; overflow: hidden auto; overscroll-behavior-y: contain; min-height: 0; padding: 0 0 6px; }
 .rail-category { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 7px; background: transparent; }
 .rail-category:hover { background: #ffffff0c; }
 .rail-category.selected { background: #ffffff12; }
 .rail-categories .rail-add { flex: none; margin-top: 3px; }
 .task-row.category-dimmed, .calendar-event.category-dimmed, .month-event.category-dimmed, .drag-preview.category-dimmed { opacity: .32; }
 .task-row.category-dimmed:focus-within, .calendar-event.category-dimmed:focus-within, .month-event.category-dimmed:focus-visible { opacity: .75; }
+
+.category-dialog form:has(.category-rules) {scroll-padding-bottom:60px}
+.category-dialog form:has(.category-rules) .dialog-actions {
+  position:sticky;bottom:0;z-index:1;background:var(--plan-surface);
+  padding-top:12px;border-top:1px solid var(--plan-line);flex:none;
+}
+.category-dialog .category-entry:has(.category-rules) {min-width:0}
+.category-rules {grid-template-columns:minmax(0,1fr)}
+.category-rule-item {min-width:0}

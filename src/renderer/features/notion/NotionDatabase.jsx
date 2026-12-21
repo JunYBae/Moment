@@ -1,9 +1,10 @@
+import { t, locale, getLanguage } from '../../shared/i18n.mjs';
+import { ask } from '../../components/NoticeDialog.jsx';
 import { PageIcon } from './PageIcon.jsx';
 import { createContext, memo, useContext, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { keyOf, shift } from '../../shared/date.mjs';
-import { blockText } from './notionContent.mjs';
-import { DATABASE_VIEWS, PROPERTY_TYPES, STATUSES, databaseRows, makeProperty, pageTitle, timelineSpan } from './notionPages.mjs';
+import { DATABASE_VIEWS, PROPERTY_TYPES, STATUSES, galleryPreviews, databaseRows, makeProperty, pageTitle, timelineSpan } from './notionPages.mjs';
 
 const RelationPages = createContext(null);
 const ROWS_PER_PAGE = 50;
@@ -19,7 +20,7 @@ function groupRows(rows, getKey) {
   return groups;
 }
 
-function EntryPages({ rows, label = '항목 페이지', children }) {
+function EntryPages({ rows, label = t("항목 페이지"), children }) {
   const [index, setIndex] = useState(0);
   const last = Math.max(0, Math.ceil(rows.length / ROWS_PER_PAGE) - 1);
   const page = Math.min(index, last);
@@ -28,8 +29,8 @@ function EntryPages({ rows, label = '항목 페이지', children }) {
     {children(last > 0 ? rows.slice(offset, offset + ROWS_PER_PAGE) : rows)}
     {last > 0 && <nav className="notion-entry-pages" aria-label={label}>
       <span aria-live="polite">{offset + 1}–{Math.min(offset + ROWS_PER_PAGE, rows.length)} / {rows.length}</span>
-      <button type="button" disabled={page === 0} onClick={() => setIndex(page - 1)}>이전</button>
-      <button type="button" disabled={page === last} onClick={() => setIndex(page + 1)}>다음</button>
+      <button type="button" disabled={page === 0} onClick={() => setIndex(page - 1)}>{t("이전")}</button>
+      <button type="button" disabled={page === last} onClick={() => setIndex(page + 1)}>{t("다음")}</button>
     </nav>}
   </>;
 }
@@ -42,7 +43,7 @@ function RelationField({ label, value, onChange, byId, rowId }) {
   return (
     <select aria-label={label} value={current?.id ?? ''} onChange={(event) => onChange(event.target.value)}
       onFocus={() => setExpanded(true)} onPointerDown={() => setExpanded(true)} onBlur={() => setExpanded(false)}>
-      <option value="">연결 안 함</option>
+      <option value="">{t("연결 안 함")}</option>
       {expanded
         ? Array.from(pages.values(), (page) => page.id === rowId && page.id !== current?.id ? null : <option key={page.id} value={page.id}>{pageTitle(page)}</option>)
         : current && <option value={current.id}>{pageTitle(current)}</option>}
@@ -51,15 +52,15 @@ function RelationField({ label, value, onChange, byId, rowId }) {
 }
 
 export function PropertyField({ property, value, onChange, byId, rowId }) {
-  const label = property.name || PROPERTY_TYPES[property.type];
+  const label = property.name || t(PROPERTY_TYPES[property.type]);
   if (property.type === 'status') return (
     <select aria-label={label} value={value || STATUSES[0]} onChange={(event) => onChange(event.target.value)}>
-      {STATUSES.map((status) => <option key={status}>{status}</option>)}
+      {STATUSES.map((status) => <option key={status} value={status}>{t(status)}</option>)}
     </select>
   );
   if (property.type === 'select') return (
     <select aria-label={label} value={property.options.includes(value) ? value : ''} onChange={(event) => onChange(event.target.value)}>
-      <option value="">선택 안 함</option>{property.options.map((option) => <option key={option}>{option}</option>)}
+      <option value="">{t("선택 안 함")}</option>{property.options.map((option) => <option key={option}>{option}</option>)}
     </select>
   );
   if (property.type === 'relation') return <RelationField label={label} value={value} onChange={onChange} byId={byId} rowId={rowId} />;
@@ -82,9 +83,9 @@ function useMonth() {
 
 function MonthToolbar({ month, changeMonth }) {
   return <div className="notion-db-toolbar">
-    <button type="button" aria-label="이전 달" onClick={() => changeMonth(-1)}><Icon name="left" size={15} /></button>
-    <strong>{month.getFullYear()}년 {month.getMonth() + 1}월</strong>
-    <button type="button" aria-label="다음 달" onClick={() => changeMonth(1)}><Icon name="right" size={15} /></button>
+    <button type="button" aria-label={t("이전 달")} onClick={() => changeMonth(-1)}><Icon name="left" size={15} /></button>
+    <strong>{month.toLocaleDateString(locale(),{year:'numeric',month:'long'})}</strong>
+    <button type="button" aria-label={t("다음 달")} onClick={() => changeMonth(1)}><Icon name="right" size={15} /></button>
   </div>;
 }
 
@@ -100,11 +101,11 @@ const TableRow = memo(function TableRow({ row, properties, onOpen, onValue }) {
 function TableView({ rows, properties, byId, onOpen, onValue, onRenameProperty }) {
   return <div className="notion-table-scroll">
     <RelationPages.Provider value={byId}><table className="notion-table">
-      <thead><tr><th scope="col">이름</th>{properties.map((property) => <th scope="col" key={property.id}>
-        <input aria-label={`${property.name || PROPERTY_TYPES[property.type]} 속성 이름`} value={property.name}
-          placeholder={PROPERTY_TYPES[property.type]} onChange={(event) => onRenameProperty(property.id, event.target.value)} />
+      <thead><tr><th scope="col">{t("이름")}</th>{properties.map((property) => <th scope="col" key={property.id}>
+        <input aria-label={t("{} 속성 이름", property.name || t(PROPERTY_TYPES[property.type]))} value={property.name}
+          placeholder={t(PROPERTY_TYPES[property.type])} onChange={(event) => onRenameProperty(property.id, event.target.value)} />
       </th>)}</tr></thead>
-      <tbody>{rows.map((row) => <TableRow key={row.id} row={row} properties={properties} onOpen={onOpen} onValue={onValue} />)}</tbody>
+      <tbody>{rows.map((row) => <TableRow language={getLanguage()} key={row.id} row={row} properties={properties} onOpen={onOpen} onValue={onValue} />)}</tbody>
     </table></RelationPages.Provider>
   </div>;
 }
@@ -115,7 +116,7 @@ function BoardView({ rows, status, onOpen, onValue, onCreate }) {
   const rowIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
   return <div className="notion-board">
     {groups.map((group) => (
-      <section className="notion-board-column" key={group} aria-label={group}
+      <section className="notion-board-column" key={group} aria-label={t(group)}
         onDragOver={(event) => { if (status) event.preventDefault(); }}
         onDrop={(event) => {
           if (!status) return;
@@ -123,14 +124,14 @@ function BoardView({ rows, status, onOpen, onValue, onCreate }) {
           const id = event.dataTransfer.getData('text/plain');
           if (rowIds.has(id)) onValue(id, status.id, group);
         }}>
-        <h3>{group}</h3>
-        <EntryPages rows={grouped.get(group) ?? []} label={`${group} 항목 페이지`}>{(items) => items.map((row) => (
+        <h3>{t(group)}</h3>
+        <EntryPages rows={grouped.get(group) ?? []} label={t("{} 항목 페이지", t(group))}>{(items) => items.map((row) => (
           <div className="notion-board-card" key={row.id} draggable={Boolean(status)}
             onDragStart={(event) => event.dataTransfer.setData('text/plain', row.id)}>
             <RowTitle row={row} onOpen={onOpen} />
           </div>
         ))}</EntryPages>
-        <button type="button" aria-label={`${group} 항목 추가`} onClick={() => onCreate(status ? { [status.id]: group } : {})}>+ 항목 추가</button>
+        <button type="button" aria-label={t("{} 항목 추가", t(group))} onClick={() => onCreate(status ? { [status.id]: group } : {})}>{t("+ 항목 추가")}</button>
       </section>
     ))}
   </div>;
@@ -144,30 +145,30 @@ function CalendarView({ rows, dateProperty, onOpen, onCreate }) {
     return Array.from({ length: 42 }, (_, index) => shift(first, index));
   }, [month]);
   const itemsByDate = useMemo(() => dateId ? groupRows(rows, (row) => row.values[dateId] || '') : null, [rows, dateId]);
-  if (!itemsByDate) return <p className="notion-muted">날짜 속성을 추가하면 달력에 항목을 표시할 수 있어요.</p>;
+  if (!itemsByDate) return <p className="notion-muted">{t("날짜 속성을 추가하면 달력에 항목을 표시할 수 있어요.")}</p>;
   return <div className="notion-db-calendar">
     <MonthToolbar month={month} changeMonth={changeMonth} />
     <div className="notion-calendar-grid">
-      {['일', '월', '화', '수', '목', '금', '토'].map((day) => <span className="notion-weekday" key={day}>{day}</span>)}
+      {['일','월','화','수','목','금','토'].map((day) => <span className="notion-weekday" key={day}>{t(day)}</span>)}
       {days.map((date) => {
         const key = keyOf(date);
         return <div className={`notion-calendar-day ${date.getMonth() === month.getMonth() ? '' : 'outside'}`} key={key}>
-          <button type="button" className="notion-day-number" aria-label={`${key} 항목 추가`} onClick={() => onCreate({ [dateProperty.id]: key })}>{date.getDate()}</button>
+          <button type="button" className="notion-day-number" aria-label={t("{} 항목 추가", key)} onClick={() => onCreate({ [dateProperty.id]: key })}>{date.getDate()}</button>
           {(itemsByDate.get(key) ?? []).map((row) => <RowTitle key={row.id} row={row} onOpen={onOpen} />)}
         </div>;
       })}
     </div>
     {itemsByDate.has('') && <div className="notion-undated">
-      <span>날짜 미정</span>
-      <EntryPages rows={itemsByDate.get('')} label="날짜 미정 항목 페이지">{(items) => items.map((row) => <RowTitle key={row.id} row={row} onOpen={onOpen} />)}</EntryPages>
+      <span>{t("날짜 미정")}</span>
+      <EntryPages rows={itemsByDate.get('')} label={t("날짜 미정 항목 페이지")}>{(items) => items.map((row) => <RowTitle key={row.id} row={row} onOpen={onOpen} />)}</EntryPages>
     </div>}
   </div>;
 }
 
 function GalleryView({ rows, onOpen }) {
-  return <div className="notion-gallery">{rows.map((row) => {
-    const firstText = row.blocks.find((block) => blockText(block).trim());
-    const summary = firstText && blockText(firstText);
+  const summaries = galleryPreviews(rows);
+  return <div className="notion-gallery">{rows.map((row, index) => {
+    const summary = summaries[index];
     return <article className="notion-gallery-card" key={row.id}>
       <RowTitle row={row} onOpen={onOpen} />
       {summary && <p>{summary}</p>}
@@ -186,12 +187,12 @@ function TimelineView({ rows, dateProperties, onOpen }) {
     const span = timelineSpan(row.values[start], row.values[end], first, last);
     return span ? [{ row, span }] : [];
   }) : [], [rows, start, end, first, last]);
-  if (!start) return <p className="notion-muted">날짜 속성을 추가하면 타임라인에 항목을 표시할 수 있어요.</p>;
+  if (!start) return <p className="notion-muted">{t("날짜 속성을 추가하면 타임라인에 항목을 표시할 수 있어요.")}</p>;
   return <div className="notion-db-timeline">
     <MonthToolbar month={month} changeMonth={changeMonth} />
-    <EntryPages rows={scheduled} key={first} label="타임라인 항목 페이지">{(items) => <div className="notion-timeline-scroll">
+    <EntryPages rows={scheduled} key={first} label={t("타임라인 항목 페이지")}>{(items) => <div className="notion-timeline-scroll">
       <div className="notion-timeline-grid" style={{ '--notion-days': days.length }}>
-        <span>항목</span>
+        <span>{t("항목")}</span>
         {days.map((day) => <span key={day}>{day}</span>)}
         {items.map(({ row, span }, index) => <div className="notion-timeline-row" key={row.id}>
           <div style={{ gridColumn: 1, gridRow: index + 2 }}><RowTitle row={row} onOpen={onOpen} /></div>
@@ -200,7 +201,7 @@ function TimelineView({ rows, dateProperties, onOpen }) {
         </div>)}
       </div>
     </div>}</EntryPages>
-    {!scheduled.length && <p className="notion-muted">이 달에 표시할 항목이 없어요.</p>}
+    {!scheduled.length && <p className="notion-muted">{t("이 달에 표시할 항목이 없어요.")}</p>}
   </div>;
 }
 
@@ -222,11 +223,14 @@ function PropertyManager({ properties, entries, onAdd, onDelete }) {
     nameField.current.focus();
   }
 
-  function remove(property) {
+  async function remove(property) {
     const count = entries.filter(row => Object.hasOwn(row.values, property.id) && row.values[property.id] !== '').length;
-    const name = property.name || PROPERTY_TYPES[property.type];
-    const warning = count ? '이 속성에 저장된 값 ' + count + '개도 함께 삭제됩니다.' : '이 속성에 저장된 값은 없습니다.';
-    if (window.confirm('“' + name + '” 속성을 삭제할까요?\n' + warning + ' 항목 페이지와 다른 속성은 유지됩니다.')) {
+    const name = property.name || t(PROPERTY_TYPES[property.type]);
+    const warning = count ? t("이 속성에 저장된 값 {}개도 함께 삭제됩니다.",count) : t("이 속성에 저장된 값은 없습니다.");
+    if (await ask({
+      title: t("속성을 삭제할까요?"), subject: name, icon: 'trash', danger: true, accept: t("삭제"),
+      detail: warning + (" " + t("항목 페이지와 다른 속성은 유지됩니다.")),
+    })) {
       onDelete(property.id);
       nameField.current.focus();
     }
@@ -235,31 +239,31 @@ function PropertyManager({ properties, entries, onAdd, onDelete }) {
   return <>
     <button type="button" className="property-trigger" aria-haspopup="dialog"
       onClick={() => { dialog.current.showModal(); nameField.current.focus(); }}>
-      <Icon name="settings" size={15} />속성 관리
+      <Icon name="settings" size={15} />{t("속성 관리")}
     </button>
     <dialog className="property-manager" ref={dialog} aria-labelledby="property-heading"
       onKeyDown={event => event.stopPropagation()}
       onClick={event => { if (event.target === event.currentTarget) dialog.current.close(); }}>
       <div className="property-inner">
         <header>
-          <strong id="property-heading">속성 관리</strong>
-          <button type="button" className="icon-button" aria-label="닫기" onClick={() => dialog.current.close()}><Icon name="close" /></button>
+          <strong id="property-heading">{t("속성 관리")}</strong>
+          <button type="button" className="icon-button" aria-label={t("닫기")} onClick={() => dialog.current.close()}><Icon name="close" /></button>
         </header>
         <form onSubmit={add}>
-          <input ref={nameField} aria-label="새 속성 이름" placeholder="속성 이름" value={propertyName} onChange={event => setPropertyName(event.target.value)} />
-          <select aria-label="새 속성 유형" value={propertyType} onChange={event => setPropertyType(event.target.value)}>
-            {Object.entries(PROPERTY_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <input ref={nameField} aria-label={t("새 속성 이름")} placeholder={t("속성 이름")} value={propertyName} onChange={event => setPropertyName(event.target.value)} />
+          <select aria-label={t("새 속성 유형")} value={propertyType} onChange={event => setPropertyType(event.target.value)}>
+            {Object.entries(PROPERTY_TYPES).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
-          {propertyType === 'select' && <input aria-label="선택 옵션" placeholder="옵션을 쉼표로 구분" value={choices} onChange={event => setChoices(event.target.value)} />}
-          <button className="notion-primary" type="submit" disabled={!ready}><Icon name="plus" size={14} />속성 추가</button>
+          {propertyType === 'select' && <input aria-label={t("선택 옵션")} placeholder={t("옵션을 쉼표로 구분")} value={choices} onChange={event => setChoices(event.target.value)} />}
+          <button className="notion-primary" type="submit" disabled={!ready}><Icon name="plus" size={14} />{t("속성 추가")}</button>
         </form>
         <div className="property-list">
-          <div><span>이름</span><small>페이지 제목 · 필수</small></div>
+          <div><span>{t("이름")}</span><small>{t("페이지 제목 · 필수")}</small></div>
           {properties.map(property => {
-            const name = property.name || PROPERTY_TYPES[property.type];
+            const name = property.name || t(PROPERTY_TYPES[property.type]);
             return <div key={property.id}>
-              <span>{name}</span><small>{PROPERTY_TYPES[property.type]}</small>
-              <button type="button" className="icon-button" title="속성 삭제" aria-label={name + ' 속성 삭제'} onClick={() => remove(property)}>
+              <span>{name}</span><small>{t(PROPERTY_TYPES[property.type])}</small>
+              <button type="button" className="icon-button" title={t("속성 삭제")} aria-label={name + (" " + t("속성 삭제"))} onClick={() => remove(property)}>
                 <Icon name="trash" size={16} />
               </button>
             </div>;
@@ -282,29 +286,29 @@ export default function NotionDatabase({ database, entries, byId, onConfig, onOp
     onConfig({ properties: properties.map((property) => property.id === id ? { ...property, name } : property) }, id);
   }
 
-  return <section className="notion-database" aria-label="데이터베이스">
+  return <section className="notion-database" aria-label={t("데이터베이스")}>
     <div className="notion-db-toolbar">
-      <div className="notion-views" aria-label="데이터베이스 보기" role="group">
+      <div className="notion-views" aria-label={t("데이터베이스 보기")} role="group">
         {Object.entries(DATABASE_VIEWS).map(([value, label]) => (
-          <button type="button" aria-pressed={view === value} key={value} onClick={() => onConfig({ view: value })}>{label}</button>
+          <button type="button" aria-pressed={view === value} key={value} onClick={() => onConfig({ view: value })}>{t(label)}</button>
         ))}
       </div>
-      <button type="button" className="notion-primary" onClick={() => onCreate(status && statusFilter ? { [status.id]: statusFilter } : {})}>새 항목</button>
+      <button type="button" className="notion-primary" onClick={() => onCreate(status && statusFilter ? { [status.id]: statusFilter } : {})}>{t("새 항목")}</button>
     </div>
     <div className="notion-db-toolbar notion-db-filters">
-      {status && <label>상태
+      {status && <label>{t("상태")}
         <select value={statusFilter || ''} onChange={(event) => onConfig({ statusFilter: event.target.value })}>
-          <option value="">전체</option>{STATUSES.map((name) => <option key={name}>{name}</option>)}
+          <option value="">{t("전체")}</option>{STATUSES.map((name) => <option key={name} value={name}>{t(name)}</option>)}
         </select>
       </label>}
-      <label>정렬
+      <label>{t("정렬")}
         <select value={sortBy || ''} onChange={(event) => onConfig({ sortBy: event.target.value })}>
-          <option value="">최근 추가순</option><option value="title">이름</option>
-          {properties.map((property) => <option value={property.id} key={property.id}>{property.name || PROPERTY_TYPES[property.type]}</option>)}
+          <option value="">{t("최근 추가순")}</option><option value="title">{t("이름")}</option>
+          {properties.map((property) => <option value={property.id} key={property.id}>{property.name || t(PROPERTY_TYPES[property.type])}</option>)}
         </select>
       </label>
-      {sortBy && <button type="button" onClick={() => onConfig({ descending: !descending })}>{descending ? '내림차순' : '오름차순'}</button>}
-      <input type="search" aria-label="데이터베이스 검색" placeholder="항목 검색" value={query || ''} onChange={(event) => onConfig({ query: event.target.value }, 'query')} />
+      {sortBy && <button type="button" onClick={() => onConfig({ descending: !descending })}>{descending ? t("내림차순") : t("오름차순")}</button>}
+      <input type="search" aria-label={t("데이터베이스 검색")} placeholder={t("항목 검색")} value={query || ''} onChange={(event) => onConfig({ query: event.target.value }, 'query')} />
       <PropertyManager properties={properties} entries={entries} onDelete={onDeleteProperty}
         onAdd={property => onConfig({ properties: [...properties, property] })} />
     </div>
@@ -318,6 +322,6 @@ export default function NotionDatabase({ database, entries, byId, onConfig, onOp
     {view === 'calendar' && <CalendarView rows={rows} dateProperty={dateProperties[0]} onOpen={onOpen} onCreate={onCreate} />}
     {view === 'gallery' && <EntryPages rows={rows} key={resultsKey}>{(items) => <GalleryView rows={items} onOpen={onOpen} />}</EntryPages>}
     {view === 'timeline' && <TimelineView rows={rows} dateProperties={dateProperties} onOpen={onOpen} />}
-    {rows.length === 0 && <p className="notion-muted">{entries.length ? '조건에 맞는 항목이 없어요.' : '아직 항목이 없어요.'}</p>}
+    {rows.length === 0 && <p className="notion-muted">{entries.length ? t("조건에 맞는 항목이 없어요.") : t("아직 항목이 없어요.")}</p>}
   </section>;
 }

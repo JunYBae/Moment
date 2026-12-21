@@ -2,7 +2,7 @@
 // Store only extension fields and field order alongside the relational columns.
 // Object order matters for byte-for-byte comparisons of older backup strings.
 const { STORAGE_KEYS: keys } = require('../renderer/shared/storageKeys.mjs');
-const collections = new Map([[keys.categories, 'categories'], [keys.notionPages, 'pages'], [keys.events, 'events']]);
+const collections = new Map([[keys.rules, 'category_rules'], [keys.categories, 'categories'], [keys.notionPages, 'pages'], [keys.events, 'events']]);
 const pathKey = (...fields) => JSON.stringify(fields);
 
 function metadata(item, fields, order) {
@@ -55,21 +55,29 @@ function group(rows, key) {
   return groups;
 }
 
-function readRows(db) {
+function readRows(db, indexOnly = false) {
   const all = sql => db.prepare(sql).all();
   const rows = new Map(all('SELECT * FROM settings').map(r => [pathKey(r.key), r.value]));
   const readCollection = (key, decode) => {
     if (!rows.has(pathKey(key))) return;
     const ids = [];
-    for (const row of all('SELECT * FROM ' + collections.get(key) + ' ORDER BY position')) {
+    const columns = indexOnly && key === keys.notionPages
+      ? "id,parent_id,title,favorite,trashed,updated_at,json_replace(extra_json,'$.extra.body','') AS extra_json"
+      : '*';
+    for (const row of all('SELECT ' + columns + ' FROM ' + collections.get(key) + ' ORDER BY position')) {
       ids.push(row.id);
       rows.set(pathKey(key, row.id), JSON.stringify(decode(row)));
     }
     rows.set(pathKey(key), JSON.stringify(ids));
   };
 
+  readCollection(keys.rules,r=>unpack(r,{
+    id:r.id,name:r.name,categoryId:r.category_id,enabled:!!r.enabled,targets:JSON.parse(r.targets_json),
+    field:r.field,operator:r.operator,matchMode:r.match_mode,keywords:JSON.parse(r.keywords_json),
+    excludeKeywords:JSON.parse(r.exclude_keywords_json),caseSensitive:!!r.case_sensitive,
+  }));
   readCollection(keys.categories, r => unpack(r, { id:r.id, name:r.name, color:r.color, shape:r.shape }));
-  const blocks = group(all('SELECT * FROM blocks ORDER BY page_id,position'), 'page_id');
+  const blocks = indexOnly ? new Map() : group(all('SELECT * FROM blocks ORDER BY page_id,position'), 'page_id');
   const views = new Map(all('SELECT * FROM page_databases').map(r => [r.page_id,r]));
   const properties = group(all('SELECT * FROM properties ORDER BY database_id,position'), 'database_id');
   const cells = group(all('SELECT * FROM cells'), 'row_page_id');
@@ -98,7 +106,7 @@ function readRows(db) {
     const patches = ordered(r, new Map((exceptions.get(r.id) ?? []).map(p => [p.original_date,p.patch_json])));
     for (const [date, patch] of patches) rows.set(pathKey(keys.events,r.id,'exceptions',date), patch);
     return unpack(r, {
-      id:r.id, title:r.title, color:r.category_id, date:r.event_date, endDate:r.end_date,
+      id:r.id, title:r.title, color:r.category_id, categorySource:r.category_source, categoryRuleId:r.category_rule_id, date:r.event_date, endDate:r.end_date,
       start:r.start_time, end:r.end_time, allDay:Boolean(r.all_day), due:r.due, done:Boolean(r.done),
       priority:r.priority, lead:r.lead, note:r.note, link:r.link, pageId:r.page_id, blockId:r.block_id,
       recurrence:rule && unpack(rule, {

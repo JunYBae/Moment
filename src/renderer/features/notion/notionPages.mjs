@@ -1,5 +1,6 @@
+import { t } from '../../shared/i18n.mjs';
 import { daysBetween } from '../events/dateRange.mjs';
-import { blockText, copyBlocks, isRichBlock, pageLinkBlock, walkBlocks } from './notionContent.mjs';
+import { blockText, copyBlocks, isRichBlock, pageLinks, pageLinkBlock, walkBlocks } from './notionContent.mjs';
 
 export { safeWebUrl } from './notionContent.mjs';
 
@@ -106,8 +107,11 @@ export function makePage({ title = '', parentId = null, blocks = [makeBlock()], 
   return { id: id(), title, parentId, blocks, database, values, favorite: false, updatedAt: new Date().toISOString() };
 }
 
-export function loadNotionPages(saved) {
-  if (!isNotionPages(saved)) return [];
+export function loadNotionPages(saved, {strict = false} = {}) {
+  if (!isNotionPages(saved)) {
+    if (strict) throw new Error('Invalid page metadata');
+    return [];
+  }
   return saved.map(({ body, trashed, ...page }) => ({
     parentId: null, favorite: false, database: null, values: {},
     ...page, values: page.values ?? {},
@@ -116,7 +120,7 @@ export function loadNotionPages(saved) {
 }
 
 export function pageTitle(page) {
-  return page.title.trim() || '제목 없음';
+  return page.title.trim() || t('제목 없음');
 }
 
 export function indexPages(pages) {
@@ -133,15 +137,32 @@ export function groupChildren(pages) {
   return groups;
 }
 
-// Only replace sibling slots so unrelated lists and child links stay intact.
-export function reorderPage(pages, id, targetId, after) {
-  const page = pages.find(item => item.id === id);
-  if (!page || id === targetId) return pages;
-  const siblings = pages.filter(item => item.parentId === page.parentId);
+export function reorderPage(pages, id, targetId, position) {
+  const byId = indexPages(pages);
+  const page = byId.get(id);
+  const anchor = byId.get(targetId);
+  if (!page || id === targetId || (!anchor && targetId !== null)) return pages;
+  const inside = position === 'inside';
+  const after = position === 'after';
+  if ((!inside && !after && position !== 'before') || (inside && !anchor)) return pages;
+  // A null anchor means the beginning/end of the top-level list.
+  const parentId = inside ? targetId : anchor?.parentId ?? null;
+  for (let parent = byId.get(parentId); parent; parent = byId.get(parent.parentId)) {
+    if (parent.id === id) return pages;
+  }
+  const siblings = pages.filter(item => item.parentId === parentId);
+  const slot = inside || !anchor ? (after ? siblings.length : 0)
+    : siblings.indexOf(anchor) + Number(after);
+  if (page.parentId !== parentId) {
+    // Move only the branch root. Descendants and explicit document links keep their IDs.
+    const result = pages.filter(item => item !== page);
+    const offset = siblings[slot] ? result.indexOf(siblings[slot]) : result.length;
+    result.splice(offset, 0, { ...page, parentId });
+    return result;
+  }
+  // Only replace sibling slots for a reorder within one level.
   const from = siblings.indexOf(page);
-  const target = siblings.findIndex(item => item.id === targetId);
-  if (target < 0) return pages;
-  const to = target + Number(after) - Number(from < target);
+  const to = slot - Number(from < slot);
   if (from === to) return pages;
   siblings.splice(from, 1);
   siblings.splice(to, 0, page);
@@ -199,7 +220,7 @@ export function copyPageTree(pages, pageId) {
     return {
       ...page,
       id: ids.get(page.id),
-      title: page.id === pageId ? `${pageTitle(page)} 사본` : page.title,
+      title: page.id === pageId ? t('{} 사본',pageTitle(page)) : page.title,
       parentId: ids.get(page.parentId) ?? page.parentId,
       favorite: false,
       updatedAt: new Date().toISOString(),
@@ -209,15 +230,73 @@ export function copyPageTree(pages, pageId) {
   });
 }
 
+// Only original, unedited page objects use the SQLite projections. An immutable
+// edit materializes blocks and the new object uses its own in-memory content.
+const deferred = new WeakMap();
+
+export function deferBlocks(page, read, info) {
+  deferred.set(page, info);
+  Object.defineProperty(page, 'blocks', {
+    enumerable:true, configurable:true,
+    get() {
+      const blocks = read();
+      if (!isDocument(blocks)) throw new Error('Invalid page blocks');
+      Object.defineProperty(page, 'blocks', { value:blocks, enumerable:true });
+      deferred.delete(page);
+      return blocks;
+    },
+  });
+}
+
+export function hasDeferredBlocks(page) {
+  return deferred.has(page);
+}
+
+export function linksTo(page, target) {
+  const info = deferred.get(page);
+  return info ? !!info.links?.has(target) : pageLinks(page.blocks).has(target);
+}
+
+export function indexedChecks(page) {
+  return deferred.get(page)?.checks;
+}
+
+function projectText(pages, preview) {
+  const pending = new Map();
+  for (const page of pages) {
+    const info = deferred.get(page);
+    if (!info || (preview ? info.preview !== undefined : searchableText.has(page))) continue;
+    pending.set(page.id, page);
+  }
+  if (!pending.size) return;
+  const { pageText } = deferred.get(pending.values().next().value);
+  const text = new Map(pageText([...pending.keys()], preview));
+  for (const [id, page] of pending) {
+    const value = text.get(id) ?? '';
+    if (preview) deferred.get(page).preview = value;
+    else searchableText.set(page, searchText(page, value));
+  }
+}
+
+function searchText(page, body) {
+  return [page.title, body, ...Object.values(page.values)].join(' ').toLocaleLowerCase();
+}
+
+export function galleryPreviews(pages) {
+  projectText(pages, true);
+  return pages.map(page => deferred.get(page)?.preview ?? page.blocks.map(blockText).find(text => text.trim()));
+}
+
 export function searchPages(pages, query) {
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return pages;
+  projectText(pages, false);
   return pages.filter((page) => {
     if (!searchableText.has(page)) {
       if (!searchBodyText.has(page.blocks)) {
         searchBodyText.set(page.blocks, Array.from(walkBlocks(page.blocks), blockText).join(' '));
       }
-      const text = [page.title, searchBodyText.get(page.blocks), ...Object.values(page.values)].join(' ').toLocaleLowerCase();
+      const text = searchText(page, searchBodyText.get(page.blocks));
       searchableText.set(page, text);
     }
     const text = searchableText.get(page);
@@ -226,7 +305,7 @@ export function searchPages(pages, query) {
 }
 
 export function makeDatabasePage(parentId = null) {
-  return makePage({ parentId, title: '새 데이터베이스', database: makeDatabase(), blocks: [] });
+  return makePage({ parentId, title: t('새 데이터베이스'), database: makeDatabase(), blocks: [] });
 }
 
 export function removeDatabaseProperty(pages, databaseId, propertyId) {
@@ -254,7 +333,7 @@ export function removeDatabaseProperty(pages, databaseId, propertyId) {
 export function makeDatabase() {
   return {
     view: 'table', sortBy: '', descending: false, statusFilter: '', query: '',
-    properties: [makeProperty('상태', 'status'), makeProperty('날짜', 'date')],
+    properties: [makeProperty(t('상태'), 'status'), makeProperty(t('날짜'), 'date')],
   };
 }
 

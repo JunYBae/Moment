@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { read, saveCollection } from '../../shared/storage.js';
+import { storage, read, saveCollection } from '../../shared/storage.js';
 import { STORAGE_KEYS } from '../../shared/storageKeys.mjs';
 import { deletePageTree, loadNotionPages } from './notionPages.mjs';
 
@@ -7,7 +7,7 @@ const HISTORY_LIMIT = 30;
 const EDIT_GROUP_MS = 1000;
 
 export default function useNotionWorkspace() {
-  const [pages, setPages] = useState(() => loadNotionPages(read(STORAGE_KEYS.notionPages, [])));
+  const [pages, setPages] = useState(() => storage.pageList?.() ?? loadNotionPages(read(STORAGE_KEYS.notionPages, [])));
   const [saveFailed, setSaveFailed] = useState(false);
   const latest = useRef(pages);
   const past = useRef([]);

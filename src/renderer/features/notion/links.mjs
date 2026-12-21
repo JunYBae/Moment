@@ -11,3 +11,13 @@ export function syncChecks(blocks,changes){
     return next;
   });
 }
+
+// Block IDs are unique within their page. Preserve document order and completion.
+export function checklistTasks(page, selected, events) {
+  const requested = new Set(selected);
+  for (const event of events) if (event.pageId === page.id) requested.delete(event.blockId);
+  return checklist(page).filter(item=>item.title.trim() && requested.has(item.id)).map(item=>({
+    id:crypto.randomUUID(), title:item.title.trim(), done:item.done, color:'violet',
+    date:null, start:null, end:null, pageId:page.id, blockId:item.id,
+  }));
+}

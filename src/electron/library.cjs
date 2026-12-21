@@ -1,3 +1,4 @@
+const { t } = require('./language.js');
 ﻿const fs = require('node:fs');
 const fsp = fs.promises;
 const path = require('node:path');
@@ -14,7 +15,7 @@ const mime = {
 };
 const magic = Buffer.from('MOMENT02');
 const maxManifest = 64*1024*1024;
-const bad = () => new Error('백업이 손상되었거나 첨부 파일이 누락되었습니다.');
+const bad = () => new Error(t("백업이 손상되었거나 첨부 파일이 누락되었습니다."));
 const digest = data => createHash('sha256').update(data).digest();
 
 function references(backup) {
@@ -55,7 +56,7 @@ async function inspect(file) {
   try {
     const {size}=await handle.stat();
     if(size<magic.length || !(await readAt(handle,0,magic.length)).equals(magic))
-      throw new Error('모먼트 전체 백업(.moment) 파일을 선택하세요.');
+      throw new Error(t("Moment 전체 백업(.moment) 파일을 선택하세요."));
     const header=await readAt(handle,8,36);
     const length=header.readUInt32LE();
     if(length>maxManifest || size<44+length) throw bad();
@@ -130,7 +131,7 @@ function library(dir) {
       files.push({name,size:stat.size});
     }
     const bytes=Buffer.from(JSON.stringify({backup,files,state}));
-    if(bytes.length>maxManifest)throw new Error('문서 데이터가 너무 큽니다.');
+    if(bytes.length>maxManifest)throw new Error(t("문서 데이터가 너무 큽니다."));
     const header=Buffer.alloc(44);
     magic.copy(header); header.writeUInt32LE(bytes.length,8); digest(bytes).copy(header,12);
     async function* parts(){

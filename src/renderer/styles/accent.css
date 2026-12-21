@@ -30,7 +30,7 @@
 :root[data-custom-accent] :is(.rail-button.active,.tabs button.selected,.view-switch button.selected,.rail-button:hover,.task-row:hover,.widget-layout-option.selected,.moment-chip,.notion-page-item:has([aria-current]),.upcoming,.code-language-options button[aria-pressed=true]) {
   background:var(--palette-selected); color:var(--accent-text);
 }
-:root[data-custom-accent] :is(.heading-dot,.task-count,.day-heading.current span,.home-welcome h1 span,.brand-mark,.home-welcome-art,.orbit-sparkle,.quick-add,.notion-create) { color:var(--accent-text) }
+:root[data-custom-accent] :is(.heading-dot,.task-count,.day-heading.current span,.home-welcome h1 span,.brand-mark,.quick-add,.notion-create) { color:var(--accent-text) }
 :root[data-custom-accent] :is(.theme-option.selected,.theme-option.selected .theme-option-check,.widget-layout-option.selected,.moment-chip,.notion-create) { border-color:var(--accent-text) }
 :root[data-custom-accent] .theme-option.selected { box-shadow:0 0 0 1px var(--accent-text) }
 :root[data-custom-accent] .activity-cell.level-1 { background:color-mix(in srgb,var(--accent-text) 24%,var(--plan-surface)) }

@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n.mjs';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../../components/Icon.jsx';
@@ -50,15 +51,15 @@ export default function NotionPageMenu({ page, x, y, onClose, actions }) {
 
   const title = pageTitle(page);
   const items = [
-    { label: '페이지 열기', icon: 'right', action: actions.open, restoreFocus: true },
-    { label: '이름 변경', icon: 'edit', action: actions.rename },
-    { label: page.favorite ? '즐겨찾기에서 제거' : '즐겨찾기에 추가', icon: 'star', action: actions.favorite, restoreFocus: true },
-    { label: '페이지 복제', icon: 'copy', action: actions.copy, restoreFocus: true },
-    { label: '삭제', icon: 'trash', action: actions.delete, destructive: true },
+    { label: t("페이지 열기"), icon: 'right', action: actions.open, restoreFocus: true },
+    { label: t("이름 변경"), icon: 'edit', action: actions.rename },
+    { label: page.favorite ? t("즐겨찾기에서 제거") : t("즐겨찾기에 추가"), icon: 'star', action: actions.favorite, restoreFocus: true },
+    { label: t("페이지 복제"), icon: 'copy', action: actions.copy, restoreFocus: true },
+    { label: t("삭제"), icon: 'trash', action: actions.delete, destructive: true },
   ];
 
   return createPortal(
-    <div ref={menuRef} className="notion-page-menu notion-menu-items" role="menu" aria-label={`${title} 페이지 옵션`}
+    <div ref={menuRef} className="notion-page-menu notion-menu-items" role="menu" aria-label={t("{} 페이지 옵션", title)}
       onKeyDown={handleKeyDown} onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onClose();
       }} onContextMenu={(event) => event.preventDefault()}>

@@ -1,0 +1,52 @@
+dialog.notice-dialog {
+  --notice-color: var(--plan-accent);
+  width: min(410px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--plan-line);
+  border-radius: 20px;
+  background: var(--plan-surface);
+  color: var(--plan-text);
+  box-shadow: 0 18px 64px #0003, 0 4px 14px #0001;
+  font: inherit;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  animation: dialog-enter 180ms ease-out;
+}
+.notice-dialog::backdrop { background: rgb(10 11 18 / 46%); backdrop-filter: blur(4px); }
+.notice-dialog[data-danger=true] { --notice-color: var(--plan-alert); }
+.notice-heading, .notice-actions, .notice-subject { display: flex; align-items: center; gap: 10px; }
+.notice-dialog .notice-heading h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.04em; line-height: 1.4; }
+.notice-icon, .notice-dialog button { display: grid; place-items: center; }
+.notice-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: var(--notice-color);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.notice-dialog button { cursor: pointer; border: none; background: transparent; color: inherit; }
+.notice-heading button { color: var(--plan-muted); width: 30px; height: 30px; border-radius: 9px; padding: 0; }
+.notice-dialog button:hover { background: color-mix(in srgb, var(--plan-text) 8%, transparent); }
+.notice-dialog button:focus-visible { outline: 2px solid var(--plan-accent); outline-offset: 3px; }
+#notice-detail { margin-top: 16px; line-height: 1.65; font-size: 14px; color: var(--plan-muted); }
+.notice-subject {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--plan-text) 4%, transparent);
+  border: 1px solid var(--plan-line);
+  border-radius: 12px;
+}
+.notice-subject strong { flex: 1; color: var(--plan-text); max-height: 6.6em; overflow: auto; }
+.notice-subject span { font-size: 12px; font-weight: 600; color: var(--plan-alert); }
+.notice-actions { margin-top: 22px; justify-content: flex-end; flex-wrap: wrap; }
+.notice-actions button { min-width: 78px; padding: 10px 17px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+.notice-actions .notice-cancel { border: 1px solid var(--plan-line); }
+.notice-actions .notice-accept { background: var(--notice-color); color: var(--plan-surface); }
+.notice-dialog[data-danger=true] .notice-accept { background: #c73e47; color: white; }
+.notice-actions .notice-accept:hover { background: var(--notice-color); filter: brightness(1.08); }
+
+:root.widget-notice, .widget-notice body { background: transparent; min-width: 0; overflow: hidden; }
+.widget-notice .notice-dialog::backdrop { background: transparent; backdrop-filter: none; }
+.widget-notice .notice-dialog { box-shadow: 0 4px 14px #0003; animation: none; }
