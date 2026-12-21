@@ -15,7 +15,7 @@ npm run dist:win
 
 [검사 스크립트](../../scripts/release-check.cjs)가 버전과 업데이트 설정을 검사하고 런타임 의존성의 라이선스를 수집합니다. [패키지 설정](../../package.json)은 업데이트 피드를 사용하지 않습니다. 업데이터와 서명 검증 비활성화 옵션을 다시 추가하지 마세요.
 
-패키징 도구는 electron-builder 27.0.0-alpha.17로 고정했습니다. @electron/rebuild에서 node-gyp 13.2.0을 사용합니다. 정식 버전으로 전환할 때는 재정의 없이 npm ls tar, npm audit 및 두 패키지를 다시 검증합니다.
+패키징 도구는 electron-builder 27.0.0-alpha.18로 고정했습니다. @electron/rebuild에서 node-gyp 13.2.0을 사용합니다. 정식 버전으로 전환할 때는 재정의 없이 npm ls tar, npm audit 및 두 패키지를 다시 검증합니다.
 
 [정리 스크립트](../../scripts/stage-release.ps1)는 고지 파일과 버전을 확인한 뒤 설치형 EXE를 복사하고 win-unpacked 전체를 Moment 폴더 아래 ZIP으로 묶어 두 파일의 SHA-256을 계산합니다. 기존 버전 폴더를 덮어쓰지 않습니다. **release/v1.3.0/** 안의 설치형, 무설치형, SHA256SUMS.txt만 배포합니다. 같은 폴더의 Markdown은 본문용입니다. 빌드 중간 폴더에는 과거 파일이나 블록맵이 남을 수 있으므로 통째로 업로드하지 마세요.
 

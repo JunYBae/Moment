@@ -8,7 +8,7 @@
 <h1 align="center">Moment</h1>
 <p align="center">タスクを予定に変えて、その日のノートとつなぐ Windows アプリ</p>
 <p align="center">
-  <a href="package.json"><img alt="開発版 1.3.0" src="https://img.shields.io/badge/dev-1.3.0-78639f"></a>
+  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.0"><img alt="Moment 1.3.0" src="https://img.shields.io/badge/release-1.3.0-78639f"></a>
   <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
@@ -29,20 +29,20 @@
 
 ## はじめに
 
-このガイドは[開発版 1.3.0](package.json)を対象としています。以下からダウンロードできる **1.2.0** には、表示言語の切り替え、Outlook Classic 連携、ノートの読み込み速度の改善は含まれていません。画面例とリンク先のガイドの多くは韓国語です。
+Moment 1.3.0 は韓国語・英語・日本語の表示、Outlook Classic との連携、予定の自動分類に対応しています。画面例とリンク先のガイドの多くは韓国語です。
 
-### [Moment 1.2.0 をダウンロード（Windows x64）](https://github.com/JunYBae/Moment/releases/tag/v1.2.0)
+### [Moment 1.3.0 をダウンロード（Windows x64）](https://github.com/JunYBae/Moment/releases/tag/v1.3.0)
 
 | 利用方法 | ダウンロードするファイル |
 | --- | --- |
-| PC にインストール | `Moment-Setup-1.2.0-x64.exe` |
-| インストールせずに起動 | `Moment-Windows-1.2.0-x64.zip` |
+| PC にインストール | [`Moment-Setup-1.3.0-x64.exe`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Setup-1.3.0-x64.exe) |
+| インストールせずに起動 | [`Moment-Windows-1.3.0-x64.zip`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Windows-1.3.0-x64.zip) |
 
-すでに Moment をお使いの場合は、設定から全体バックアップを作成し、タスクトレイからアプリを終了してください。ZIP 版は新しいフォルダーにすべてのファイルを展開します。[1.2.0](docs/releases/release-1.2.0.md) では `Moment/모먼트.exe`、[開発版 1.3.0](docs/releases/release-1.3.0.md) では `Moment/Moment.exe` を実行します。開発版では初回起動時に既存の SQLite v2 データをバックアップし、v3 に移行します。同じ Windows アカウントでは、インストール版とポータブル版でデータを共有します。
+更新前に設定から全体バックアップを作成し、タスクトレイからアプリを終了してください。ZIP 版は新しいフォルダーにすべて展開し、`Moment/Moment.exe` を実行します。初回起動時に既存の SQLite v2 データをバックアップし、v3 に移行します。同じ Windows アカウントでは、インストール版とポータブル版でデータを共有します。
 
 ### [コード署名の方針](CODE_SIGNING.md)
 
-1.2.0 のインストール版とポータブル版はどちらも**未署名**で、自動更新には対応していません。[リリースノート](docs/releases/release-1.2.0.md)に従い、ダウンロードしたファイルの SHA-256 を同じビルドの公開値と照合してください。[プライバシー](PRIVACY.md) · [セキュリティ上の問題を報告](SECURITY.md)
+1.3.0 のインストール版とポータブル版はどちらも**未署名**で、自動更新には対応していません。[リリースノート](docs/releases/release-1.3.0.md)に従い、ダウンロードしたファイルの SHA-256 を同じビルドの公開値と照合してください。[プライバシー](PRIVACY.md) · [セキュリティ上の問題を報告](SECURITY.md)
 
 1. **Ctrl+Alt+M** を押してタスクを入力し、Enter を押します。
 2. **カレンダー → TODO** でタスクを時間枠にドラッグします。月表示の日付欄にドロップすると終日予定になります。
@@ -154,7 +154,7 @@ npm run dev
 
 ## ドキュメントとライセンス
 
-[ドキュメント一覧](docs/README.md) · [プロジェクト構成](AGENTS.md#구조) · [機能別コード一覧](docs/development/README.md) · [リリース手順](docs/releases/releasing.md) · [1.2.0 リリースノート](docs/releases/release-1.2.0.md)
+[ドキュメント一覧](docs/README.md) · [プロジェクト構成](AGENTS.md#구조) · [機能別コード一覧](docs/development/README.md) · [リリース手順](docs/releases/releasing.md) · [1.3.0 リリースノート](docs/releases/release-1.3.0.md)
 
 [変更履歴](CHANGELOG.md) · [コントリビューション](CONTRIBUTING.md) · [サードパーティーに関する表記](THIRD_PARTY_NOTICES.md)
 

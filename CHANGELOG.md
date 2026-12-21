@@ -1,8 +1,6 @@
 # 변경 이력
 
-## 미배포
-
-[1.3.0 릴리즈 노트 초안](docs/releases/release-1.3.0.md)
+## [1.3.0](docs/releases/release-1.3.0.md) · Windows x64
 
 - [카테고리 선택 메뉴](docs/images/category-auto-picker.png)에서 반짝임 아이콘과 체크 표시로 자동 분류 선택 여부를 확인할 수 있습니다.
 - [카테고리 관리](docs/images/category-linked-rules.png)에서 연결된 규칙을 확인하고 추가하거나 수정할 수 있습니다.
