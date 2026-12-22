@@ -7,6 +7,13 @@ const { checkRelease } = require('../../scripts/release-check.cjs');
 const manifest = require('../../package.json');
 const lock = require('../../package-lock.json');
 
+test('Windows packaging loads the builder and its plist default import', async () => {
+  await import('app-builder-lib');
+  const { default: plist } = await import('plist');
+  const sample = { title: 'Moment', values: [1, 2] };
+  assert.deepEqual(plist.parse(plist.build(sample)), sample);
+});
+
 test('manual release rejects update flags, feeds and verification opt-outs', () => {
   checkRelease(manifest, lock);
   assert.throws(() => checkRelease({ ...manifest, momentUpdates: true }, lock));

@@ -7,20 +7,21 @@
   계정 가입이나 클라우드 동기화 없이 업무 일정과 노트를 내 PC에 저장하는 Windows 앱
 </p>
 <p align="center">
-  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.0"><img alt="Release 1.3.0" src="https://img.shields.io/badge/Release-1.3.0-B47C55"></a>
+  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.1"><img alt="Release 1.3.1" src="https://img.shields.io/badge/Release-1.3.1-B47C55"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-607C87">
   <a href="https://github.com/JunYBae/Moment/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/JunYBae/Moment/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License ISC" src="https://img.shields.io/badge/License-ISC-827064"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Setup-1.3.0-x64.exe"><strong>설치형 다운로드</strong></a>　·　
-  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Windows-1.3.0-x64.zip"><strong>무설치 ZIP 다운로드</strong></a>
+  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Setup-1.3.1-x64.exe"><strong>설치형 다운로드</strong></a>　·　
+  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Windows-1.3.1-x64.zip"><strong>무설치 ZIP 다운로드</strong></a>
+  <br><a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 <p align="center"><strong>한국어</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
 
 ![오늘 할 일과 다가오는 일정, 최근 문서와 활동 기록](docs/images/readme/dashboard.jpg)
 
-<p align="center"><em>1.3.1 개발 화면 · 샌드 테마 · 예시 데이터</em><br>다운로드는 v1.3.0입니다. <a href="#개발-중인-기능">버전별 차이 보기</a></p>
+<p align="center"><em>Moment 1.3.1 · 샌드 테마 · 예시 데이터</em><br><a href="#새로운-기능">1.3.1 새 기능 보기</a></p>
 
 <p align="center">
   <a href="#기록은-어디에-저장되나요">저장과 보안</a>　·　<a href="#시작하기">시작하기</a>　·　<a href="#홈과-일정">일정</a>　·　<a href="#노트와-데이터베이스">노트</a>　·　<a href="#바탕화면-위젯">위젯</a>　·　<a href="#개발과-빌드">개발</a>
@@ -36,7 +37,7 @@
 
 > [!IMPORTANT]
 > **회사 PC에서 사용하기 전에**<br>
-> v1.3.0 설치형과 무설치형은 모두 미서명입니다. 사내 소프트웨어 실행 정책과 업무 자료의 로컬 저장 허용 여부를 확인하세요.
+> v1.3.1 설치형과 무설치형은 모두 미서명입니다. 사내 소프트웨어 실행 정책과 업무 자료의 로컬 저장 허용 여부를 확인하세요.
 
 <details>
 <summary><strong>IT·보안 담당자용 안내</strong>　외부 통신, Outlook 연동, 백업과 삭제</summary>
@@ -49,7 +50,7 @@
 | 백업 | 전체 백업에는 첨부 원본이 포함됩니다. 회사에서 허용한 위치에 보관하세요. Outlook 연동 일정과 해당 일정의 메모는 제외됩니다. |
 | 삭제 | 앱을 제거해도 로컬 기록과 별도 백업 파일이 남을 수 있습니다. |
 
-[개인정보 처리 안내](PRIVACY.md) · [코드 서명 정책](CODE_SIGNING.md) · [SHA-256 확인 방법](docs/releases/release-1.3.0.md) · [보안 신고](SECURITY.md)
+[개인정보 처리 안내](PRIVACY.md) · [SHA-256 확인 방법](docs/releases/release-1.3.1.md) · [보안 신고](SECURITY.md)
 
 </details>
 
@@ -63,8 +64,10 @@
 <summary>처음 설치하거나 다른 PC로 옮길 때</summary>
 
 - **무설치 ZIP**은 새 폴더에 모두 압축 해제한 뒤 `Moment/Moment.exe`를 실행하세요. ZIP이나 실행 폴더만 복사하면 기록은 옮겨지지 않습니다.
-- **업데이트 전** 설정에서 전체 백업을 만들고 트레이에서 앱을 종료하세요. v1.3.0은 첫 실행 시 SQLite v2 데이터를 백업하고 v3로 이전합니다. 자동 업데이트는 지원하지 않습니다.
+- **업데이트 전** 설정에서 전체 백업을 만들고 트레이에서 앱을 종료하세요. 첫 실행 시 SQLite v2 데이터를 백업하고 v3로 이전합니다. 자동 업데이트는 지원하지 않습니다.
 - **다른 PC로 이전**하려면 설정에서 **백업 및 복원**을 열어 `.moment` 파일을 내보내세요. 복원하면 현재 기록이 교체됩니다. Outlook 연결 해제나 전체 복원 시 연동 일정의 로컬 메모·설정·완료 기록도 삭제됩니다.
+
+**제거 방법**　트레이에서 Moment를 종료하세요. 설치형은 Windows 설정의 **앱 → 설치된 앱**에서 Moment를 제거하고, 무설치형은 압축을 푼 앱 폴더를 삭제하세요. 사용자 기록과 별도 백업은 남을 수 있습니다.
 
 [백업과 복원](docs/guides/media-guide.md) · [Windows 로그인 시 자동 실행](docs/guides/planner-guide.md#자동-실행)
 
@@ -110,9 +113,9 @@
 
 [위젯 설정과 사용법](docs/guides/planner-guide.md#바탕화면-위젯)
 
-## 개발 중인 기능
+## 새로운 기능
 
-**1.3.1 미리보기** · 아래 기능은 v1.3.0 다운로드에 포함되지 않습니다.
+**Moment 1.3.1** · 바로가기, 위젯 즐겨찾기와 일정 관리 개선
 
 - **[바로가기](docs/guides/planner-guide.md#바로가기)** — 파일, 폴더, 웹 주소를 그룹으로 정리하고 즐겨찾기를 위젯에서 엽니다.
 - **[캘린더](docs/guides/planner-guide.md#카테고리-숨기기)** — 카테고리별 일정을 숨기고 자동 분류 규칙을 적용하기 전에 변경 건수를 확인합니다.
@@ -158,7 +161,7 @@ npm run dev
 
 ## 문서와 라이선스
 
-[문서 색인](docs/README.md) · [프로젝트 구조](AGENTS.md#구조) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.3.0 릴리즈 노트](docs/releases/release-1.3.0.md)
+[문서 색인](docs/README.md) · [프로젝트 구조](AGENTS.md#구조) · [기능별 코드 지도](docs/development/README.md) · [배포 절차](docs/releases/releasing.md) · [1.3.1 릴리즈 노트](docs/releases/release-1.3.1.md)
 
 [변경 이력](CHANGELOG.md) · [기여 방법](CONTRIBUTING.md) · [오픈소스 고지](THIRD_PARTY_NOTICES.md)
 
