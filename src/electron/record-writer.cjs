@@ -1,3 +1,4 @@
+const {validGroups}=require('../renderer/features/shortcuts/shortcuts.mjs');
 const { sourceOf } = require('../renderer/features/categories/rules.mjs');
 const { keys, collections, metadata, blockTree } = require('./record-codec.cjs');
 
@@ -126,7 +127,17 @@ function recordWriter(db) {
         throw new TypeError('Invalid record');
       }
       const [group,id,kind,child] = fields;
-      if (fields.length === 1) {
+      if (fields.length===1 && group===keys.shortcuts) {
+        const groups=JSON.parse(value);
+        if (value!==null && !validGroups(groups)) throw new TypeError('Invalid shortcuts');
+        query('DELETE FROM shortcut_groups').run();
+        groups?.forEach(({id,name,collapsed,items},position)=>{
+          put('shortcut_groups',{id},{name,collapsed:Number(collapsed),position});
+          items.forEach(({id:itemId,name,type,target,icon,color,favorite,customIcon,favoritePosition},position)=>{
+            put('shortcuts',{id:itemId},{group_id:id,name,type,target,icon,color,favorite:Number(favorite),custom_icon:customIcon ?? null,favorite_position:favoritePosition ?? null,position});
+          });
+        });
+      } else if (fields.length === 1) {
         if (value === null) query('DELETE FROM settings WHERE key=?').run(group);
         else put('settings',{key:group},{value:collections.has(group) ? '[]' : value});
         if (collections.has(group)) {

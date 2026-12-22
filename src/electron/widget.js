@@ -9,6 +9,7 @@ const listTitle = document.querySelector('#list-title');
 let payload = null;
 let selectedDate = null;
 let pendingOnly = false;
+let monthDots = true;
 const filter=document.querySelector('#remaining');
 const progress=document.querySelector('#progress');
 const switcher=document.querySelector('#switch');
@@ -45,7 +46,8 @@ function renderEvents(events, isToday) {
   progress.value=done;
   count.textContent=done+' / '+events.length+(" " + t("완료"));
   filter.setAttribute('aria-pressed',String(pendingOnly));
-  filter.textContent=pendingOnly?t("✓ 미완료만"):t("미완료만");
+  filter.title=t('미완료만');
+  filter.setAttribute('aria-label',filter.title);
   const target=isToday?t("오늘"):getLanguage()==='en'?new Date(selectedDate+'T12:00:00').toLocaleDateString(locale(),{month:'short',day:'numeric'}):Number(selectedDate.slice(5,7))+(getLanguage()==='ja'?'月':'월 ')+Number(selectedDate.slice(8,10))+(getLanguage()==='ja'?'日':'일');
   const hasDue = events.some(event => event.due);
   listTitle.textContent = (isToday ? t("오늘의 일정") : t("{} 일정",target)) + (hasDue ? (" " + t("· 마감")) : '');
@@ -176,6 +178,9 @@ function calendarPeriod(model, today) {
   document.querySelector('#next-month').setAttribute('aria-label', monthly ? t("다음 달") : t("다음 주"));
   for (const id of Object.keys(views)) document.querySelector('#' + id).setAttribute('aria-pressed', String(id === view));
   root.dataset.view = view;
+  // Adjacent-month cells do not change a monthly banner. Weeks follow the selected day.
+  const month=monthly ? model.month : Number(selectedDate.slice(5,7));
+  calendar.dataset.season=['winter','spring','summer','autumn'][Math.floor(month % 12 / 3)];
   calendar.style.setProperty('--columns',columns);
   calendar.style.setProperty('--weeks',rows);
   return {visible, weeks, columns, monthly, rows};
@@ -248,10 +253,11 @@ function render() {
   const { theme, date, layout } = payload;
   const today = localDateKey(new Date(date));
   root.dataset.theme = theme;
-  root.dataset.palette=payload.palette||theme;
+  root.dataset.palette=payload.palette||theme||'dark';
   root.style.setProperty('--accent',payload.accentText || '');
-  switcher.textContent=layout==='calendar'?t("목록"):t("달력");
-  switcher.title=getLanguage()==='en'?'Switch to '+switcher.textContent:switcher.textContent+(" " + t("보기로 전환"));
+  const mode=layout==='calendar'?t("목록"):t("달력");
+  switcher.title=getLanguage()==='en'?'Switch to '+mode:mode+(" " + t("보기로 전환"));
+  switcher.setAttribute('aria-label',switcher.title);
   root.dataset.layout = layout;
   document.querySelector('#title').textContent = window.desktopWidget.development ? 'Moment Dev' : t("Moment");
   dateLabel.textContent = new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', weekday: getLanguage()==='en'?'short':'long' }).format(new Date(date));
@@ -269,8 +275,11 @@ function render() {
   const lanesShown = Math.min(2, weeks[0].reduce((count, bar) => Math.max(count, bar.lane + 1), 1));
   days.style.setProperty('--lanes', lanesShown);
   const height = days.clientHeight || 380;
-  const monthCapacity = days.clientWidth / columns < 40 ? 0 : Math.max(0, Math.floor((height / rows - 28) / 18));
-  const capacity = monthly ? monthCapacity : lanesShown;
+  const cellWidth=days.clientWidth / columns;
+  const dotLimit=cellWidth < 44 ? 3 : 5;
+  const monthCapacity = cellWidth < 40 ? 0 : Math.max(0, Math.floor((height / rows - 28) / 18));
+  const dotsOnly = monthly && monthDots;
+  const capacity = dotsOnly ? 0 : monthly ? monthCapacity : lanesShown;
   const compact = capacity === 0;
   days.dataset.compact = String(compact);
   for (const [index, day] of visible.entries()) {
@@ -289,6 +298,22 @@ function render() {
     dateNumber.className = `month-date${day.date === today ? ' today' : ''}`;
     dateNumber.textContent = String(day.day);
     button.append(dateNumber);
+    button.addEventListener('click', () => selectDay(day.date));
+    days.append(button);
+    if (dotsOnly) {
+      const dots=document.createElement('span');
+      dots.className='month-dots';
+      for (const event of day.events.slice(0,dotLimit)) {
+        const dot=document.createElement('span');
+        dot.className='event-dot';
+        dot.style.setProperty('--event-color',event.color);
+        dot.title=event.title;
+        bindEventMenu(dot,event,day.date);
+        dots.append(dot);
+      }
+      button.append(dots);
+      continue;
+    }
     if (day.events.length) button.style.setProperty('--dot',day.events[0].color);
     const bars = weeks[row].filter(bar => bar.start <= col && bar.end >= col && bar.lane < capacity);
     const lanes = bars.reduce((max, bar) => Math.max(max, bar.lane + 1), 0);
@@ -313,10 +338,8 @@ function render() {
       entries.append(more);
     }
     button.append(entries);
-    button.addEventListener('click', () => selectDay(day.date));
-    days.append(button);
   }
-  for (const [week, bars] of weeks.entries()) {
+  if (!dotsOnly) for (const [week, bars] of weeks.entries()) {
     const layer = document.createElement('div');
     layer.className = 'month-bars';
     layer.style.gridRow = String(week + 1);
@@ -400,11 +423,117 @@ function updatePinLabel() {
   pin.title = pinned ? t("항상 위 고정 해제") : t("항상 위 고정");
   pin.setAttribute('aria-label',pin.title);
 }
+const favorites=document.querySelector('#favorites');
+let showFavorites=true;
+const marks={
+  folder:'M3 6Q3 4 5 4H10L12 7H19Q21 7 21 9V18Q21 20 19 20H5Q3 20 3 18Z',
+  globe:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12a4 9 0 1 0 8 0a4 9 0 1 0-8 0M3 12h18',
+  note:'M5 3h10l4 4v14H5ZM9 11h6M9 15h5',
+  star:'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9Z',
+  calendar:'M3 5h18v16H3ZM7 3v5M17 3v5M3 11h18',
+  home:'M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10',
+};
+let draggedFavorite=null;
+let insertTarget=null;
+function clearFavoriteMarker() {
+  if (insertTarget) delete insertTarget.dataset.insert;
+  insertTarget=null;
+}
+function endFavoriteDrag() {
+  clearFavoriteMarker();
+  if (draggedFavorite) delete draggedFavorite.button.dataset.dragging;
+  draggedFavorite=null;
+}
+function enableFavoriteDrag(button,id) {
+  button.draggable=true;
+  button.addEventListener('dragstart',event=>{
+    endFavoriteDrag();
+    draggedFavorite={button,id};
+    event.dataTransfer.effectAllowed='move';
+    event.dataTransfer.setData('application/x-moment-favorite','move');
+    button.dataset.dragging='true';
+  });
+  button.addEventListener('dragend',endFavoriteDrag);
+  function isAfter(event) {
+    const rect=button.getBoundingClientRect();
+    return event.clientY>=rect.top+rect.height/2;
+  }
+  button.addEventListener('dragover',event=>{
+    if (!draggedFavorite || draggedFavorite.id===id) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='move';
+    if (insertTarget!==button) clearFavoriteMarker();
+    insertTarget=button;
+    button.dataset.insert=isAfter(event)?'after':'before';
+  });
+  button.addEventListener('dragleave',event=>{
+    if (insertTarget===button && !button.contains(event.relatedTarget)) clearFavoriteMarker();
+  });
+  button.addEventListener('drop',event=>{
+    if (!draggedFavorite) return;
+    event.preventDefault();
+    const source=draggedFavorite.id;
+    endFavoriteDrag();
+    if (source!==id) window.desktopWidget.action({type:'favorite-move',date:chosenDate(),id:source,targetId:id,after:isAfter(event)});
+  });
+}
+function renderFavorites(items) {
+  endFavoriteDrag();
+  favorites.setAttribute('aria-label',t('즐겨찾기'));
+  favorites.hidden=!showFavorites || !items.length;
+  if (!items.length) {favorites.replaceChildren();return;}
+  const add=document.createElement('button');
+  add.id='favorite-add';
+  add.title=t('즐겨찾기 추가');
+  add.setAttribute('aria-label',add.title);
+  const plus=document.createElement('span');
+  plus.textContent=t('추가');
+  add.append(plus);
+  add.addEventListener('click',()=>action('add-favorite'));
+  favorites.replaceChildren(...items.map(item=>{
+    const button=document.createElement('button');
+    const label=document.createElement('span');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    const fallback=item.type==='url'?'globe':item.type==='file'?'note':'folder';
+    path.setAttribute('d',marks[Object.hasOwn(marks,item.icon)?item.icon:fallback]);
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    svg.append(path);
+    button.style.setProperty('--tint',item.color);
+    button.setAttribute('aria-label',item.name);
+    button.title=item.name;
+    // Prefer word boundaries in file names like DesignArchive2026.
+    const parts=item.name.split(/(?<=[a-z])(?=[A-Z])|(?<=[A-Za-z가-힣])(?=\d)|(?<=[_./])(?=\S)/);
+    parts.forEach((part,index)=>{
+      if (index) label.append(document.createElement('wbr'));
+      label.append(part);
+    });
+    if (item.customIcon) {
+      const image=document.createElement('img');
+      image.alt='';
+      image.draggable=false;
+      image.onerror=()=>image.replaceWith(svg);
+      image.src='data:image/png;base64,'+item.customIcon;
+      button.append(image,label);
+    } else button.append(svg,label);
+    if (items.length>1) enableFavoriteDrag(button,item.id);
+    button.addEventListener('contextmenu',event=>{
+      event.preventDefault();
+      action('favorite-context',item.id);
+    });
+    button.addEventListener('click',async()=>{
+      const ok=await window.desktopWidget.openFavorite(item.id).catch(()=>false);
+      button.dataset.error=String(!ok);
+      button.title=ok?item.name:t('바로가기를 열 수 없습니다. 편집에서 경로를 확인하세요.');
+    });
+    return button;
+  }),add);
+}
 window.desktopWidget.onUpdate(next=>{
   if (next.language && next.language!==getLanguage()) {
     setLanguage(next.language);
     widgetLabels.forEach(apply=>apply());
-    document.querySelector('#fold-label').textContent=folded?t('펼치기'):t('접기');
     fold.title=folded?t('위젯 펼치기'):t('위젯 접기');
     fold.setAttribute('aria-label',fold.title);
     updatePinLabel();
@@ -412,6 +541,7 @@ window.desktopWidget.onUpdate(next=>{
   if(payload && (payload.layout!==next.layout || selectedDate===localDateKey(new Date(payload.date)) &&
     localDateKey(new Date(next.date))!==selectedDate)) selectedDate=null;
   payload=next;
+  renderFavorites(next.favorites || []);
   redraw();
 });
 document.querySelector('#open').addEventListener('click', () => window.desktopWidget.action({type:'date',date:chosenDate()}));
@@ -452,18 +582,21 @@ opacity.addEventListener('input', () => {
 pin.addEventListener('click', () => window.desktopWidget.control('pinned', !pinned));
 fold.addEventListener('click', () => window.desktopWidget.control('collapsed', !folded));
 window.desktopWidget.onControls(state => {
+  const changed=monthDots!==(state.monthDots!==false) || showFavorites!==(state.favorites!==false);
+  monthDots=state.monthDots!==false;
+  showFavorites=state.favorites!==false;
+  favorites.hidden=!showFavorites || !payload?.favorites?.length;
   pinned = state.pinned;
   folded = state.collapsed;
+  if (folded || favorites.hidden) endFavoriteDrag();
   pin.setAttribute('aria-pressed', String(pinned));
   updatePinLabel();
   root.dataset.folded = String(folded);
   root.dataset.upward = String(!!state.upward);
-  document.querySelector('#fold-label').textContent = folded ? t("펼치기") : t("접기");
   fold.title = folded ? t("위젯 펼치기") : t("위젯 접기");
   fold.setAttribute('aria-label', fold.title);
   fold.setAttribute('aria-expanded', String(!folded));
-  if (document.activeElement !== opacity) {
-    opacity.value = String(state.opacity);
-    percent.textContent = state.opacity + '%';
-  }
+  if (Number(opacity.value)!==state.opacity) opacity.value=String(state.opacity);
+  percent.textContent=state.opacity+'%';
+  if(changed && payload?.layout==='calendar' && view==='month-view') redraw();
 });

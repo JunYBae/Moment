@@ -52,7 +52,7 @@ try {
 }
 ```
 
-- `node --test --test-name-pattern="calendar category" tests/electron/notes.e2e.mjs`로 작은 창에 카테고리 60개를 표시하고 스크롤바 숨김, 휠 이동, 마지막 항목 선택, 첫 항목으로 포커스 복귀 및 항목 전체 노출과 관리·위젯·설정 버튼 위치를 확인한다.
+- `node --test --test-name-pattern="calendar category" tests/electron/notes.e2e.mjs`로 작은 창에 카테고리 60개를 표시하고 스크롤바 숨김, 휠 이동, 마지막 항목 선택, 첫 항목으로 포커스 복귀와 관리·위젯·설정 버튼 위치를 확인한다.
 - `node --test tests/renderer/features/notion/links.test.mjs`로 동일 제목, 중첩 항목, 중복 방지와 100개 전송 순서를 확인한다. `node --test --test-name-pattern="checklist transfer" tests/electron/notes.e2e.mjs`로 마우스 전송, 전체 선택, 완료 항목 필터, 취소, 체크 동기화와 재시작 후 연결을 확인한다. [팝업 예시](../images/checklist-transfer.png)를 갱신할 때만 `MOMENT_CAPTURE_CHECKLIST=1`을 설정한다.
 - `node --test --test-name-pattern="home circle" tests/electron/notes.e2e.mjs`로 다섯 테마에서 주황색과 파란색을 선택해 홈 중앙 원의 그라데이션·그림자·테두리와 바깥쪽 두 원의 색이 바뀌는지 확인한다. 기본색 복원 후 처음 색과 일치해야 한다. [홈 예시 화면](../images/home-accent.png)을 갱신할 때만 `MOMENT_CAPTURE_HOME_ACCENT=1`을 설정한다.
 
@@ -70,8 +70,8 @@ try {
 - `node --test --test-name-pattern="widget create" tests/electron/notes.e2e.mjs`로 본체를 숨긴 채 위젯 팝업이 하나만 열리는지, 일정 추가 시 선택한 날짜가 표시되는지, 시간 일정·종일 일정·날짜 없는 TODO가 저장되는지 확인한다. 같은 테스트에서 수정, 삭제 취소와 확정, 반복 회차 수정과 개별·전체 삭제를 검증한다. Windows 우클릭 메뉴만 테스트 대역을 사용한다. 실제 위젯 경고창에서 취소 버튼의 초기 포커스, 전환 창을 닫을 때 작성 중인 내용 유지, 원본이 변경된 일정의 삭제 실패 안내를 확인한다.
 - `node --test tests/electron/widget-data.test.mjs tests/electron/widget-view.test.mjs tests/renderer/features/home/dashboard.test.mjs`로 마감과 일정 중복, 날짜 전환, 반복 예외, 완료 필터와 실제 일정 날짜로 전달되는 동작을 확인한다. 목록형과 캘린더형 모두 마감 항목이 먼저 표시되어도 가장 가까운 미완료 시간 일정에 **다음**이 붙는지 확인한다. 아래 화면 테스트에서 [위젯 마감 예시](../images/widget-deadlines.png)를 갱신할 때만 `MOMENT_CAPTURE_DEADLINES=1`을 설정한다.
 - `node --test --test-name-pattern="widget deadline title" tests/electron/widget-view.test.mjs`로 [위젯 제목](../guides/planner-guide.md#위젯에서-마감-확인하기)의 날짜·마감 표시와 완료 개수를 확인한다. 목록형과 캘린더형에서 마지막 마감 추가·변경·삭제, 미완료 필터, 연말 자정 이월을 검사한다. 캘린더형에서는 보기 전환과 오늘 복귀, 기한이 지난 오늘 일정을 완료한 뒤의 표시도 확인한다.
-- `node --test --test-name-pattern="page options stay|widget fold" tests/electron/notes.e2e.mjs`로 목차와 페이지 옵션이 겹치는 위치의 클릭 대상, 메뉴를 닫은 뒤 목차 열기, 위젯 너비 300~720px에서 영어 Calendar 버튼과 고정 버튼의 간격을 확인한다. 두 예시 이미지를 갱신할 때는 `MOMENT_CAPTURE_MENU_FIX=1`을 지정한다.
-- `node --test --test-name-pattern="widget fold" tests/electron/notes.e2e.mjs`로 위·아래 펼침 시 접기 버튼 좌표, 작업주·주간·월간의 왼쪽 달력과 오른쪽 일정 목록 배치, 시간표의 시작 위치·길이·현재 시각선과 스크롤 유지, 날짜 선택에 따른 목록 갱신, 연도 경계 이동, 오늘 복귀와 좁은 창을 확인한다. [예시 화면](../images/widget-upward.png)을 갱신할 때만 환경 변수 `MOMENT_CAPTURE_WIDGET=1`을 지정한다.
+- `node --test --test-name-pattern="page options stay|widget fold" tests/electron/notes.e2e.mjs`로 목차와 페이지 옵션이 겹치는 위치의 클릭 대상, 메뉴를 닫은 뒤 목차 열기, 위젯 너비 300~720px에서 영어 달력 전환 아이콘과 고정 버튼의 간격을 확인한다. 두 예시 이미지를 갱신할 때는 `MOMENT_CAPTURE_MENU_FIX=1`을 지정한다.
+- `node --test --test-name-pattern="widget fold" tests/electron/notes.e2e.mjs`로 즐겨찾기 표시·숨김·ID 전달, 점선 추가 버튼과 즐겨찾기 기본 선택, 도구 모음 클릭 영역과 간격, 미완료 필터 전환, 사계절 SVG 로딩과 월간 800×600에서 하루 세 일정 표시, 목록·달력 전환과 재시작 후 사용자 지정 크기 유지, 위·아래 펼침 시 접기 버튼 좌표, 작업주·주간·월간의 왼쪽 달력과 오른쪽 일정 목록 배치, 시간표의 시작 위치·길이·현재 시각선과 스크롤 유지, 날짜 선택에 따른 목록 갱신, 연도 경계 이동, 오늘 복귀와 좁은 창을 확인한다. [예시 화면](../images/widget-upward.png)을 갱신할 때만 환경 변수 `MOMENT_CAPTURE_WIDGET=1`을 지정한다.
 - 다크·라이트 모드에서 이모지 선택, 검색, 하위 페이지, 재로드와 초기화를 검증한다. 데이터베이스 명령과 부모 링크, 속성 추가·삭제·되돌리기도 확인한다. 속성 삭제 시 실제 확인창에서 값 개수를 확인하고 취소와 삭제를 각각 실행한다.
 - `warning dialog`는 문서명과 하위 페이지 수, 취소 버튼 초기 포커스, Esc 취소, 삭제 후 되돌리기를 확인한다. `backup completion`은 복원 전 보관 여부를 묻는 창을 닫으면 복원이 중단되고 **백업 없이 계속**을 누르면 복원되는지 확인한다.
 - `npm run dev`로 확인한다. `npm start`는 마지막 빌드를 사용하므로 먼저 다시 빌드한다. 두 명령은 같은 개발 프로필을 사용한다.
@@ -171,7 +171,29 @@ node --test --test-name-pattern="Outlook" tests/electron/notes.e2e.mjs
 
 ## 자동 분류
 
-- [카테고리 선택 메뉴](../images/category-auto-picker.png)에서 자동 분류를 선택하면 일반 카테고리와 같은 크기(계산된 CSS 너비·높이 각 18px)의 반짝임 아이콘과 체크가 표시되는지 확인한다. 직접 미지정을 선택한 항목은 일괄 분류해도 유지되어야 한다. 자동 분류를 다시 선택하고 저장하면 일치한 카테고리 이름과 반짝임 아이콘이 표시되어야 한다.
+- `rule offer and global switch`에서 카테고리 관리의 취소·활성화·안내 닫기·비활성화와 재시작 후 설정값을 확인한다. `widget create`에서는 위젯에서 켠 직후 메뉴와 편집 창을 다시 열었을 때의 상태를 검사한다. 저장 실패 시 규칙과 활성화 상태가 함께 롤백되어야 한다.
+
+기존 일정 적용 확인창은 임시 프로필에서 다음 명령으로 검증한다.
+
+```powershell
+node --test --test-name-pattern="rule offer|category rules creation" tests/electron/notes.e2e.mjs
+```
+
+| 조건 | 기대 결과 |
+|---|---|
+| 저장된 일정과 TODO가 없는 경우 | 규칙을 켜거나 수정해도 확인창이 열리지 않는다. |
+| 수동으로 지정한 기본 카테고리와 다른 카테고리만 존재 | 확인창을 생략하고 수동 지정을 유지한다. |
+| 전체 자동 분류를 끄고 규칙을 추가한 뒤 기능을 켬 | 기능을 켤 때 묻는다. 닫기 후 재시작해도 규칙은 남고 기존 일정은 유지된다. |
+| 비활성 규칙을 수정하고 일치 항목이 없는 상태로 켬 | 수정 시 묻지 않는다. 켠 뒤 미리보기에서 적용 버튼은 비활성화된다. |
+| 카테고리 관리에서 여러 규칙을 추가 | 취소하면 원본을 유지한다. 최종 저장 후 한 번만 묻고, 미리보기에서는 저장하지 않는다. 적용 후 재시작해 우선순위, 반복 일정 한 건 집계, 완료 및 수동 지정 보존을 확인한다. |
+
+- `category rules creation`에서 활성 규칙 추가·수정·재활성화, 전체 기능 켜기, 카테고리 관리 최종 저장 후의 확인창을 검사한다. 나중에 선택과 미리보기 취소 시 기존 일정이 보존되고 순서 변경·비활성화·카테고리 관리 취소 시 확인창이 뜨지 않아야 한다.
+
+- 기존 규칙 편집 시에만 삭제 버튼을 표시한다. 삭제 확인 취소, 카테고리 관리의 변경 취소와 저장, 설정에서의 즉시 삭제, 기존 일정의 분류 유지를 `category rules creation`에서 검사한다.
+
+- [규칙 이동](../images/category-rule-order.png)은 `node --test tests/renderer/features/categories/order.test.mjs`로 높이가 다른 행의 경계와 양방향 순서를 검증한다. Electron의 `category rules creation`에서 드래그 이벤트로 미리보기 위치, 취소 시 원래 순서 유지, 위아래 이동 후 DB 저장을 확인한다. 동작 줄이기 설정에서는 위치와 순위만 바뀌고 카드 이동 효과는 생략한다.
+
+- [카테고리 선택 메뉴](../images/category-auto-picker.png)에서 자동 분류를 선택하면 일반 카테고리와 같은 크기의 반짝임 아이콘과 체크가 표시되는지 확인한다. 직접 미지정을 선택한 항목은 일괄 분류해도 유지되어야 한다. 자동 분류를 다시 선택하고 저장하면 일치한 카테고리 이름과 반짝임 아이콘이 표시되어야 한다.
 
 - `node --test tests/renderer/features/categories/rules.test.mjs tests/electron/records.test.mjs`로 조건 조합, 수동 보호, 반복 예외, 이전 DB 이관과 Outlook 분류를 검증한다.
 - `node --test --test-name-pattern="category rules creation" tests/electron/notes.e2e.mjs`로 예시 프로필에서 규칙 생성, 복제, 정렬, 일괄 적용, 수동 지정, 재시작, 카테고리별 규칙 편집 취소, 대소문자 스위치, 신규 카테고리와 규칙 동시 저장 및 연결 규칙 삭제를 확인한다. MOMENT_CAPTURE_RULES=1로 [화면](../images/category-rules.png)을 다시 촬영한다.
@@ -229,3 +251,49 @@ try {
 | 500 | 14.64 / 136.07 | 14.79 / 30.84 |
 
 규칙이 많을 때 마지막 일치와 불일치 비용이 증가한다. 현재 미리보기는 토글할 때마다 전체 대상의 규칙을 다시 검사한다. 후속 최적화는 동일한 제목의 정규화 중복과 두 범위의 중복 판정을 줄인 뒤 같은 조건으로 비교한다. 이 측정은 긴 메모와 대량 반복 회차의 렌더링 부하를 포함하지 않는다.
+
+## TODO 완료 목록
+
+`node --test --test-name-pattern="TODO completion|backup completion|language backup matrix" tests/electron/notes.e2e.mjs`로 검증한다. MOMENT_CAPTURE_TODO=1로 [예시 화면](../images/todo-history.png)을 갱신한다.
+
+- 일반 동작과 동작 줄이기, 빠른 체크 해제와 연속 체크, 검색 결과가 한 건일 때 마지막 완료 해제를 확인한다.
+- 완료 5,004건을 넣고 처음에는 완료 행이 없고 펼치면 최대 9개 행만 렌더링되는지 확인한다. 끝까지 스크롤해 완료를 해제하고 재시작 후 접힘과 개수를 검사한다.
+- 오늘 탭은 완료 항목을 그대로 표시한다. 백업 복원과 언어 변경 후에는 TODO 완료 목록을 펼쳐 체크 상태를 확인한다.
+
+## 일정 우클릭 메뉴
+
+연이어 일정을 삭제하면 첫 번째 알림의 만료 시점에도 마지막 알림이 남아 있어야 한다. 마지막 삭제 알림은 5초 뒤 자동으로 닫히고 삭제한 항목은 그대로 삭제된 상태여야 한다.
+
+`node --test --test-name-pattern="sidebar context menu|Outlook sync" tests/electron/notes.e2e.mjs`로 오늘과 TODO의 수정·삭제, 취소와 복구, 반복 회차와 전체 삭제, 완료 목록의 화면 경계, Outlook의 삭제 제한을 확인한다. MOMENT_CAPTURE_TASK_MENU=1로 [예시 이미지](../images/task-menu.png)를 갱신한다.
+
+## 카테고리 숨기기
+
+- `node --test --test-name-pattern="category visibility" tests/electron/notes.e2e.mjs`로 변경 취소, 숨긴 카테고리의 순서와 회색 표시 유지, 강조 해제, 달력과 오늘·TODO·완료 목록, 재시작과 다시 표시를 확인한다. MOMENT_CAPTURE_RULES=1로 [화면](../images/category-visibility.png)을 갱신한다.
+- `node --test tests/electron/widget-data.test.mjs tests/electron/records.test.mjs`에서 위젯의 일정, 마감, Outlook, 기본값, 반복 예외와 백업 호환성을 확인한다.
+
+## 바로가기
+
+- `node --test --test-name-pattern="widget favorite order" tests/electron/notes.e2e.mjs`는 두 그룹의 즐겨찾기 세 개를 위젯에서 재정렬하고 설정 화면으로 실제 `.moment` 파일을 내보낸다. 파일에 저장된 순번을 확인한 뒤 위젯에서 순서를 다시 바꾸고 백업을 불러온다. 복원 직후와 같은 임시 프로필로 Electron을 재실행한 후 메인 앱과 위젯의 순서가 백업 시점과 같고 원래 그룹별 카드 순서가 유지되는지 검사한다. 파일 선택과 두 창 사이의 IPC 전달은 테스트용으로 대체한다.
+
+- `widget fold`에서 달력형과 목록형의 즐겨찾기 드래그 방향, 가로 안내선, 취소와 놓기 이후 정리, 추가 버튼 제외를 확인한다. `main.test.cjs`는 해제·삭제된 ID와 잘못된 이동 요청을 거부하는지 검사한다. `shortcuts grouped`에서 위젯의 정렬 요청을 받은 후 메인 화면과 위젯에 전달되는 순서가 일치하는지 확인한다.
+
+- `shortcuts grouped`에서 카드 좌우와 그룹 상하에 표시되는 강조색 안내선을 검사한다. 그룹을 다른 그룹의 카드 위로 끌 때 가로선이 유지되고, 놓으면 안내선이 사라지고 표시된 위치로 이동하는지 확인한다. 서로 다른 그룹의 즐겨찾기를 양방향으로 끌어 삽입 표시, 원본 그룹 순서, 위젯 전달 순서와 다시 열었을 때의 순서를 검사한다. `shortcuts.test.mjs`와 `records.test.mjs`에서 별 해제·재등록, 기존 DB 이관, 백업 복원 및 잘못된 순번 거부를 확인한다.
+
+- `shortcuts grouped`에서 PNG·JPEG·WebP의 128×128 변환과 여백 투명도, 기본 아이콘 복귀, 용량 초과·위장 파일·손상 파일 거부와 기존 미리보기 유지를 검사한다. 임시 프로필에 만든 PNG를 실제 파일로 첨부한 뒤 원본을 삭제하고 화면을 다시 불러와 카드와 즐겨찾기의 이미지가 저장 당시와 일치하는지 확인한다. `widget create`와 `widget fold`에서 편집창 저장과 즐겨찾기 이미지 표시를 검사한다.
+- `node --test --test-name-pattern="shortcut icon" tests/electron/records.test.mjs`로 v3 열 추가, 재시작, 잘못된 PNG 백업 거부, 전체 복원과 첨부 해제를 확인한다. 바로가기 삭제 후 DB에 아이콘이 남지 않는지, 삭제 전 백업으로 복원되는지도 검사한다.
+
+- `shortcuts grouped` 시나리오는 검색창의 강조색 커서와 단일 포커스 테두리, 입력 시에만 표시되는 지우기 버튼과 클릭 후 입력 포커스 유지, 공통 스크롤바, 두 가지 등록 탭, 기본 아이콘·사용자 색상 유지, 점선 카드의 그룹 선택, 위험한 주소 거부, 즐겨찾기, 재시작, 통합 검색과 삭제를 확인한다.
+- `shortcuts.test.cjs`는 실제 외부 프로그램을 실행하지 않고 파일 종류와 경로, 열기 요청을 검사한다. `records.test.mjs`에서 전체 백업 복원과 이전 백업 호환을 검증한다.
+- Windows에서 탐색기로부터 폴더와 파일을 놓고 연결 프로그램, 파일 위치 열기, 원본 이동 후 경로 변경을 확인한다.
+
+## 위젯 배치와 월간 표시
+
+`widget create`에서 메인 창을 열지 않고 즐겨찾기를 추가·수정한다. 추가 취소 시 항목이 생기지 않고 저장 시 위젯에 전달한 즐겨찾기와 저장값이 일치하는지 검사한다. 삭제를 취소하면 항목이 유지되고 확인하면 사라지는지 검사한다. `widget fold`에서 긴 즐겨찾기 이름과 공백 없는 이름의 줄바꿈, 다음 버튼과의 겹침 여부, 목록형 폭 300~540px과 달력형 폭 800~1000px과 위·아래 펼침 시 왼쪽 즐겨찾기 및 도구 모음 배치를 검사한다. 월간 점 표시의 원형 크기, 날짜 선택, 우클릭, 주간 전환과 제목 복귀를 확인한다. `widget-window.test.cjs`에서 창이 닫혀 있을 때도 설정이 저장되는지 검증한다.
+
+달력형 최소 크기 800×460px에서 즐겨찾기를 표시하고 한국어·영어·일본어로 월간·주간·작업주 전환 시 상단 버튼과 날짜가 겹치지 않고 한 줄로 유지되는지 확인한다. 목록형으로 돌아가면 300×300px까지 줄일 수 있다.
+
+## 위젯 계절 전환
+
+`themes.test.mjs`와 `backup.test.mjs`에서 기존 사계절 설정과 백업이 밝기에 따라 화이트 또는 다크로 이전되는지 검사한다. `home circle`에서 테마 저장과 강조색을 확인한다. `widget fold`에서 월간 기본 점 표시와 제목 전환을, `widget-window.test.cjs`에서 제목 설정의 재시작 후 유지를 확인한다.
+
+`node --test tests/electron/widget-view.test.mjs`로 2월부터 다음 해 1월까지 표시 월과 주간·작업주 선택일에 따른 계절 변화를 검증한다. Electron의 `widget fold`에서 계절별 실제 배경 파일을 디코딩한다. 다섯 테마에 사용자 강조색을 적용해도 같은 계절의 상단 그림·버튼·연월·해 색상이 유지되는지 비교하고 오늘 복귀, 작업주·주간, 좁은 창 배치를 함께 확인한다.

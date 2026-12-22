@@ -1,4 +1,5 @@
 export const STORAGE_KEYS = Object.freeze({
+  shortcuts: 'moment.shortcuts.v1',
   rules: 'moment.categoryRules.v1',
   rulesEnabled: 'moment.categoryRules.enabled.v1',
   events: 'moment.events.v1',

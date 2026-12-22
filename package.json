@@ -41,6 +41,8 @@
         "src/electron/**/*",
         "docs/development/features/schema-v2.sql",
         "docs/development/features/category-rules.sql",
+        "docs/development/features/shortcuts.sql",
+        "src/renderer/features/shortcuts/shortcuts.mjs",
         "src/renderer/features/categories/rules.mjs",
         "docs/development/features/outlook-events.sql",
         "src/renderer/shared/storageKeys.mjs",

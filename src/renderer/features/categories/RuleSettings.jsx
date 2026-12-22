@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { t } from '../../shared/i18n.mjs';
+import Icon from '../../components/Icon.jsx';
 import { ask } from '../../components/NoticeDialog.jsx';
 import CategoryMark from './CategoryMark.jsx';
-import { moveCategory } from './order.mjs';
+import { moveCategory, ruleDestination, rulePosition } from './order.mjs';
 import { targets, fields, operators, validRules } from './rules.mjs';
 import '../../styles/category-rules.css';
 
@@ -35,7 +36,17 @@ export function withRule(rules,item) {
   return rules.some(r=>r.id===item.id) ? rules.map(r=>r.id===item.id?next:r) : [...rules,next];
 }
 
-export function RuleEditor({rule,categories,close,save,locked=false}){
+function confirmRuleDeletion(rule) {
+  return ask({title:t('규칙을 삭제할까요?'),subject:rule.name,icon:'trash',
+    detail:t('이미 분류된 일정은 유지됩니다.'),danger:true,accept:t('삭제')});
+}
+
+export function RuleEditor({rule,categories,close,save,remove,locked=false}){
+  async function deleteRule() {
+    if (!await confirmRuleDeletion(rule)) return;
+    if (remove(rule.id)) close();
+    else fail(t('저장하지 못했어요.'));
+  }
   const [draft,set]=useState({...rule,words:rule.keywords.join(', '),exclusions:rule.excludeKeywords.join(', ')});
   const [error,fail]=useState('');
   const change=(key,value)=>set(old=>({...old,[key]:value}));
@@ -48,7 +59,7 @@ export function RuleEditor({rule,categories,close,save,locked=false}){
     if(save(next)) close();
     else fail(t('저장하지 못했어요.'));
   }
-  return <Modal title={rule.createdAt?t('규칙 수정'):t('새 분류 규칙')} close={close}>
+  return <Modal title={remove?t('규칙 수정'):t('새 분류 규칙')} close={close}>
     <form onSubmit={submit} className="rule-form">
       <div className="rule-cols">
         <label>{t('규칙 이름')}<input autoFocus required maxLength={80} {...input('name')}/></label>
@@ -86,13 +97,17 @@ export function RuleEditor({rule,categories,close,save,locked=false}){
         <small id="rule-exclusion-hint">{t('쉼표로 구분하세요. 하나라도 포함되면 이 규칙을 건너뜁니다.')}</small>
       </label>
       {error && <span role="alert">{error}</span>}
-      <footer><button type="button" className="rule-action" onClick={close}>{t('취소')}</button>
+      <footer>
+        {remove && <button type="button" className="delete-button" onClick={deleteRule}>
+          <Icon name="trash" size={16}/>{t('삭제')}
+        </button>}
+        <button type="button" className="rule-action" onClick={close}>{t('취소')}</button>
         <button className="primary-button" type="submit">{t('저장')}</button></footer>
     </form>
   </Modal>;
 }
 
-function Preview({model,close}){
+export function RulePreview({model,close}){
   const [all,setAll]=useState(false);
   const [error,fail]=useState(false);
   const changes=model.preview(all);
@@ -121,16 +136,60 @@ function Preview({model,close}){
 export default function RuleSettings({model,busy}){
   const {rules,enabled,categories}=model;
   const [draft,edit]=useState(null);
-  const [preview,show]=useState(false);
   const [error,fail]=useState(false);
-  const [drag,setDrag]=useState('');
+  const [drag,setDrag]=useState(null);
+  const list=useRef(null);
+  const move=useRef(null);
+  useLayoutEffect(()=>{
+    const pending=move.current;
+    if(!pending) return;
+    move.current=null;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const row of list.current.children){
+      const offset=pending.tops?.get(row) - row.offsetTop;
+      if(offset && !reduced) row.animate([{transform:'translateY('+offset+'px)'},{transform:'none'}],{duration:190,easing:'ease-out'});
+      if(row.dataset.rule===pending.id){
+        row.animate([{borderColor:'var(--plan-accent)',backgroundColor:'color-mix(in srgb,var(--plan-accent) 18%,transparent)'},{}],{duration:950});
+      }
+    }
+  },[rules]);
+
+  function start(e,index) {
+    // Keep the native drag image small so it cannot cover the destination badge.
+    const grip=e.currentTarget.querySelector('.rule-grip');
+    e.dataTransfer.setDragImage(grip,0,0);
+    e.dataTransfer.effectAllowed='move';
+    e.dataTransfer.setData('text/plain',rules[index].id);
+    const slots=Array.from(list.current.children,row=>{
+      row.getAnimations().forEach(animation=>animation.cancel());
+      return {top:row.offsetTop,height:row.offsetHeight};
+    });
+    setDrag({from:index,to:index,slots,rules});
+  }
+  function over(e) {
+    if(!drag || busy || rules!==drag.rules) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect='move';
+    const to=ruleDestination(drag.slots,drag.from,e.clientY-list.current.getBoundingClientRect().top);
+    if(to!==drag.to) setDrag({...drag,to});
+  }
+  function drop(e) {
+    e.preventDefault();
+    if(drag && !busy && rules===drag.rules) reorder(rules[drag.from].id,rules[drag.to].id);
+    setDrag(null);
+  }
   function attempt(action){
     try{action();fail(false);return true;}catch{fail(true);return false;}
   }
   const persist=next=>attempt(()=>model.save(next));
   const replace=item=>persist(rules.map(r=>r.id===item.id?item:r));
-  const reorder=(from,to)=>{if(from && to && from!==to) persist(moveCategory(rules,from,to));};
+  function reorder(from,to) {
+    if(!from || !to || from===to || busy) return;
+    const tops=drag ? null : new Map(Array.from(list.current.children,row=>[row,row.offsetTop]));
+    if(persist(moveCategory(rules,from,to))) move.current={id:from,tops};
+  }
   const save=item=>persist(withRule(rules,item));
+  const remove=id=>persist(rules.filter(rule=>rule.id!==id));
   return <section className="settings-section rule-settings">
     <div className="rule-line"><h3>{t('자동 분류')}</h3>
       <button className="all-day-toggle" role="switch" aria-label={t('자동 분류')} disabled={busy} aria-checked={enabled}
@@ -139,14 +198,17 @@ export default function RuleSettings({model,busy}){
     <div className="rule-line"><strong>{t('분류 규칙')} · {rules.length}</strong>
       <button className="rule-action rule-add" disabled={busy} onClick={()=>edit(newRule((categories.find(c=>c.id!=='violet')||categories[0]).id))}>{t('+ 규칙 추가')}</button></div>
     {!rules.length && <div className="rule-empty">{t('키워드와 카테고리를 연결해 첫 규칙을 만들어 보세요.')}</div>}
+    <div ref={list} className={drag?'rule-list sorting':'rule-list'} onDragOver={over} onDrop={drop}>
     {rules.map((rule,index)=>{
       const category=categories.find(c=>c.id===rule.categoryId);
       if(!category) return null;
-      return <div key={rule.id} className="rule-row" draggable={!busy}
-        onDragStart={e=>{e.dataTransfer.setData('text/plain',rule.id);setDrag(rule.id);}}
-        onDragEnd={()=>setDrag('')} onDragOver={e=>{if(drag)e.preventDefault();}}
-        onDrop={e=>{e.preventDefault();reorder(drag,rule.id);setDrag('');}}>
-        <span className="rule-grip">⠿ {index+1}</span>
+      const position=drag && drag.rules===rules ? rulePosition(drag.slots,drag.from,drag.to,index) : null;
+      const moving=position && drag.from===index;
+      return <div key={rule.id} data-rule={rule.id} className={moving?'rule-row moving':'rule-row'} draggable={!busy}
+        style={position ? {transform:'translateY('+position.shift+'px)'} : undefined}
+        onDragStart={e=>start(e,index)} onDragEnd={()=>setDrag(null)}>
+        <span className="rule-grip">⠿ {position?.rank ?? index+1}</span>
+        {moving && <span className="rule-drop-badge">{t('우선순위 {}',position.rank)}</span>}
         <button className="rule-info" disabled={busy} onClick={()=>edit(rule)} title={t('규칙 수정')}>
           <strong>{rule.name}</strong><small>{t(labels[rule.field])} · {rule.keywords.join(', ')}</small>
           <small><CategoryMark category={category}/> {category.name}</small>
@@ -157,14 +219,14 @@ export default function RuleSettings({model,busy}){
           <button disabled={busy||!index} aria-label={t('위로')} onClick={()=>reorder(rule.id,rules[index-1]?.id)}>↑</button>
           <button disabled={busy||index===rules.length-1} aria-label={t('아래로')} onClick={()=>reorder(rule.id,rules[index+1]?.id)}>↓</button>
           <button disabled={busy} onClick={()=>edit({...rule,id:crypto.randomUUID(),createdAt:null,name:rule.name+' (2)'})}>{t('복제')}</button>
-          <button disabled={busy} onClick={async()=>{if(await ask({title:t('규칙을 삭제할까요?'),subject:rule.name,
-            detail:t('이미 분류된 일정은 유지됩니다.'),danger:true,accept:t('삭제')})) persist(rules.filter(r=>r.id!==rule.id));}}>{t('삭제')}</button>
+          <button disabled={busy} onClick={async()=>{if(await confirmRuleDeletion(rule)) remove(rule.id);}}>{t('삭제')}</button>
         </div>
       </div>;
     })}
+    </div>
     {error && <div role="alert">{t('저장하지 못했어요.')}</div>}
-    <button className="rule-action rule-apply" disabled={busy||!enabled||!rules.some(r=>r.enabled)} onClick={()=>show(true)}>{t('기존 일정에 적용')}</button>
-    {draft && <RuleEditor rule={draft} categories={categories} close={()=>edit(null)} save={save}/>}
-    {preview && <Preview model={model} close={()=>show(false)}/>}
+    <button className="rule-action rule-apply" disabled={busy||!enabled||!rules.some(r=>r.enabled)} onClick={()=>model.showPreview(true)}>{t('기존 일정에 적용')}</button>
+    {draft && <RuleEditor rule={draft} categories={categories} close={()=>edit(null)} save={save}
+      remove={rules.some(rule=>rule.id===draft.id) ? remove : undefined}/>}
   </section>;
 }

@@ -58,6 +58,14 @@ function group(rows, key) {
 function readRows(db, indexOnly = false) {
   const all = sql => db.prepare(sql).all();
   const rows = new Map(all('SELECT * FROM settings').map(r => [pathKey(r.key), r.value]));
+  const groups=new Map(all('SELECT * FROM shortcut_groups ORDER BY position')
+    .map(({id,name,collapsed})=>[id,{id,name,collapsed:!!collapsed,items:[]}]));
+  if (groups.size) {
+    for (const {id,group_id,name,type,target,icon,color,favorite,custom_icon,favorite_position} of all('SELECT * FROM shortcuts ORDER BY group_id,position')) {
+      groups.get(group_id).items.push({id,name,type,target,icon,color,favorite:!!favorite,...(custom_icon===null?{}:{customIcon:custom_icon}),...(favorite_position===null?{}:{favoritePosition:favorite_position})});
+    }
+    rows.set(pathKey(keys.shortcuts),JSON.stringify([...groups.values()]));
+  }
   const readCollection = (key, decode) => {
     if (!rows.has(pathKey(key))) return;
     const ids = [];

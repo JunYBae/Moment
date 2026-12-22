@@ -6,10 +6,17 @@ export const THEMES = [
   { id: 'sand', label: '샌드', description: '따뜻하고 부드러운 베이지', mode: 'light' },
 ];
 
+export function migrateTheme(id) {
+  if (id==='seasonal') return 'light';
+  if (id==='seasonal-dark') return 'dark';
+  return id;
+}
+
 export function resolveTheme(id) {
-  return THEMES.find((theme) => theme.id === id) || THEMES[0];
+  const current = migrateTheme(id);
+  return THEMES.find(theme => theme.id === current) || THEMES[0];
 }
 
 export function isTheme(id) {
-  return THEMES.some((theme) => theme.id === id);
+  return THEMES.some(theme => theme.id === id);
 }

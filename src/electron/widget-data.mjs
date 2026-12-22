@@ -1,3 +1,4 @@
+import { categoryVisibility } from '../renderer/features/events/categoryVisibility.mjs';
 import { deadlineEvents, expandEvents } from '../renderer/features/events/recurrence.mjs';
 import { occursOn } from '../renderer/features/events/dateRange.mjs';
 import { layoutEvents, toMinutes } from '../renderer/features/calendar/dragTime.mjs';
@@ -34,18 +35,19 @@ function categoryColors(categories) {
   return new Map((Array.isArray(categories) ? categories : []).filter((item) => item && typeof item.id === 'string' && /^#[0-9a-f]{6}$/i.test(item.color)).map((item) => [item.id, item.color]));
 }
 
-function agendaSource(events, keys, today, colors) {
+function agendaSource(events, keys, today, colors, categories) {
+  const visible = categoryVisibility(categories);
   const dates = new Set(keys);
   const include = item => item.due && (dates.has(item.due) ||
     (dates.has(today) && item.due < today && !item.done));
-  const expanded = expandEvents(events, keys, include);
+  const expanded = visible(expandEvents(events, keys, include));
   const deadlines = new Map();
   function add(date, item) {
     if (!dates.has(date)) return;
     if (!deadlines.has(date)) deadlines.set(date, []);
     deadlines.get(date).push(item);
   }
-  for (const item of deadlineEvents(events, expanded, include)) {
+  for (const item of visible(deadlineEvents(events, expanded, include))) {
     add(item.due, item);
     if (item.due < today && !item.done) add(today, item);
   }
@@ -68,7 +70,7 @@ function agendaSource(events, keys, today, colors) {
 export function widgetEvents(events, categories, now = new Date()) {
   const date = keyOf(now);
   const colors = categoryColors(categories);
-  const {expanded, agenda} = agendaSource(Array.isArray(events) ? events : [], [date], date, colors);
+  const {expanded, agenda} = agendaSource(Array.isArray(events) ? events : [], [date], date, colors, categories);
   return agenda(date, eventsOnDate(expanded,date).map(event => formatEvent(event, colors)));
 }
 
@@ -77,7 +79,7 @@ export function widgetCalendar(events, categories, now = new Date(), offset = 0)
   const dates = monthGridDates(first);
   const keys = dates.map(keyOf);
   const colors = categoryColors(categories);
-  const {expanded, agenda} = agendaSource(Array.isArray(events) ? events : [], keys, keyOf(now), colors);
+  const {expanded, agenda} = agendaSource(Array.isArray(events) ? events : [], keys, keyOf(now), colors, categories);
   const allDay = expanded.filter((event) => event.allDay);
   const weeks = Array.from({ length: 6 }, (_, index) =>
     layoutAllDay(allDay, keys.slice(index * 7, index * 7 + 7)).map(({ start, end, lane, event }) => ({

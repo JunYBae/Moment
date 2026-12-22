@@ -24,7 +24,7 @@
 [Outlook 조회 결과](data.md#outlook-일정-캐시)는 `moment.events.v1`과 분리합니다. [편집창](../../../src/renderer/features/events/EventDialog.jsx)은 제목과 일정 정보를 읽기 전용으로 표시하고 삭제 버튼을 숨깁니다. [드래그 처리](../../../src/renderer/features/calendar/useCalendarDrag.js)에서는 이동과 키보드 시간 조정을 막습니다.
 
 - [MeetingStatus](https://learn.microsoft.com/en-us/office/vba/api/outlook.olmeetingstatus)가 5 또는 7인 원본은 동기화 대상에서 제외합니다. 취소된 회차는 원래 날짜에 삭제 예외를 적용합니다. 제목만으로 취소 여부를 판단하지 않습니다.
-- 반복 원본의 카테고리·메모·링크·우선순위·마감일·알림·연결 문서는 모든 회차에 적용합니다. 완료 여부는 이동 전 날짜를 기준으로 회차마다 기록합니다.
+- 반복 원본의 카테고리·메모·우선순위·마감일·알림·연결 문서는 모든 회차에 적용합니다. 완료 여부는 이동 전 날짜를 기준으로 회차마다 기록합니다.
 - 매월·매년 특정 순서의 요일은 `weekdays`와 `instance`로 계산합니다. 5는 마지막을 뜻합니다. 변경·삭제·취소된 회차는 원래 날짜를 키로 `exceptions`에 기록합니다. [원본 누락과 회차 삭제](data.md#조회에서-빠진-일정과-삭제된-회차)는 별도로 처리합니다.
 - 자정을 넘기는 시간 일정은 원본의 시작일과 종료일을 보존합니다. 시간표에는 날짜별로 잘라 표시하고, 종료 시각이 00시이면 종료일에 별도 구간을 만들지 않습니다.
 
@@ -39,3 +39,5 @@
 `moment.categories.v1`에 ID, 이름, 색상, 선택한 모양을 저장합니다. [CategoryMark.jsx](../../../src/renderer/features/categories/CategoryMark.jsx)는 모양 값이 없거나 잘못된 경우 네모를 표시합니다. 기본 ID `violet`은 삭제할 수 없습니다. 삭제한 카테고리를 참조하는 로컬 일정과 반복 예외가 기본 카테고리로 옮겨지는지 [App.jsx](../../../src/renderer/app/App.jsx)에서 확인합니다.
 
 Outlook 일정도 카테고리 참조가 없거나 삭제되면 기존 기본 카테고리 `violet`을 사용합니다. 연동 시 별도 카테고리를 추가하지 않습니다.
+
+기존 일정의 `link` 값은 백업 호환을 위해 보존한다. 1.3.1부터 일정과 TODO 편집창에 URL 입력과 열기 버튼을 표시하지 않으며 통합 검색에서도 전용 URL 필드를 제외한다. 문서 연결은 기존 `pageId`를 사용한다.

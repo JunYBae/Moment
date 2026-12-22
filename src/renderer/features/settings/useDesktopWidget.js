@@ -6,7 +6,13 @@ function widgetSetting(key) {
   try { return storage.getItem(key); } catch { return null; }
 }
 
-export default function useDesktopWidget(events, categories, palette) {
+export default function useDesktopWidget(events, categories, palette, favorites) {
+  const [widgetPreferences,update]=useState({opacity:100,favorites:true,monthDots:true});
+  useEffect(()=>window.moment?.onWidgetPreferences?.(update),[]);
+  function setWidgetPreference(key,value) {
+    update(prev=>({...prev,[key]:value}));
+    window.moment?.setWidgetPreference?.(key,value);
+  }
   const [widgetEnabled, setWidgetEnabled] = useState(() => (widgetSetting(STORAGE_KEYS.widget) ?? String(!window.moment?.development)) === 'true');
   const [widgetLayout, setWidgetLayout] = useState(() => widgetSetting(STORAGE_KEYS.widgetLayout) === 'calendar' ? 'calendar' : 'list');
 
@@ -16,10 +22,10 @@ export default function useDesktopWidget(events, categories, palette) {
   }, [widgetEnabled, widgetLayout]);
 
   useEffect(() => {
-    window.moment?.syncWidget?.(widgetEnabled, events, categories, widgetLayout, palette);
-  }, [widgetEnabled, widgetLayout, events, categories, palette]);
+    window.moment?.syncWidget?.(widgetEnabled, events, categories, widgetLayout, palette, favorites);
+  }, [widgetEnabled, widgetLayout, events, categories, palette, favorites]);
 
   useEffect(() => window.moment?.onWidgetVisibility?.(setWidgetEnabled), []);
 
-  return { widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout };
+  return { widgetPreferences, setWidgetPreference, widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout };
 }

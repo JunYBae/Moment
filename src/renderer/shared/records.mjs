@@ -221,12 +221,13 @@ export function recordStorage(bridge, { lazyPages = false } = {}) {
       }
       return rows.get(path(key)) ?? null;
     },
-    writeClassification(groups, outlookCategories) {
+    writeClassification(groups, outlookCategories, enabled) {
       const changes = new Map(), next = new Map();
       for (const [key,items] of Object.entries(groups)) {
         if (![keys.categories,keys.rules,keys.events].includes(key)) throw Error('Invalid classification group');
         next.set(key,stageCollection(key,items,changes));
       }
+      if (typeof enabled==='boolean') changes.set(path(keys.rulesEnabled),String(enabled));
       commit(changes,undefined,false,outlookCategories);
       for (const [key,items] of next) cache.set(key,items);
       if (changes.size) persisted=null;

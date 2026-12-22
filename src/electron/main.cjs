@@ -53,8 +53,10 @@ let widgetTimer = null;
 let widgetVisible = false;
 let widgetSourceEvents = [];
 let widgetCategories = [];
+let widgetFavorites = [];
 let buildWidgetEvents = null;
 let buildWidgetCalendar = null;
+const palettes=['dark','light','ocean','forest','sand'];
 let widgetPalette='dark';
 let widgetLayout = 'list';
 let widgetMonthOffset = 0;
@@ -86,10 +88,10 @@ function showMainWindow() {
 function refreshWidget() {
   if (!widgetWindow || widgetWindow.isDestroyed() || !widgetReady || !buildWidgetEvents) return;
   const now = new Date();
-  widgetWindow.webContents.send('widget:display', { language:getLanguage(), events: buildWidgetEvents(widgetSourceEvents, widgetCategories, now), calendar: widgetLayout === 'calendar' ? buildWidgetCalendar(widgetSourceEvents, widgetCategories, now, widgetMonthOffset) : null, layout: widgetLayout, palette:widgetPalette, accentText, theme: currentTheme, date: now.toISOString() });
+  widgetWindow.webContents.send('widget:display', { favorites:widgetFavorites.map(({id,name,color,icon,type,customIcon})=>({id,name,color,icon,type,customIcon})), language:getLanguage(), events: buildWidgetEvents(widgetSourceEvents, widgetCategories, now), calendar: widgetLayout === 'calendar' ? buildWidgetCalendar(widgetSourceEvents, widgetCategories, now, widgetMonthOffset) : null, layout: widgetLayout, palette:widgetPalette, accentText, theme: currentTheme, date: now.toISOString() });
 }
 
-const { widgetPreferences, HEADER } = require('./widget-window.cjs');
+const { widgetPreferences, HEADER, minimumSize } = require('./widget-window.cjs');
 const widgetPrefs = widgetPreferences(profile.directory, screen, profile.dev);
 let focusRequested = false;
 
@@ -124,7 +126,7 @@ function showWidget() {
     const { pinned, collapsed, opacity } = widgetPrefs.controls();
     widgetReady = false;
     widgetWindow = new BrowserWindow({
-      ...bounds, minWidth: 300, minHeight: collapsed ? HEADER : Math.min(300, bounds.height),
+      ...bounds, ...minimumSize(widgetLayout,bounds),
       ...(collapsed ? { maxHeight: HEADER } : {}),
       alwaysOnTop: pinned, opacity: opacity / 100, icon: appIcon, maximizable: false,
       show: false, frame: false, transparent: true, skipTaskbar: true, focusable: true, resizable: true,
@@ -380,15 +382,32 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   });
   powerMonitor?.on('resume', scheduler.check);
   const isMainFrame = (event) => isWindowFrame(event, mainWindow);
-  ipcMain.on('widget:sync', (event, enabled, events, categories, layout, palette) => {
+  function syncWidgetPreferences() {
+    const {opacity,favorites,monthDots}=widgetPrefs.controls();
+    mainWindow?.webContents.send('widget:preferences',{opacity,favorites,monthDots});
+  }
+  ipcMain.on('widget:preference',(event,key,value)=>{
+    if (!isMainFrame(event) || !['opacity','favorites','monthDots'].includes(key)) return;
+    widgetPrefs.control(widgetWindow,widgetLayout,key,value);
+    syncWidgetPreferences();
+  });
+  ipcMain.handle('widget:favorite',async (event,id)=>{
+    if (!isWindowFrame(event,widgetWindow) || !widgetPrefs.controls().favorites) return false;
+    const item=widgetFavorites.find(i=>i.id===id);
+    return item ? shortcuts.launch(shell,item.type,item.target) : false;
+  });
+  ipcMain.on('widget:sync', (event, enabled, events, categories, layout, palette, favorites) => {
     if (!isMainFrame(event) || typeof enabled !== 'boolean' || !Array.isArray(events) || !Array.isArray(categories) || !['list', 'calendar'].includes(layout)) return;
+    widgetFavorites=Array.isArray(favorites) ? favorites.filter(i=>i?.favorite===true) : [];
+    syncWidgetPreferences();
     widgetSourceEvents = filterEvents(events);
     widgetCategories = categories;
-    widgetPalette=['dark','light','ocean','forest','sand'].includes(palette)?palette:currentTheme;
+    widgetPalette=palettes.includes(palette)?palette:currentTheme;
     if (widgetLayout !== layout) {
       widgetMonthOffset = 0;
       if (widgetWindow && !widgetWindow.isDestroyed()) {
-        widgetPrefs.resize(widgetWindow, layout, true);
+        widgetPrefs.remember(widgetWindow);
+        widgetPrefs.resize(widgetWindow,layout);
       }
     }
     widgetLayout = layout;
@@ -399,7 +418,9 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     if (isMainFrame(event)) requestWidget();
   });
   ipcMain.on('widget:control', (event, key, value) => {
-    if (isWindowFrame(event, widgetWindow)) widgetPrefs.control(widgetWindow, widgetLayout, key, value);
+    if (!isWindowFrame(event,widgetWindow) || !['opacity','pinned','collapsed'].includes(key)) return;
+    widgetPrefs.control(widgetWindow, widgetLayout, key, value);
+    if (key==='opacity') syncWidgetPreferences();
   });
   function refitWidget() {
     if (widgetWindow && !widgetWindow.isDestroyed()) widgetPrefs.resize(widgetWindow, widgetLayout);
@@ -448,6 +469,14 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     refreshReminderWindow();
     previewTimer = setTimeout(() => dismissReminder(key), 8000);
   });
+  const shortcuts=require('./shortcuts.cjs');
+  handle('shortcut:pick',async type=>{
+    if (!['file','folder'].includes(type)) return null;
+    const result=await dialog.showOpenDialog(mainWindow,{properties:[type==='file'?'openFile':'openDirectory']});
+    return result.canceled ? null : result.filePaths[0];
+  });
+  handle('shortcut:inspect',shortcuts.inspect);
+  handle('shortcut:open',(type,target,reveal)=>shortcuts.launch(shell,type,target,reveal));
   handle('media:start',media.start);
   handle('media:append',media.append);
   handle('media:finish',media.finish);
@@ -547,10 +576,12 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
     }
     refreshWidget();
   });
-  ipcMain.on('theme:sync', (event, theme, accent, palette) => {
+  ipcMain.on('theme:sync', (event, theme, accent, palette, fill) => {
     if (!isMainFrame(event) || !['dark', 'light'].includes(theme)) return;
     currentTheme = theme;
-    reminderPalette = ['ocean','forest','sand'].includes(palette) ? palette : theme;
+    reminderPalette = palettes.includes(palette) ? palette : theme;
+    widgetPalette=reminderPalette;
+    updateEditorTheme({theme:reminderPalette,accent:typeof fill==='string' && /^#[a-f0-9]{6}$/i.test(fill)?fill:null});
     accentText = typeof accent === 'string' && /^#[a-f0-9]{6}$/i.test(accent) ? accent : null;
     if (reminderWindowReady && reminderWindow && !reminderWindow.isDestroyed()) reminderWindow.webContents.send('reminders:theme', theme, accentText, reminderPalette);
     refreshWidget();
@@ -566,17 +597,25 @@ if (hasSingleInstanceLock) app.whenReady().then(async () => {
   ipcMain.on('reminders:snooze', (event, key) => {
     if (event.sender === reminderWindow?.webContents && typeof key === 'string') snoozeReminder(key);
   });
-  require('./widget-editor.cjs').registerWidgetEditor({BrowserWindow,ipcMain,screen,Menu,isWindowFrame,
+  const updateEditorTheme=require('./widget-editor.cjs').registerWidgetEditor({BrowserWindow,ipcMain,screen,Menu,dialog,isWindowFrame,
     main:()=>mainWindow,widget:()=>widgetWindow,useServer:profile.useServer,showMainWindow});
   ipcMain.on('widget:action',(event,action)=>{
     if(!isWindowFrame(event,widgetWindow)||!action||!/^\d{4}-\d{2}-\d{2}$/.test(action.date)) return;
     const {type,date,id}=action;
-    if(type==='date'||(type==='detail'&&typeof id==='string'))showMainWindow();
+    if(type==='favorite-context'||type==='favorite-move'){
+      if (!widgetPrefs.controls().favorites || !widgetFavorites.some(link=>link.id===id)) return;
+      if (type==='favorite-move') {
+        const {targetId,after}=action;
+        if (id===targetId || typeof after!=='boolean' || !widgetFavorites.some(link=>link.id===targetId)) return;
+        mainWindow?.webContents.send('moment:action',{type,id,targetId,after});
+        return;
+      }
+    }else if(type==='date'||(type==='detail'&&typeof id==='string'))showMainWindow();
     else if(type==='layout'){
       mainWindow?.webContents.send('moment:action',{type,layout:widgetLayout==='list'?'calendar':'list'});
       return;
     }
-    else if(type!=='create' && (!['toggle','context'].includes(type)||typeof id!=='string'))return;
+    else if(type!=='add-favorite' && type!=='create' && (!['toggle','context'].includes(type)||typeof id!=='string'))return;
     mainWindow?.webContents.send('moment:action',{type,date,id});
   });
   createTray();

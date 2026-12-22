@@ -66,7 +66,7 @@ function StartupSetting() {
   </div>;
 }
 
-export default function SettingsDialog({ classification, language, changeLanguage, outlook, position, setPosition, accent, setAccent, volume, setVolume, sound, setSound, showBackup, unsaved, theme, setTheme, snoozeMinutes, setSnoozeMinutes, widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout, onClose }) {
+export default function SettingsDialog({ classification, language, changeLanguage, outlook, position, setPosition, accent, setAccent, volume, setVolume, sound, setSound, showBackup, unsaved, theme, setTheme, snoozeMinutes, setSnoozeMinutes, widgetEnabled, setWidgetEnabled, widgetLayout, setWidgetLayout, widgetPreferences, setWidgetPreference, onClose }) {
   const [languageError,setLanguageError] = useState(false);
   function chooseLanguage(code) {
     try {
@@ -219,10 +219,10 @@ export default function SettingsDialog({ classification, language, changeLanguag
           {visible('rules') && <RuleSettings model={classification} busy={busy || outlook.syncing || unsaved}/>}
           {visible('ui') && <div className="settings-section"><h3>{t("화면 테마")}</h3><p>{t("마음에 드는 분위기를 선택하세요.")}</p>
             <div className="theme-options" role="group" aria-label={t("화면 테마")}>
-              {THEMES.map((option) => <button key={option.id} type="button" className={`theme-option ${theme === option.id ? 'selected' : ''}`} aria-pressed={theme === option.id} onClick={() => setTheme(option.id)}>
+              {THEMES.map((option) => <button key={option.id} type="button" className={`theme-option ${theme===option.id ? 'selected' : ''}`} aria-pressed={theme===option.id} onClick={() => setTheme(option.id)}>
                 <span className={`theme-preview theme-preview-${option.id}`} aria-hidden="true"><i /><span><i /><i /></span></span>
                 <span className="theme-option-copy"><strong>{t(option.label)}</strong><small>{t(option.description)}</small></span>
-                <span className="theme-option-check" aria-hidden="true">{theme === option.id && <Icon name="check" size={13} />}</span>
+                <span className="theme-option-check" aria-hidden="true">{theme===option.id && <Icon name="check" size={13} />}</span>
               </button>)}
             </div>
           </div>}
@@ -246,8 +246,25 @@ export default function SettingsDialog({ classification, language, changeLanguag
             <div><h3>{t("바탕화면 위젯")}</h3><p>{t("일정 확인과 추가, 완료를 바탕화면에서 처리합니다.")}</p></div>
             <button type="button" className="all-day-toggle" role="switch" aria-label={t("바탕화면 위젯 표시")} aria-checked={widgetEnabled} onClick={() => setWidgetEnabled(!widgetEnabled)}><span /></button>
             <p className="widget-settings-note">{t("상단을 끌어 이동하고 핀 고정, 투명도, 접기를 조절하세요. 표시·숨기기 단축키는")} {window.moment?.development ? 'Ctrl+Alt+Shift+W' : 'Ctrl+Alt+W'}{t("입니다.")}</p>
+            <label className="widget-opacity">
+              <strong>{t("불투명도")}</strong>
+              <input type="range" min="40" max="100" aria-label={t("불투명도")} value={widgetPreferences.opacity} onChange={e=>setWidgetPreference('opacity',Number(e.target.value))}/>
+              <output>{widgetPreferences.opacity}%</output>
+            </label>
+            <strong>{t('즐겨찾기 바로가기 표시')}</strong>
+            <button type="button" className="all-day-toggle" role="switch" aria-label={t('즐겨찾기 바로가기 표시')} aria-checked={widgetPreferences.favorites} onClick={()=>setWidgetPreference('favorites',!widgetPreferences.favorites)}><span/></button>
             <div className="widget-layout-options" role="group" aria-label={t("위젯 종류")}>
               {[{ id: 'list', label: t("기본형"), description: t("오늘 일정 목록") }, { id: 'calendar', label: t("캘린더형"), description: t("달력과 날짜별 일정") }].map((option) => <button type="button" key={option.id} className={`widget-layout-option ${widgetLayout === option.id ? 'selected' : ''}`} aria-pressed={widgetLayout === option.id} onClick={() => setWidgetLayout(option.id)}><strong>{option.label}</strong><span>{option.description}</span></button>)}
+            </div>
+            <div className="widget-month-display">
+              <strong>{t('월간 달력 일정 표시')}</strong>
+              <div role="group" aria-label={t('월간 달력 일정 표시')}>
+                {[false,true].map(dots=><button type="button" key={String(dots)}
+                  aria-pressed={(widgetPreferences.monthDots!==false)===dots} onClick={()=>setWidgetPreference('monthDots',dots)}>
+                  <span className={dots?'preview-dots':'preview-bar'} aria-hidden="true"/>
+                  {dots?t('점으로 표시'):t('제목 표시')}
+                </button>)}
+              </div>
             </div>
           </div>}
           {visible('alerts') && <div className="settings-section snooze-settings">

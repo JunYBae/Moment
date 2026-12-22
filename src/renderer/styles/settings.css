@@ -131,3 +131,16 @@
   border-color:var(--plan-accent); background:color-mix(in srgb,var(--plan-accent) 12%,transparent); color:var(--plan-accent);
 }
 :root:is([lang=en],[lang=ja]) .settings-sidebar [role=tab] { padding-inline:7px; gap:7px; font-size:13px }
+
+.widget-opacity {display:flex;align-items:center;gap:16px;grid-column:1/-1;margin:18px 0}
+.widget-opacity input {min-width:0;flex:1;accent-color:var(--plan-accent)}
+.widget-opacity output {min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--plan-accent)}
+.widget-settings strong {font-size:13px}
+
+.widget-month-display {grid-column:1/-1;margin-top:18px}
+.widget-month-display [role=group] {display:flex;gap:5px;margin-top:9px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--plan-muted) 10%,transparent)}
+.widget-month-display button {flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;border:1px solid transparent;border-radius:9px;color:var(--plan-muted);background:transparent;font-size:13px;font-weight:600}
+.widget-month-display button:hover {background:var(--plan-surface)}
+.widget-month-display button[aria-pressed=true] {color:var(--plan-accent);background:color-mix(in srgb,var(--plan-accent) 12%,var(--plan-surface));border-color:var(--plan-accent)}
+.preview-bar {width:21px;height:8px;border-radius:5px;background:currentColor}
+.preview-dots {width:5px;height:5px;margin:0 8px;border-radius:50%;background:currentColor;box-shadow:-8px 0,8px 0}

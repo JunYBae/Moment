@@ -29,3 +29,9 @@
 .category-dialog .category-entry:has(.category-rules) {min-width:0}
 .category-rules {grid-template-columns:minmax(0,1fr)}
 .category-rule-item {min-width:0}
+
+.category-row .category-visibility {flex:none; color:var(--plan-muted); border-radius:9px}
+.category-row .category-visibility:is(:hover,[data-hidden=true]) {
+  background:color-mix(in srgb,var(--plan-accent) 15%,transparent); color:var(--plan-accent)
+}
+.category-entry:has(.category-visibility[data-hidden=true]) {border-style:dashed}

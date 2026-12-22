@@ -903,7 +903,8 @@ test('bulk classification rejects a disabled rule and restores earlier changes i
   const series=store.db.syncOutlook(snapshot).events.find(e=>e.recurrence);
   const disabled={...workRule,id:'disabled',enabled:false};
   const assignment={id:series.id,color:'work',categoryRuleId:'disabled'};
-  assert.throws(()=>local.writeClassification({[keys.rules]:[disabled]},[assignment]),/Classification changed/);
+  assert.throws(()=>local.writeClassification({[keys.rules]:[disabled]},[assignment],false),/Classification changed/);
+  assert.equal(store.restart().getItem(keys.rulesEnabled),'true');
   assert.deepEqual(JSON.parse(store.restart().getItem(keys.rules)),[workRule]);
   assert.equal(store.db.outlook().events.find(e=>e.id===series.id).categoryRuleId,'match');
 });
@@ -938,4 +939,108 @@ test('failed v3 upgrade leaves v2 usable and retries after the schema conflict i
   openRecords(dir).close();
   const final=new DatabaseSync(file);
   try {assert.equal(final.prepare('PRAGMA user_version').get().user_version,3);} finally {final.close();}
+});
+
+test('category visibility survives restart and backup while assignments and rules remain intact',t=>{
+  const {local,store,categories}=classificationStore(t);
+  const hidden=categories.map(c=>({...c,hidden:c.id==='work'}));
+  const items=[{...events[0],color:'work',done:true}];
+  local.writeClassification({[keys.categories]:hidden,[keys.events]:items},[]);
+  const reopened=store.restart();
+  const backup=parseBackup(JSON.stringify(createBackup(reopened)));
+  assert.deepEqual(JSON.parse(backup[keys.categories]),hidden);
+  reopened.writeCollection(keys.categories,categories);
+  replaceData(reopened,backup);
+  const restored=store.restart();
+  assert.deepEqual(JSON.parse(restored.getItem(keys.categories)),hidden);
+  assert.deepEqual(JSON.parse(restored.getItem(keys.events)),items);
+  assert.deepEqual(JSON.parse(restored.getItem(keys.rules)),[workRule]);
+});
+
+test('shortcut groups and favorites round-trip, roll back invalid writes and clear on legacy restore',t=>{
+  const {store,local}=classificationStore(t);
+  const links=[{id:'default',name:'',collapsed:false,items:[]},{id:'work',name:'업무',collapsed:true,items:[
+    {id:'web',name:'자료실',type:'url',target:'https://example.org/',icon:'🚀',color:'#19bc92',favorite:true},
+    {id:'file',name:'보고서',type:'file',target:'C:\\Work\\보고서.pdf',icon:'note',color:'#49b89b',favorite:false}
+  ]}];
+  const encoded=JSON.stringify(links);
+  local.setItem(keys.shortcuts,encoded);
+  const backup=createBackup(store.restart());
+  assert.equal(backup.data[keys.shortcuts],encoded);
+  const unsafe=encoded.replace('https://','file://');
+  assert.throws(()=>store.restart().setItem(keys.shortcuts,unsafe));
+  assert.throws(()=>parseBackup(JSON.stringify({...backup,data:{...backup.data,[keys.shortcuts]:unsafe}})));
+  assert.equal(store.restart().getItem(keys.shortcuts),encoded);
+  const legacy=structuredClone(backup);
+  delete legacy.data[keys.shortcuts];
+  replaceData(store.restart(),parseBackup(JSON.stringify(legacy)));
+  assert.equal(store.restart().getItem(keys.shortcuts),null);
+  replaceData(store.restart(),parseBackup(JSON.stringify(backup)));
+  assert.equal(store.restart().getItem(keys.shortcuts),encoded);
+});
+
+test('shortcut icon migration, restart, invalid backup rejection, restore and removal',t=>{
+  const {store,local}=classificationStore(t);
+  const item={id:'icon',name:'Portal',type:'url',target:'https://example.org',icon:'globe',color:'#112233',favorite:true};
+  const encoded=()=>JSON.stringify([{id:'default',name:'',collapsed:false,items:[item]}]);
+  local.setItem(keys.shortcuts,encoded());
+  const file=path.join(store.dir,'moment.sqlite');
+  const previous=new DatabaseSync(file);
+  previous.exec('ALTER TABLE shortcuts DROP COLUMN custom_icon');
+  previous.close();
+  const migrated=store.restart();
+  assert.equal(migrated.getItem(keys.shortcuts),encoded());
+  item.customIcon='iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAVklEQVR4nO3BMQEAAADCoPVPbQwfoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOBvAI8AAT4ZY7sAAAAASUVORK5CYII=';
+  migrated.setItem(keys.shortcuts,encoded());
+  const backup=createBackup(store.restart());
+  assert.equal(backup.data[keys.shortcuts],encoded());
+  const restored=parseBackup(JSON.stringify(backup));
+  for(const broken of ['<svg/>',item.customIcon.slice(0,-8),item.customIcon.slice(0,81)+'B'+item.customIcon.slice(82),'A'.repeat(100004)]){
+    const bad=encoded().replace(item.customIcon,broken);
+    assert.throws(()=>parseBackup(JSON.stringify({...backup,data:{...backup.data,[keys.shortcuts]:bad}})));
+    assert.throws(()=>store.restart().setItem(keys.shortcuts,bad));
+  }
+  const db=store.restart();
+  db.removeItem(keys.shortcuts);
+  replaceData(db,restored);
+  const reopened=store.restart();
+  assert.equal(reopened.getItem(keys.shortcuts),encoded());
+  const remaining=JSON.parse(encoded());
+  remaining[0].items=[];
+  reopened.setItem(keys.shortcuts,JSON.stringify(remaining));
+  const check=new DatabaseSync(file,{readOnly:true});
+  try {
+    assert.equal(check.prepare('SELECT count(*) AS n FROM shortcuts WHERE custom_icon IS NOT NULL').get().n,0);
+  } finally { check.close(); }
+  // The existing backup remains independent of later deletions.
+  replaceData(reopened,parseBackup(JSON.stringify(backup)));
+  assert.equal(reopened.getItem(keys.shortcuts),encoded());
+  delete item.customIcon;
+  reopened.setItem(keys.shortcuts,encoded());
+  assert.equal(store.restart().getItem(keys.shortcuts),encoded());
+});
+
+test('independent favorite positions migrate, survive restart and restore, and reject invalid ranks',t=>{
+  const {store,local}=classificationStore(t);
+  const items=['a','b'].map(id=>({id,name:id,type:'url',target:'https://example.org',icon:'globe',color:'#112233',favorite:true}));
+  const encode=()=>JSON.stringify([{id:'default',name:'',collapsed:false,items}]);
+  local.setItem(keys.shortcuts,encode());
+  const previous=new DatabaseSync(path.join(store.dir,'moment.sqlite'));
+  previous.exec('ALTER TABLE shortcuts DROP COLUMN favorite_position');
+  previous.close();
+  const migrated=store.restart();
+  assert.equal(migrated.getItem(keys.shortcuts),encode());
+  items[0].favoritePosition=1;
+  items[1].favoritePosition=0;
+  migrated.setItem(keys.shortcuts,encode());
+  const db=store.restart();
+  assert.equal(db.getItem(keys.shortcuts),encode());
+  const backup=createBackup(db);
+  db.removeItem(keys.shortcuts);
+  replaceData(db,parseBackup(JSON.stringify(backup)));
+  assert.equal(store.restart().getItem(keys.shortcuts),encode());
+  for(const invalid of [-1,0.5,'1']){
+    items[0].favoritePosition=invalid;
+    assert.throws(()=>parseBackup(JSON.stringify({...backup,data:{...backup.data,[keys.shortcuts]:encode()}})));
+  }
 });

@@ -21,6 +21,7 @@ Moment/
 │   │   └── features/         일정·저장·ERD
 │   │       ├── erd-v3.md         SQLite v3 통합 ERD·백업·이관
 │   │       ├── schema-v2.sql      Moment 기본 스키마
+│   │       ├── shortcuts.sql      바로가기 그룹·카드·첨부 아이콘
 │   │       ├── category-rules.sql 자동 분류 v3 이관
 │   │       └── outlook-events.sql Outlook 연동 테이블
 │   ├── guides/               사용법
@@ -51,16 +52,18 @@ Moment/
 ├── src/
 │   ├── electron/             main.cjs·preload.cjs·별도 창
 │   │   ├── language.js       한국어·영어·일본어 공통 문구
+│   │   ├── shortcuts.cjs    바로가기 경로 검증·열기
 │   │   ├── profile.cjs       실행 환경·Windows 로그인 시 자동 실행
 │   │   ├── records.cjs       SQLite 초기화·이관·본문 조회·저장 IPC
 │   │   ├── record-codec.cjs  목록과 전체 백업의 데이터 변환
 │   │   ├── record-writer.cjs 변경분 저장·블록 순서 유지
 │   │   ├── widget.html       왼쪽 달력·오른쪽 일정 목록
+│   │   ├── seasons/          위젯 상단 계절별 SVG
 │   │   ├── widget.css        위젯 배치·좁은 창 대응
 │   │   ├── widget.js         월간 달력·주간 및 작업주 시간표
 │   │   ├── widget-data.mjs   날짜별 일정·시간 구간·종일 막대 계산
-│   │   ├── widget-editor.cjs 위젯 우클릭 메뉴·편집 창·저장 요청
-│   │   ├── editor-preload.cjs 새 할 일 창 전용 IPC
+│   │   ├── widget-editor.cjs 위젯 일정·즐겨찾기 우클릭 메뉴와 편집·저장
+│   │   ├── editor-preload.cjs 위젯 일정·바로가기 편집 창 전용 IPC
 │   │   ├── reminder.html     알림창과 아이콘
 │   │   ├── reminder-preload.cjs 테마·알림 수신과 닫기·다시 알림 IPC
 │   │   ├── reminder-timing.js 다시 알림 시간 계산
@@ -89,11 +92,13 @@ Moment/
 │       │   │   └── RuleSettings.jsx 규칙 편집·정렬
 │       │   ├── events/       일정·반복
 │       │   │   ├── WidgetEditor.jsx 위젯 일정 추가·수정 팝업
+│       │   │   ├── categoryVisibility.mjs 캘린더·위젯 회차별 표시 필터
 │       │   │   ├── recurrence.mjs 반복 회차·Outlook 표시 범위
 │       │   │   ├── useEvents.js   로컬 일정 저장·통합 표시
 │       │   │   └── useOutlook.js  연동 상태·동기화 주기
 │       │   ├── home/         홈·잔디
 │       │   ├── layout/       탐색·검색·TODO
+│       │   │   ├── Sidebar.jsx        오늘·TODO 우클릭 메뉴·완료 목록 가상 스크롤
 │       │   │   ├── Finder.jsx         통합 검색 결과 가상 스크롤·빠른 추가
 │       │   │   ├── finder.worker.js   비동기 검색 요청 처리
 │       │   │   └── finderSearch.mjs   검색 대상과 일치 조건
@@ -110,7 +115,11 @@ Moment/
 │       │   │   ├── NotionSidebar.jsx  페이지·검색·즐겨찾기 가상 스크롤
 │       │   │   ├── usePageOrdering.js 드래그 위치·취소·키보드 정렬
 │       │   │   └── sidebarTree.mjs    계층별 행 위치·표시 범위
+│       │   ├── shortcuts/   바로가기·위젯 공용 편집창
+│       │   │   ├── customIcon.mjs 이미지 첨부·128×128 PNG 변환
+│       │   │   └── shortcuts.mjs 바로가기·아이콘 검증과 정렬
 │       │   └── settings/     설정·실험실·백업
+│       │       ├── themes.mjs          테마 목록·이전 사계절 설정 호환
 │       │       ├── SettingsDialog.jsx 전체·언어 탭과 백업 진행 상태
 │       │       └── backup.mjs         전체 백업 검증·이전 버전 호환
 │       ├── shared/           날짜·저장 키
@@ -124,13 +133,15 @@ Moment/
 
 - [언어 전환](docs/development/testing.md#표시-언어)은 전체·언어 탭에서 같은 설정을 사용한다. 사용자 입력과 우선순위 등 저장값은 유지한다. 위젯이 사용하는 `shared/date.mjs`와 `shared/i18n.mjs`는 Windows 패키지에 함께 포함한다.
 - [언어별 백업 검증](docs/development/testing.md#언어별-내보내기와-복원)에서 복원 시점의 완료 기록, 첨부 원본, 내보내기 취소와 언어 전환 후 상태 문구를 확인한다.
-- [페이지 옵션과 위젯](docs/development/testing.md#화면-변경)은 `page options stay`와 `widget fold`로 확인한다. 노트의 페이지 옵션이 목차보다 앞에서 클릭을 받아야 하며, 영어 위젯의 Calendar 버튼은 고정 버튼을 가리지 않아야 한다.
+- [페이지 옵션과 위젯](docs/development/testing.md#화면-변경)은 `page options stay`와 `widget fold`로 확인한다. 노트의 페이지 옵션이 목차보다 앞에서 클릭을 받아야 하며, 영어 위젯의 달력 전환 아이콘은 고정 버튼을 가리지 않아야 한다.
 
 ## Windows 자동 실행
 
 [자동 실행 검증](docs/development/testing.md#windows-자동-실행)은 테스트용 계정에서 진행한다. `npm run build`는 기존 실행 파일을 갱신하지 않는다. `npm run dist:win`으로 만든 [win-unpacked 실행 파일](docs/releases/releasing.md#자동-실행-확인)을 사용한다.
 
 ## 캘린더
+
+- [TODO 완료 목록](docs/development/testing.md#todo-완료-목록)은 Sidebar에서만 분리한다. 완료 시 기존 toggleEvent를 즉시 호출하고 저장·검색·노트 연결에 필요한 원본을 유지한다.
 
 - [종일 일정 기간 조절](docs/development/testing.md#종일-일정-기간-조절)은 메인 작업주·주간·월간에서 실제 시작일과 종료일에만 손잡이를 표시한다. 양 끝 날짜를 포함해 최소 하루를 유지한다. 반복 회차는 `updateOccurrence`로 저장하고 Outlook 날짜는 읽기 전용으로 유지한다.
 
@@ -142,6 +153,10 @@ Moment/
 - 통합 검색은 노트 제목·속성값만 전달한다. 페이지 객체를 펼치거나 통째로 복사하면 본문을 읽게 되므로 피한다.
 - 노트 탭 검색·갤러리의 `pageText`와 전체 백업의 `load`는 [본문 조회 경로](docs/development/features/data.md#노트-본문-지연-로딩)와 구분한다. 열지 않은 페이지도 검색·백업·복원·삭제 되돌리기 대상이다.
 - [화면 검증](docs/development/testing.md#화면-변경)에서 `lazy pages`와 `virtual sidebar`를 확인한다. [부하 비교](docs/development/testing.md#노트-로딩-측정)는 같은 예시 데이터로 첫 화면, 탭 진입, 페이지 전환을 따로 측정한다.
+
+## 바로가기
+
+- `shortcuts.sql`과 공용 `shortcuts.mjs`를 패키지에 포함한다. 위젯은 즐겨찾기 ID만 보내고 메인 프로세스가 현재 즐겨찾기 목록, 경로와 유형을 검사한다. 백업에는 경로와 표시 설정, 변환된 PNG 아이콘을 담는다. 연결 대상 파일과 첨부 원본은 제외한다.
 
 ## 자동 분류
 
@@ -162,7 +177,7 @@ Moment/
 
 1. **이슈** — `JunYBae/Moment`에서 중복을 확인한다. 한국어로 배경, 검증 가능한 체크리스트, 기대 효과를 적는다. 버그는 재현 조건과 실제·기대 동작을 포함한다. 기존 유형·영역 라벨을 붙인다. 개인정보는 제외하고 [보안 신고](SECURITY.md)는 비공개로 한다.
 2. **브랜치** — `git status -sb`와 원격을 확인하고 다른 변경을 보존한다. 새 작업은 깨끗한 트리에서 `git switch main` → `git pull --ff-only origin main` 후 [feat/번호-설명 또는 fix/번호-설명](CONTRIBUTING.md)으로 분기한다.
-3. **구현** — 기존 모듈을 재사용하고 변경 범위를 제한한다. IPC와 저장 키는 양쪽을 추적한다. DB 변경 시 [통합 ERD](docs/development/features/erd-v3.md)를 갱신하고 원본을 보존하며 이관·재시작·백업 복원을 검증한다. [schema-v2.sql](docs/development/features/schema-v2.sql), [outlook-events.sql](docs/development/features/outlook-events.sql), [category-rules.sql](docs/development/features/category-rules.sql)은 모두 실행 코드다.
+3. **구현** — 기존 모듈을 재사용하고 변경 범위를 제한한다. IPC와 저장 키는 양쪽을 추적한다. DB 변경 시 [통합 ERD](docs/development/features/erd-v3.md)를 갱신하고 원본을 보존하며 이관·재시작·백업 복원을 검증한다. [schema-v2.sql](docs/development/features/schema-v2.sql), [outlook-events.sql](docs/development/features/outlook-events.sql), [category-rules.sql](docs/development/features/category-rules.sql), [shortcuts.sql](docs/development/features/shortcuts.sql)은 모두 실행 코드다.
 4. **검증** — 버그는 재현 후 회귀 테스트를 추가한다. 단위 테스트는 `tests/**/*.test.cjs` 또는 `tests/**/*.test.mjs`에 두고 Electron 화면 테스트는 `tests/electron/notes.e2e.mjs`에서 실행한다. `node --test <파일>` 후 코드 변경은 `npm test`, `npm run build`로 확인한다. UI는 예시 데이터로 검증한다.
 5. **문서** — 커밋 여부와 관계없이 개발 완료와 리뷰 수정 때마다 [문서 갱신 기준](docs/README.md#변경-후-갱신)을 적용한다. 구조 변경 시 위 트리도 맞춘다.
 6. **커밋·푸시** — 이슈에 완료 항목, 브랜치, 변경·검증 결과와 남은 일을 반영한다. 관련 파일만 스테이징하고 `git diff --cached`와 `git diff --cached --check`를 검토한다. 예시 `feat(notes): 자동 목차 추가 (#16)`. 푸시 후 원격 커밋을 대조한다.

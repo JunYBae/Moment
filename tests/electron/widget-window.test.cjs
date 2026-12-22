@@ -33,7 +33,7 @@ test('folded widget keeps expanded size, position, pin and opacity across restar
   prefs.remember(win);
   prefs.flush();
   const restored = load();
-  assert.deepEqual(restored.controls(), { pinned:true, opacity:61, collapsed:true, upward:false });
+  assert.deepEqual(restored.controls(), { pinned:true, monthDots:true, favorites:true, opacity:61, collapsed:true, upward:false });
   win.bounds = restored.fit('list');
   assert.equal(win.bounds.height, HEADER);
   restored.control(win,'list','collapsed',false);
@@ -122,9 +122,10 @@ test('upward list keeps its tab under fractional scaling and after a calendar la
     prefs.control(win,'list','collapsed',true);
     assert.equal(win.bounds.y,635);
   }
-  prefs.resize(win,'calendar',true);
+  prefs.remember(win);
   prefs.control(win,'calendar','collapsed',false);
-  assert.equal(win.bounds.height,600);
+  assert.equal(win.bounds.width,800);
+  assert.equal(win.bounds.height,470);
   assert.equal(win.bounds.y + win.bounds.height,635 + HEADER);
   prefs.flush();
 });
@@ -148,5 +149,54 @@ test('upward widget follows moved tab on an offset display and adjusts to taskba
   assert.equal(win.bounds.y,-120-HEADER);
   prefs.control(win,'calendar','collapsed',false);
   assert.equal(win.bounds.y,-720);
+  prefs.flush();
+});
+
+test('settings can save opacity and favorites while widget is closed',t=>{
+  const {load}=fixture(t);
+  const prefs=load();
+  prefs.control(null,'list','monthDots',false);
+  prefs.control(null,'list','monthDots','false');
+  prefs.control(null,'list','opacity',64);
+  prefs.control(null,'list','favorites',false);
+  prefs.control(null,'list','opacity',39);
+  prefs.control(null,'list','favorites','true');
+  prefs.flush();
+  const restored=load().controls();
+  assert.equal(restored.monthDots,false);
+  assert.equal(restored.opacity,64);
+  assert.equal(restored.favorites,false);
+});
+
+test('custom widget bounds survive layout switches in both directions, folding and restart',t=>{
+  const {load,win}=fixture(t);
+  const prefs=load();
+  const custom={x:73,y:54,width:876,height:529};
+  win.bounds={...custom};
+  prefs.remember(win);
+  for(const layout of ['calendar','list','calendar']){
+    prefs.resize(win,layout);
+    assert.deepEqual(win.bounds,custom);
+  }
+  prefs.control(win,'calendar','collapsed',true);
+  prefs.control(win,'list','collapsed',false);
+  assert.deepEqual(win.bounds,custom);
+  prefs.flush();
+  assert.deepEqual(load().fit('list'),custom);
+  assert.deepEqual(load().fit('calendar'),custom);
+});
+
+test('calendar enforces minimum size when switching from a small list and restores list limits', t=>{
+  const {load,win}=fixture(t);
+  const prefs=load();
+  win.setMinimumSize=(w,h)=>{win.min=[w,h]};
+  win.bounds={x:830,y:20,width:320,height:340};
+  prefs.remember(win);
+  prefs.resize(win,'calendar');
+  assert.deepEqual(win.min,[800,460]);
+  assert.deepEqual(win.bounds,{x:350,y:20,width:800,height:460});
+  prefs.resize(win,'list');
+  assert.deepEqual(win.min,[300,300]);
+  assert.equal(win.bounds.width,800);
   prefs.flush();
 });

@@ -48,6 +48,8 @@ The installer and portable edition of 1.3.0 are **unsigned**. Updates are manual
 2. In **Calendar → TODO**, drag the task onto a time slot. Drop it on a date in Month view to create an all-day event.
 3. In **Home**, check off a task or open your next event to edit it.
 
+In the **1.3.1 development build**, open [Completed tasks](docs/images/todo-history.png) at the bottom of TODO and clear a checkbox to return a task to the active list. [Right-click](docs/images/task-menu.png) an item in Today or TODO to edit or delete it.
+
 ### Start Moment at sign-in
 
 **Available in 1.3.0.** In either edition, turn on **Settings → All → Start Moment at sign-in** to open Moment the next time you sign in to Windows. This is off by default. If you move the portable folder, enable it again from the new location. [Setup guide](docs/guides/planner-guide.md#자동-실행)
@@ -106,11 +108,21 @@ Moment loads the page list at startup and fetches each page’s content when you
 
 Use `/toc` to insert a table of contents for heading levels 1–3. Open [Page options (…)](docs/images/note-options.png) to move or export a page. The menu appears above the floating outline. See the [Notes guide](docs/guides/notion.md) for database views and Markdown export.
 
+## Shortcuts
+
+Use the dashed **+** card at the end of each [group](docs/images/shortcuts.png) to add a folder, website or file. Star a shortcut to pin it at the top. Drag favorites in either the app or the widget to reorder them in both places without changing their original groups. Use the [dashed +](docs/images/shortcut-editor.png) at the end of the icon row to attach a PNG, JPEG or WebP image up to 5 MB. Moving the original image leaves the icon intact. Backups include paths, settings and converted icons. Transfer linked files separately.
+
 ## Widget and backups
 
-<p align="center"><img src="docs/images/widget-month.png" width="540" alt="Desktop widget in Month view"></p>
+The artwork and colors at the top of the widget calendar follow the displayed month and stay independent of the theme and accent color.
 
-Enable **Settings → Auto-sort** to categorize events, tasks and Outlook events using the first matching rule. Categories you choose manually are preserved. To apply the rules again, select [Auto-sort](docs/images/category-auto-picker.png) next to the sparkle icon in the category menu and save. Edit rules in category management and review the number of changes before applying them to existing items.
+<p align="center"><img src="docs/images/widget-month-dots.png" width="540" alt="Desktop widget in Month view"></p>
+
+Use the [eye icon in category management](docs/images/category-visibility.png) to hide a category’s items in Calendar, Today, TODO and the widget. The category stays visible in gray in the sidebar. Reminders stay on.
+
+Enable **Settings → Auto-sort** to categorize events, tasks and Outlook events using the first matching rule. Categories you choose manually are preserved. To apply the rules again, select [Auto-sort](docs/images/category-auto-picker.png) next to the sparkle icon in the category menu and save. Edit rules in category management and review the number of changes before applying them to existing items. Drag a rule to [preview its new position and priority](docs/images/category-rule-order.png).
+
+You can also turn auto-sorting on or off in category management. Save your changes to update the app-wide setting. After saving or enabling a rule, select [Preview](docs/images/category-rule-offer.png) to review changes to existing items or **Later** to keep them as they are.
 
 The [Settings window](docs/images/settings.jpg) has eight tabs. **All**, **Language**, **UI**, **Widget**, **Reminders**, **Auto-sort**, **Backup & restore** and **Labs** are available in the left panel. With a tab focused, use ↑ and ↓ to move between tabs or Home and End to jump to the first or last tab.
 
@@ -118,7 +130,7 @@ To switch from the Korean default, select **설정 → 언어 → English**. You
 
 If there are deadlines, the widget heading changes to **Today’s events · Deadlines**. [Tasks due today and overdue tasks](docs/guides/planner-guide.md#위젯에서-마감-확인하기) appear at the top. You can mark them complete there.
 
-Select **Calendar** or **List** in the [widget header](docs/images/widget-header-en.png). The calendar offers [Workweek](docs/images/widget-workweek.png), [Week](docs/images/widget-week.png) and [Month](docs/images/widget-month.png) views. Select a date on the left to see its events on the right. Workweek and Week show a timeline.
+Use the view switch in the [widget toolbar](docs/images/widget-header-en.png) to switch between calendar and list views. Month view shows [dots](docs/images/widget-month-dots.png) by default. Choose **Settings → Widget** to show titles instead. The calendar offers [Workweek](docs/images/widget-workweek.png), [Week](docs/images/widget-week.png) and [Month](docs/images/widget-month.png) views. Select a date on the left to see its events on the right. Workweek and Week show a timeline.
 
 Select **Add event or task** at the bottom to create a timed event, all-day event or undated task in a [pop-up beside the widget](docs/images/widget-editor.png). Right-click an event to **Edit** or **Delete** it. The [confirmation](docs/images/widget-notice.png) lets you check what will be deleted directly in the widget. [Dialogs and warnings](docs/images/README.md#확인-및-경고창)
 

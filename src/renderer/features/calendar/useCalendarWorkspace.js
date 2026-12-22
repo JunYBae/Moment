@@ -1,3 +1,4 @@
+import { categoryVisibility } from '../events/categoryVisibility.mjs';
 import { useMemo, useState } from 'react';
 import { keyOf, mins, pad } from '../../shared/date.mjs';
 import { occursOn } from '../events/dateRange.mjs';
@@ -5,7 +6,7 @@ import { expandEvents } from '../events/recurrence.mjs';
 import { daysForView, moveAnchor } from './calendarViews.mjs';
 import useCalendarDrag from './useCalendarDrag.js';
 
-export default function useCalendarWorkspace({ prepare, events, now, page, setEvents, setDialog }) {
+export default function useCalendarWorkspace({ categories, prepare, events, now, page, setEvents, setDialog }) {
   const [anchor, setAnchor] = useState(() => new Date());
   const [view, setView] = useState('주간');
   const [tab, setTab] = useState('오늘');
@@ -16,10 +17,11 @@ export default function useCalendarWorkspace({ prepare, events, now, page, setEv
   const today = keyOf(now);
   const days = useMemo(() => daysForView(anchor, view), [anchor, view]);
   const occurrences = useMemo(() => expandEvents(events, [...days.map(keyOf), today]), [events, days, today]);
+  const shown = useMemo(() => categoryVisibility(categories)(occurrences), [categories, occurrences]);
   const visibleEvents = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return query ? occurrences.filter((event) => [event.title,event.note].join(' ').toLowerCase().includes(query)) : occurrences;
-  }, [occurrences, search]);
+    return query ? shown.filter((event) => [event.title,event.note].join(' ').toLowerCase().includes(query)) : shown;
+  }, [shown, search]);
   const sidebarEvents = useMemo(() => visibleEvents
     .filter((event) => tab === 'TODO' ? !event.date : occursOn(event, today))
     .sort((left, right) => Number(Boolean(left.done))-Number(Boolean(right.done)) ||

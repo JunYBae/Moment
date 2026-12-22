@@ -27,6 +27,14 @@ describe('Electron', { concurrency }, () => {
   for (const [scenario, title] of [
     ...(process.env.MOMENT_CAPTURE_APP==='1' ? [['docs','documentation screenshots']] : []),
     ...(process.env.MOMENT_BENCH_RULES==='1' ? [['category-bench','category classification benchmark']] : []),
+    ['offer-empty','rule offer skips empty profiles'],
+    ['offer-manual','rule offer protects manually selected default and non-default categories'],
+    ['offer-off','rule offer waits for activation and dismissal keeps rules across restart'],
+    ['offer-inactive','rule offer ignores inactive rules and previews zero matches safely'],
+    ['favorite-backup','widget favorite order survives .moment import and Electron restart'],
+    ['shortcuts','shortcuts grouped add card, favorites, search and deletion across restart'],
+    ['offer-manager','rule offer and global switch sync between category manager and settings'],
+    ['offer-batch','rule offer handles a category batch once and preserves priority and manual assignments'],
     ['category-rules','category rules creation, preview, manual pinning and cascading deletion'],
     ['language-backup', 'language backup matrix, attachment integrity, cancellation and old files'],
     ['outline-menu', 'page options stay above the sticky outline and release it on close'],
@@ -34,8 +42,11 @@ describe('Electron', { concurrency }, () => {
     ['language', 'language selection, calendar, settings, notes and restart'],
     ['startup', 'startup switch reads, toggles, refreshes and handles blocked registration'],
     ['reminder', 'reminder popup themes, preview, stacked cards, snooze and dismiss'],
+    ['category-visibility','category visibility hides schedules and tasks and restores them after restart'],
     ['category-scroll', 'calendar category list scrolls without a visible scrollbar or moving controls'],
     ['all-day-resize', 'all-day resize handles, live preview, cancel, move and reload'],
+    ['task-menu','sidebar context menu for today, TODO, completed and recurring items'],
+    ['todo-history', 'TODO completion, undo, search and virtual history'],
     ['completion', 'backup completion for calendar events and TODOs'],
     ['widget-create', 'widget create, context edit and confirmed deletion of single and recurring tasks'],
     ['widget-fold', 'widget fold button stays anchored above and below the calendar'],
@@ -44,7 +55,7 @@ describe('Electron', { concurrency }, () => {
     ['finder', 'finder skips note bodies and virtualizes async matches'],
     ['move-pages', 'sidebar drag across parents, cancel, prevent cycles and reload'],
     ['virtual', 'virtual sidebar scroll, collapse, open, reorder and search'],
-    ['home-accent', 'home circle follows accent and resets across five themes'],
+    ['home-accent', 'home circle follows accent and fixed theme survives restart'],
     ['note-colors', 'note text colors stay legible across themes'],
     ['dark', 'page emoji, search, hierarchy and reset in dark mode'],
     ['light', 'page emoji and keyboard controls in a narrow light window'],
@@ -71,6 +82,12 @@ describe('Electron', { concurrency }, () => {
         const { stdout } = await run(electron, [
           join(import.meta.dirname, 'notes.cjs'), profile, outDir, scenario,
         ], { cwd: root, env, timeout: 60000, windowsHide: true });
+        if (scenario==='favorite-backup') {
+          const restarted=await run(electron,[
+            join(import.meta.dirname,'notes.cjs'),profile,outDir,'favorite-restart',
+          ],{cwd:root,env,timeout:60000,windowsHide:true});
+          assert.ok(restarted.stdout.includes('PASS favorite-restart'));
+        }
         if(size) results.push(JSON.parse(stdout.match(/^BENCH (.+)$/m)[1]));
         if (scenario==='language-backup') {
           const status=JSON.parse(stdout.match(/^STATUS (.+)$/m)[1]);
