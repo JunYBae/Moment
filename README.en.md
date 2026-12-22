@@ -16,7 +16,7 @@
 <p align="center">
   <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-27374D?logo=electron">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-24354A?logo=react">
-  <img alt="BlockNote" src="https://img.shields.io/badge/BlockNote-0.57-7460AC">
+  <img alt="BlockNote" src="https://img.shields.io/badge/BlockNote-0.58-7460AC">
   <img alt="Mantine" src="https://img.shields.io/badge/Mantine-9-1971C2">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-6648C4?logo=vite">
 </p>
@@ -25,7 +25,9 @@
 
 [Getting started](#getting-started) · [Home and calendar](#home-and-calendar) · [Reminders](#reminders) · [Outlook Classic](#outlook-classic) · [Notes and databases](#notes-and-databases) · [Widget and backups](#widget-and-backups) · [Development and builds](#development-and-builds) · [Documentation and license](#documentation-and-license)
 
-![Today’s tasks, upcoming events and 53 weeks of activity](docs/images/dashboard.jpg)
+![Today’s tasks, upcoming events and 53 weeks of activity](docs/images/readme/dashboard.jpg)
+
+_Screenshots show the 1.3.1 development build in the Sand theme with sample data. Downloads are for v1.3.0._
 
 ## Getting started
 
@@ -58,7 +60,7 @@ In the **1.3.1 development build**, open [Completed tasks](docs/images/todo-hist
 
 Home shows today’s tasks and deadlines, events for the next 30 days, weekly progress and recent pages. Completing a multi-day all-day event marks every day it covers on the activity chart. Change the [circle and glow at the top of Home](docs/guides/planner-guide.md#홈-강조색-변경) in **Settings → UI → Accent color**.
 
-![Workweek view with today outlined and flags for task priority](docs/images/workweek.png)
+![Workweek view with today outlined and flags for task priority](docs/images/readme/workweek.png)
 
 In Workweek, Week and Month views, drag [either end of an all-day event](docs/guides/planner-guide.md#종일-일정-기간-조절) to change its start or end date. Drag the middle to move it without changing its duration.
 
@@ -74,7 +76,7 @@ For timed events, you can receive reminders before the event and when it starts.
 
 | Before an event | At the start |
 | --- | --- |
-| ![Ten minutes before the event](docs/images/reminder.png) | ![The event has started](docs/images/reminder-started.png) |
+| ![Ten minutes before the event](docs/images/readme/reminder.png) | ![The event has started](docs/images/readme/reminder-started.png) |
 
 Reminders still appear when the main window is closed if Moment is running in the system tray. Choose **Quit** from the tray menu to exit completely. [Snooze and pop-up settings](docs/guides/planner-guide.md#일정-알림)
 
@@ -104,19 +106,19 @@ Moment loads the page list at startup and fetches each page’s content when you
 
 | Subpages and checklists | Board grouped by status |
 | --- | --- |
-| ![Note editor](docs/images/notion-editor.jpg) | ![Database](docs/images/notion-board.jpg) |
+| ![Note editor](docs/images/readme/notion-editor.jpg) | ![Database](docs/images/readme/notion-board.jpg) |
 
 Use `/toc` to insert a table of contents for heading levels 1–3. Open [Page options (…)](docs/images/note-options.png) to move or export a page. The menu appears above the floating outline. See the [Notes guide](docs/guides/notion.md) for database views and Markdown export.
 
 ## Shortcuts
 
-Use the dashed **+** card at the end of each [group](docs/images/shortcuts.png) to add a folder, website or file. Star a shortcut to pin it at the top. Drag favorites in either the app or the widget to reorder them in both places without changing their original groups. Use the [dashed +](docs/images/shortcut-editor.png) at the end of the icon row to attach a PNG, JPEG or WebP image up to 5 MB. Moving the original image leaves the icon intact. Backups include paths, settings and converted icons. Transfer linked files separately.
+Use the dashed **+** card at the end of each [group](docs/images/readme/shortcuts.png) to add a folder, website or file. Star a shortcut to pin it at the top. Drag favorites in either the app or the widget to reorder them in both places without changing their original groups. Use the [dashed +](docs/images/shortcut-editor.png) at the end of the icon row to attach a PNG, JPEG or WebP image up to 5 MB. Moving the original image leaves the icon intact. Backups include paths, settings and converted icons. Transfer linked files separately.
 
 ## Widget and backups
 
 The artwork and colors at the top of the widget calendar follow the displayed month and stay independent of the theme and accent color.
 
-<p align="center"><img src="docs/images/widget-month-dots.png" width="540" alt="Desktop widget in Month view"></p>
+<p align="center"><img src="docs/images/readme/widget-month-dots.png" width="540" alt="Desktop widget in Month view"></p>
 
 Use the [eye icon in category management](docs/images/category-visibility.png) to hide a category’s items in Calendar, Today, TODO and the widget. The category stays visible in gray in the sidebar. Reminders stay on.
 
@@ -130,7 +132,7 @@ To switch from the Korean default, select **설정 → 언어 → English**. You
 
 If there are deadlines, the widget heading changes to **Today’s events · Deadlines**. [Tasks due today and overdue tasks](docs/guides/planner-guide.md#위젯에서-마감-확인하기) appear at the top. You can mark them complete there.
 
-Use the view switch in the [widget toolbar](docs/images/widget-header-en.png) to switch between calendar and list views. Month view shows [dots](docs/images/widget-month-dots.png) by default. Choose **Settings → Widget** to show titles instead. The calendar offers [Workweek](docs/images/widget-workweek.png), [Week](docs/images/widget-week.png) and [Month](docs/images/widget-month.png) views. Select a date on the left to see its events on the right. Workweek and Week show a timeline.
+Use the view switch in the [widget toolbar](docs/images/widget-header-en.png) to switch between calendar and list views. Month view shows [dots](docs/images/readme/widget-month-dots.png) by default. Choose **Settings → Widget** to show titles instead. The calendar offers [Workweek](docs/images/widget-workweek.png), [Week](docs/images/widget-week.png) and [Month](docs/images/widget-month.png) views. Select a date on the left to see its events on the right. Workweek and Week show a timeline.
 
 Select **Add event or task** at the bottom to create a timed event, all-day event or undated task in a [pop-up beside the widget](docs/images/widget-editor.png). Right-click an event to **Edit** or **Delete** it. The [confirmation](docs/images/widget-notice.png) lets you check what will be deleted directly in the widget. [Dialogs and warnings](docs/images/README.md#확인-및-경고창)
 

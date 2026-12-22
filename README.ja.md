@@ -16,7 +16,7 @@
 <p align="center">
   <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-27374D?logo=electron">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-24354A?logo=react">
-  <img alt="BlockNote" src="https://img.shields.io/badge/BlockNote-0.57-7460AC">
+  <img alt="BlockNote" src="https://img.shields.io/badge/BlockNote-0.58-7460AC">
   <img alt="Mantine" src="https://img.shields.io/badge/Mantine-9-1971C2">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-6648C4?logo=vite">
 </p>
@@ -25,7 +25,9 @@
 
 [はじめに](#はじめに) · [ホームとカレンダー](#ホームとカレンダー) · [通知](#通知) · [Outlook Classic 連携](#outlook-classic-連携) · [ノートとデータベース](#ノートとデータベース) · [ウィジェットとバックアップ](#ウィジェットとバックアップ) · [開発とビルド](#開発とビルド) · [ドキュメントとライセンス](#ドキュメントとライセンス)
 
-![今日のタスク、今後の予定、過去53週間の活動記録](docs/images/dashboard.jpg)
+![今日のタスク、今後の予定、過去53週間の活動記録](docs/images/readme/dashboard.jpg)
+
+_画面は開発版 1.3.1 のサンドテーマとサンプルデータを使用しています。ダウンロード版は v1.3.0 です。_
 
 ## はじめに
 
@@ -58,7 +60,7 @@ Moment 1.3.0 は韓国語・英語・日本語の表示、Outlook Classic との
 
 ホームでは、今日のタスクと期限、今後30日間の予定、今週の進捗、最近開いたページを確認できます。複数日にわたる終日予定を完了すると、開始日から終了日までのすべての日が活動記録に反映されます。**設定 → UI → アクセントカラー** で[ホーム上部の円と周囲の光の色](docs/guides/planner-guide.md#홈-강조색-변경)を変更できます。
 
-![今日を枠で囲み、優先度を旗で示す平日の時間割](docs/images/workweek.png)
+![今日を枠で囲み、優先度を旗で示す平日の時間割](docs/images/readme/workweek.png)
 
 平日・週・月表示では、[終日予定のバーの両端](docs/guides/planner-guide.md#종일-일정-기간-조절)をドラッグして開始日と終了日を変更できます。中央をドラッグすると、期間を保ったまま移動できます。
 
@@ -74,7 +76,7 @@ Moment 1.3.0 は韓国語・英語・日本語の表示、Outlook Classic との
 
 | 開始前 | 開始時 |
 | --- | --- |
-| ![開始10分前の通知](docs/images/reminder.png) | ![予定開始の通知](docs/images/reminder-started.png) |
+| ![開始10分前の通知](docs/images/readme/reminder.png) | ![予定開始の通知](docs/images/readme/reminder-started.png) |
 
 メインウィンドウを閉じても、タスクトレイで Moment が動作していれば通知が届きます。完全に終了するにはトレイのメニューから **終了** を選びます。[再通知とポップアップの設定](docs/guides/planner-guide.md#일정-알림)
 
@@ -104,19 +106,19 @@ Windows 版の **設定 → 実験室 → Outlook Classicと連携** を選ぶ�
 
 | サブページとチェックリスト | ステータス別のボード |
 | --- | --- |
-| ![ノートの編集画面](docs/images/notion-editor.jpg) | ![データベース](docs/images/notion-board.jpg) |
+| ![ノートの編集画面](docs/images/readme/notion-editor.jpg) | ![データベース](docs/images/readme/notion-board.jpg) |
 
 `/toc` で目次を挿入すると、レベル1～3の見出しに移動できます。[ページオプション（…）](docs/images/note-options.png)を開くと、目次の手前にメニューが表示され、ページの移動や書き出しができます。データベースの表示や Markdown への書き出しについては[ノートの使い方](docs/guides/notion.md)をご覧ください。
 
 ## ショートカット
 
-[グループ](docs/images/shortcuts.png)の末尾にある点線の **＋** からフォルダー、ウェブサイト、ファイルを登録できます。星を押すと上部に固定されます。アプリまたはウィジェットでお気に入りをドラッグすると、元のグループの並びを保ったまま、両方に同じ順序が反映されます。アイコンの列の末尾にある[点線の＋](docs/images/shortcut-editor.png)から、5MB 以下の PNG・JPEG・WebP 画像を添付できます。元の画像を移動してもアイコンは残ります。バックアップにはパス、設定、変換後のアイコンが含まれます。リンク先のファイルは別途移動してください。
+[グループ](docs/images/readme/shortcuts.png)の末尾にある点線の **＋** からフォルダー、ウェブサイト、ファイルを登録できます。星を押すと上部に固定されます。アプリまたはウィジェットでお気に入りをドラッグすると、元のグループの並びを保ったまま、両方に同じ順序が反映されます。アイコンの列の末尾にある[点線の＋](docs/images/shortcut-editor.png)から、5MB 以下の PNG・JPEG・WebP 画像を添付できます。元の画像を移動してもアイコンは残ります。バックアップにはパス、設定、変換後のアイコンが含まれます。リンク先のファイルは別途移動してください。
 
 ## ウィジェットとバックアップ
 
 ウィジェットのカレンダー上部の絵と色は、表示中の月に合わせて変わります。テーマやアクセントカラーを変更しても、季節ごとの色は維持されます。
 
-<p align="center"><img src="docs/images/widget-month-dots.png" width="540" alt="デスクトップウィジェットの月表示"></p>
+<p align="center"><img src="docs/images/readme/widget-month-dots.png" width="540" alt="デスクトップウィジェットの月表示"></p>
 
 [カテゴリー管理の目のアイコン](docs/images/category-visibility.png)で、カレンダー・今日・TODO・ウィジェットから該当する予定を非表示にできます。左側の一覧ではカテゴリーがグレーで表示され、通知は引き続き届きます。
 
@@ -130,7 +132,7 @@ Windows 版の **設定 → 実験室 → Outlook Classicと連携** を選ぶ�
 
 期限のある項目があると、ウィジェットの見出しが「今日の予定・期限」に変わります。[今日が期限のタスクと期限を過ぎた未完了のタスク](docs/guides/planner-guide.md#위젯에서-마감-확인하기)は一覧の上部で確認し、その場で完了にできます。
 
-[ウィジェットのツールバー](docs/images/widget-header-en.png)の切り替えアイコンでカレンダーとリストを切り替えます。月表示では標準で予定を[点](docs/images/widget-month-dots.png)で表示します。**設定 → ウィジェット** でタイトル表示に変更できます。カレンダーでは[平日](docs/images/widget-workweek.png)・[週](docs/images/widget-week.png)・[月](docs/images/widget-month.png)を選べます。左側で日付を選ぶと、右側にその日の予定が表示されます。平日と週では時間割も確認できます。
+[ウィジェットのツールバー](docs/images/widget-header-en.png)の切り替えアイコンでカレンダーとリストを切り替えます。月表示では標準で予定を[点](docs/images/readme/widget-month-dots.png)で表示します。**設定 → ウィジェット** でタイトル表示に変更できます。カレンダーでは[平日](docs/images/widget-workweek.png)・[週](docs/images/widget-week.png)・[月](docs/images/widget-month.png)を選べます。左側で日付を選ぶと、右側にその日の予定が表示されます。平日と週では時間割も確認できます。
 
 下部の **予定・タスクを追加** を押すと、[ウィジェット横の入力画面](docs/images/widget-editor.png)で時刻を指定した予定、終日予定、日付のない TODO を登録できます。予定を右クリックすると **編集** または **削除** を選べます。メインウィンドウを開かずに[削除の対象を確認](docs/images/widget-notice.png)できます。[確認画面と警告の一覧](docs/images/README.md#확인-및-경고창)
 

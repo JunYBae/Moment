@@ -1,140 +1,133 @@
 <p align="center">
-  <strong>한국어</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a>
-</p>
-
-<p align="center">
-  <img src="public/moment.png" alt="Moment" width="144">
+  <img src="public/moment.png" width="112" alt="Moment">
 </p>
 <h1 align="center">Moment</h1>
-<p align="center">할 일을 일정으로 옮기고 그날의 문서와 연결해 내 PC에 저장하는 Windows 데스크톱 앱</p>
 <p align="center">
-  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.0"><img alt="Moment 1.3.0" src="https://img.shields.io/badge/release-1.3.0-78639f"></a>
-  <a href="LICENSE"><img alt="ISC" src="https://img.shields.io/badge/License-ISC-655596"></a>
-  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
-  <a href=".github/workflows/ci.yml"><img alt="Windows CI" src="https://img.shields.io/badge/CI-PR%20%2B%20main-49628d"></a>
+  <strong>할 일에서 일정으로, 일정에서 노트로.</strong><br>
+  계정 가입이나 클라우드 동기화 없이 업무 일정과 노트를 내 PC에 저장하는 Windows 앱
 </p>
 <p align="center">
-  <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-27374D?logo=electron">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-24354A?logo=react">
-  <img alt="BlockNote" src="https://img.shields.io/badge/BlockNote-0.57-7460AC">
-  <img alt="Mantine" src="https://img.shields.io/badge/Mantine-9-1971C2">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-6648C4?logo=vite">
+  <a href="https://github.com/JunYBae/Moment/releases/tag/v1.3.0"><img alt="Release 1.3.0" src="https://img.shields.io/badge/Release-1.3.0-B47C55"></a>
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-607C87">
+  <a href="https://github.com/JunYBae/Moment/actions/workflows/ci.yml"><img alt="Windows CI" src="https://github.com/JunYBae/Moment/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License ISC" src="https://img.shields.io/badge/License-ISC-827064"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Setup-1.3.0-x64.exe"><strong>설치형 다운로드</strong></a>　·　
+  <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Windows-1.3.0-x64.zip"><strong>무설치 ZIP 다운로드</strong></a>
+</p>
+<p align="center"><strong>한국어</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
+
+![오늘 할 일과 다가오는 일정, 최근 문서와 활동 기록](docs/images/readme/dashboard.jpg)
+
+<p align="center"><em>1.3.1 개발 화면 · 샌드 테마 · 예시 데이터</em><br>다운로드는 v1.3.0입니다. <a href="#개발-중인-기능">버전별 차이 보기</a></p>
+
+<p align="center">
+  <a href="#기록은-어디에-저장되나요">저장과 보안</a>　·　<a href="#시작하기">시작하기</a>　·　<a href="#홈과-일정">일정</a>　·　<a href="#노트와-데이터베이스">노트</a>　·　<a href="#바탕화면-위젯">위젯</a>　·　<a href="#개발과-빌드">개발</a>
 </p>
 
-## 목차
+## 기록은 어디에 저장되나요?
 
-[시작하기](#시작하기) · [홈과 일정](#홈과-일정) · [일정 알림](#일정-알림) · [Outlook Classic](#outlook-classic-연동) · [노트와 데이터베이스](#노트와-데이터베이스) · [위젯과 백업](#위젯과-백업) · [개발과 빌드](#개발과-빌드) · [문서와 라이선스](#문서와-라이선스)
+일정과 할 일, 노트, 첨부 파일은 **내 Windows 계정의 `%APPDATA%\moment` 폴더**에 저장됩니다. Moment는 이 기록을 자체 서버로 보내지 않습니다.
 
-![오늘 할 일, 다가오는 일정과 53주 활동 기록](docs/images/dashboard.jpg)
+| 💻 내 PC에 저장 | 📝 오프라인 작성 | 🔑 가입 없이 시작 |
+| :--- | :--- | :--- |
+| 설치형과 무설치형이 같은 기록을 사용합니다. | 인터넷 연결 없이 일정과 회의록을 작성하고 조회할 수 있습니다. | 별도 Moment 계정이나 클라우드 연결이 필요 없습니다. |
+
+> [!IMPORTANT]
+> **회사 PC에서 사용하기 전에**<br>
+> v1.3.0 설치형과 무설치형은 모두 미서명입니다. 사내 소프트웨어 실행 정책과 업무 자료의 로컬 저장 허용 여부를 확인하세요.
+
+<details>
+<summary><strong>IT·보안 담당자용 안내</strong>　외부 통신, Outlook 연동, 백업과 삭제</summary>
+
+| 항목 | 확인할 내용 |
+| --- | --- |
+| 외부 통신 | 자체 분석 서버나 자동 업데이트 조회를 사용하지 않습니다. 웹 링크를 열거나 외부 콘텐츠를 불러오면 해당 사이트에 요청이 전달될 수 있습니다. |
+| Outlook Classic | 직접 연결하면 PowerShell과 로컬 COM API로 기본 캘린더를 읽습니다. 참석자 목록과 본문은 가져오지 않습니다. Outlook의 서버 연결은 계정 설정을 따릅니다. |
+| 화면 공유 | 알림과 위젯에 일정 제목과 시간이 표시될 수 있습니다. 화면 공유 전 표시 범위를 확인하세요. |
+| 백업 | 전체 백업에는 첨부 원본이 포함됩니다. 회사에서 허용한 위치에 보관하세요. Outlook 연동 일정과 해당 일정의 메모는 제외됩니다. |
+| 삭제 | 앱을 제거해도 로컬 기록과 별도 백업 파일이 남을 수 있습니다. |
+
+[개인정보 처리 안내](PRIVACY.md) · [코드 서명 정책](CODE_SIGNING.md) · [SHA-256 확인 방법](docs/releases/release-1.3.0.md) · [보안 신고](SECURITY.md)
+
+</details>
 
 ## 시작하기
 
-Moment 1.3.0은 한국어·영어·일본어, Outlook Classic 연동과 일정 자동 분류를 지원합니다.
+| 01　할 일 입력 | 02　시간 정하기 | 03　완료 표시 |
+| --- | --- | --- |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd>을 누르고 **주간 회의 준비**를 입력하세요. | 캘린더의 **TODO**에서 원하는 시간으로 끌어 놓으세요. | 준비를 마치면 **홈**에서 해당 일정을 체크하세요. |
 
-### [Moment 1.3.0 다운로드 · Windows x64](https://github.com/JunYBae/Moment/releases/tag/v1.3.0)
+<details>
+<summary>처음 설치하거나 다른 PC로 옮길 때</summary>
 
-| 사용 방식 | 릴리즈에서 받을 파일 |
-| --- | --- |
-| PC에 설치 | [`Moment-Setup-1.3.0-x64.exe`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Setup-1.3.0-x64.exe) |
-| 설치 없이 실행 | [`Moment-Windows-1.3.0-x64.zip`](https://github.com/JunYBae/Moment/releases/download/v1.3.0/Moment-Windows-1.3.0-x64.zip) |
+- **무설치 ZIP**은 새 폴더에 모두 압축 해제한 뒤 `Moment/Moment.exe`를 실행하세요. ZIP이나 실행 폴더만 복사하면 기록은 옮겨지지 않습니다.
+- **업데이트 전** 설정에서 전체 백업을 만들고 트레이에서 앱을 종료하세요. v1.3.0은 첫 실행 시 SQLite v2 데이터를 백업하고 v3로 이전합니다. 자동 업데이트는 지원하지 않습니다.
+- **다른 PC로 이전**하려면 설정에서 **백업 및 복원**을 열어 `.moment` 파일을 내보내세요. 복원하면 현재 기록이 교체됩니다. Outlook 연결 해제나 전체 복원 시 연동 일정의 로컬 메모·설정·완료 기록도 삭제됩니다.
 
-기존 사용자는 설정에서 전체 백업을 만든 뒤 트레이에서 앱을 종료하세요. ZIP은 새 폴더에 모두 압축 해제한 뒤 `Moment/Moment.exe`를 실행하세요. 첫 실행 시 기존 SQLite v2 데이터를 백업하고 v3로 이전합니다. 설치형과 무설치형은 같은 Windows 계정의 데이터를 공유합니다.
+[백업과 복원](docs/guides/media-guide.md) · [Windows 로그인 시 자동 실행](docs/guides/planner-guide.md#자동-실행)
 
-### [Code signing policy](CODE_SIGNING.md)
-
-1.3.0 설치형과 무설치형은 **미서명**이며 자동 업데이트를 제공하지 않습니다. [릴리즈 안내](docs/releases/release-1.3.0.md)에 따라 같은 빌드의 SHA-256을 확인하세요. [개인정보 처리 안내](PRIVACY.md) · [보안 신고](SECURITY.md)
-
-1. **Ctrl+Alt+M**으로 할 일을 입력하고 Enter를 누릅니다.
-2. **캘린더 → TODO**에서 할 일을 시간표로 끌어 놓습니다. 월간 날짜 칸에 놓으면 종일 일정이 됩니다.
-3. **홈**에서 오늘의 할 일을 체크하거나 다음 일정을 열어 수정합니다.
-
-**1.3.1 개발 버전**에서 완료한 TODO는 하단 [완료된 할 일](docs/guides/planner-guide.md#완료된-할-일)에 모입니다. 펼쳐서 체크를 해제하면 진행 목록으로 돌아갑니다. 오늘과 TODO 목록에서 항목을 [우클릭](docs/images/task-menu.png)하면 수정과 삭제 메뉴가 열립니다.
-
-### Windows 로그인 시 자동 실행
-
-**1.3.0부터 지원합니다.** 설치형과 ZIP 무설치형에서 **설정 → 전체 → Windows 로그인 시 자동 실행**을 켜면 다음 로그인부터 Moment 창이 열립니다. 기본값은 꺼짐입니다. ZIP 폴더를 옮겼다면 새 위치에서 다시 켜세요. [설정 화면과 사용법](docs/guides/planner-guide.md#자동-실행)
+</details>
 
 ## 홈과 일정
 
-홈에서 오늘 할 일과 마감, 앞으로 30일의 일정, 이번 주 진행률과 최근 문서를 확인합니다. 여러 날에 걸친 종일 일정을 완료하면 시작일부터 종료일까지 잔디가 채워집니다. **설정 → UI → 강조색**에서 [홈 상단의 원과 주변 빛 색상](docs/guides/planner-guide.md#홈-강조색-변경)을 바꿀 수 있습니다.
+**오늘 할 일을 정하고, 이번 주 빈 시간에 배치하세요.** 홈에서 다가오는 일정을 확인하고 캘린더에서 하루, 작업주, 주간, 월간 보기로 전환하세요. 오늘은 사각 테두리로, 높은 우선순위와 낮은 우선순위는 깃발로 구분합니다.
 
-![작업주 시간표에서 사각 테두리로 표시한 오늘과 우선순위별 깃발](docs/images/workweek.png)
+![작업주 시간표와 오늘 표시, 일정별 우선순위](docs/images/readme/workweek.png)
 
-작업주·주간·월간 보기에서 [종일 일정의 양쪽 끝](docs/guides/planner-guide.md#종일-일정-기간-조절)을 끌어 시작일과 종료일을 바꿀 수 있습니다. 막대 가운데를 끌면 기간을 유지한 채 이동합니다.
+[TODO를 일정으로 옮기기](docs/guides/planner-guide.md#todo를-일정으로-배치하기) · [자동 분류](docs/guides/planner-guide.md#자동-분류) · [Outlook Classic 연동](docs/guides/planner-guide.md#outlook-일정)
 
-캘린더는 1일, 작업주, 주간, [월간 보기](docs/images/month.jpg)를 지원합니다. 사각 테두리로 오늘을 표시합니다. 홈과 캘린더에서 **높음**은 빨간 깃발, **낮음**은 파란 삼각 깃발로 구분합니다. **보통**이거나 우선순위를 지정하지 않으면 깃발 없이 제목만 표시합니다.
+<details>
+<summary><strong>일정 알림</strong>　시작 전과 시작 시점의 알림 보기</summary>
 
-카테고리마다 색과 아이콘을 지정할 수 있습니다. 카테고리가 많으면 캘린더 왼쪽 목록 위에서 마우스 휠로 스크롤하세요. **Ctrl+Shift+F**로 일정·TODO와 문서 제목·속성값을 함께 검색합니다. 노트 본문은 노트 탭에서 **Ctrl+K**로 검색하세요.
-
-[일정 사용법](docs/guides/planner-guide.md) · [라이트 테마](docs/images/light.jpg) · [카테고리 편집](docs/images/categories.jpg)
-
-### 일정 알림
-
-시간을 지정한 일정은 시작 전과 시작 시에 알림을 받을 수 있습니다. **설정 → 알림 → 알림 테스트**에서 팝업 위치와 소리를 확인하세요. 열려 있는 알림에도 테마와 강조색 변경이 바로 반영됩니다.
-
-| 사전 알림 | 시작 알림 |
+| 일정 시작 전 | 일정 시작 시 |
 | --- | --- |
-| ![시작 10분 전 알림](docs/images/reminder.png) | ![일정 시작 안내](docs/images/reminder-started.png) |
+| ![디자인 리뷰 사전 알림](docs/images/readme/reminder.png) | ![주간 프로젝트 회의 시작 알림](docs/images/readme/reminder-started.png) |
 
-메인 창을 닫아도 트레이에서 실행 중이면 알림이 표시됩니다. 완전히 종료하려면 트레이 아이콘에서 **종료**를 선택하세요. [다시 알림과 팝업 설정](docs/guides/planner-guide.md#일정-알림)
+트레이에서 Moment가 실행 중이면 알림을 받을 수 있습니다. [반복과 알림 설정](docs/guides/planner-guide.md#반복과-알림)
 
-## Outlook Classic 연동
-
-Windows용 Moment에서 **설정 → 실험실 → Outlook Classic 연동**을 누르면 Outlook Classic의 기본 캘린더를 읽습니다. 조회 범위는 **오늘을 기준으로 앞뒤 15일씩 총 31일**입니다. 취소된 회의는 제외합니다.
-
-- **Outlook에서** 제목, 장소, 날짜, 시간, 반복 규칙을 수정하거나 일정을 삭제합니다. 반복 일정에서 한 회차만 삭제하거나 취소하면 다음 동기화 후 그 회차만 사라집니다.
-- **Moment에서** 자동 분류 규칙이 적용되지 않은 새 일정은 기존 기본 카테고리(초기 이름 **미지정**)에 표시됩니다. 반복 일정은 카테고리와 메모 등 설정을 공유하고 완료 여부는 회차별로 기록합니다.
-- **자동 동기화**는 기본적으로 앱을 시작할 때, 날짜가 바뀔 때, 그리고 5분마다 실행됩니다. 변경 내용을 바로 확인하려면 [실험실](docs/images/outlook.jpg)에서 **지금 동기화**를 누르고 마지막 동기화 시각을 확인하세요.
-
-[연동 방법과 문제 해결](docs/guides/planner-guide.md#outlook-일정) · [백업 제외 범위](docs/guides/media-guide.md#다른-pc로-이전하기)
+</details>
 
 ## 노트와 데이터베이스
 
-[문서 삭제 확인창](docs/guides/notion.md#페이지-만들기)에서 문서명과 함께 삭제되는 하위 페이지 수를 확인할 수 있습니다. Esc를 누르면 취소됩니다.
+**회의록에 결정 사항을 적고, 후속 작업은 보드로 관리하세요.** 긴 노트는 `/목차`로 제목을 따라 이동하고, 관련 자료는 하위 페이지로 묶을 수 있습니다.
 
-사이드바에서 하위 페이지를 **페이지** 제목으로 끌면 최상위로 꺼낼 수 있습니다. 다른 페이지 가운데에 놓으면 그 아래로 이동합니다. [페이지 이동과 순서 변경](docs/guides/notion.md#페이지-이동)에서 놓는 위치별 동작을 확인하세요.
+| 노트 · 워크숍 준비 | 데이터베이스 · 프로젝트 보드 |
+| :---: | :---: |
+| ![목차와 강조 상자가 있는 워크숍 노트](docs/images/readme/notion-editor.jpg) | ![예정, 진행 중, 완료로 나눈 프로젝트 보드](docs/images/readme/notion-board.jpg) |
 
-Windows 앱은 시작할 때 노트 목록을 먼저 읽고, 페이지를 열 때 해당 본문을 불러옵니다. 긴 사이드바는 화면에 보이는 항목과 주변 항목만 그립니다. **Ctrl+K**로 [열지 않은 페이지의 본문도 검색](docs/guides/notion.md#페이지-열기와-검색)할 수 있습니다.
+[노트 사용법](docs/guides/notion.md) · [페이지 이동](docs/guides/notion.md#페이지-이동)
 
-[노트 글자색](docs/guides/notion.md#페이지-만들기)은 테마에 맞춰 밝기가 바뀝니다. 노트 탭에서 페이지를 만들고 제목 옆 아이콘을 눌러 [페이지별 이모지](docs/guides/notion.md#페이지-아이콘)를 지정할 수 있습니다. 본문에서 `./데이터베이스`를 입력하고 Enter를 누르면 [하위 데이터베이스](docs/guides/notion.md#데이터베이스)가 생성됩니다. **속성 관리**에서 열을 추가하거나 삭제할 수 있습니다. [콜아웃](docs/images/notion-callout.png) 첫 줄에서 바로 `###` 뒤에 스페이스를 눌러 제목을 만들거나 `/`로 표와 체크리스트를 추가할 수 있습니다. [체크리스트를 TODO로 보내기](docs/guides/notion.md#체크리스트를-일정과-연결하기)는 항목에 마우스를 올려 하나씩 보내거나 하단의 **체크리스트 가져오기**에서 여러 개를 선택할 수 있습니다. 일반 할 일은 문서와 완료 상태를 공유합니다.
+## 바탕화면 위젯
 
-| 하위 페이지와 체크리스트 | 상태별 보드 |
-| --- | --- |
-| ![노트 편집](docs/images/notion-editor.jpg) | ![데이터베이스](docs/images/notion-board.jpg) |
+왼쪽 메뉴에서 설정 위의 **위젯** 스위치를 켜세요. 달력으로 한 달을 살펴보거나 목록으로 오늘 일정만 띄워 둘 수 있습니다. 항상 위 고정과 투명도도 조절할 수 있습니다.
 
-강조 상자에 이미지를 붙여넣고 크기를 조절하거나, `/목차`로 제목 1~3을 따라 이동할 수 있습니다. [페이지 옵션(…)](docs/images/note-options.png)을 열면 목차 위에서 페이지를 이동하거나 내보낼 수 있습니다. [문서 사용법](docs/guides/notion.md)에서 하위 페이지, 데이터베이스 보기와 Markdown 내보내기를 확인하세요.
+<table>
+<tr><th width="67%">월간 달력</th><th width="33%">오늘 일정</th></tr>
+<tr><td><img src="docs/images/readme/widget-month-dots.png" alt="월간 달력과 선택한 날짜의 일정"></td><td><img src="docs/images/readme/widget-list.png" alt="목록형 위젯"></td></tr>
+</table>
 
-## 바로가기
+[위젯 설정과 사용법](docs/guides/planner-guide.md#바탕화면-위젯)
 
-[바로가기](docs/guides/planner-guide.md#바로가기)에서 그룹 끝의 점선 **＋**로 폴더, 웹 주소, 파일을 등록하세요. 별을 누르면 상단에 고정됩니다. 바로가기 탭이나 위젯에서 즐겨찾기를 끌면 원래 그룹 순서를 유지하면서 위젯과 즐겨찾기 순서를 함께 바꿀 수 있습니다. 아이콘 줄 끝의 [점선 ＋](docs/images/shortcut-editor.png)로 5MB 이하의 PNG·JPG·WebP 이미지를 첨부할 수 있습니다. 원본 이미지를 옮겨도 아이콘은 유지됩니다. 백업에는 경로와 설정, 변환된 아이콘이 포함됩니다. 연결 대상 파일은 별도로 옮겨 주세요.
+## 개발 중인 기능
 
-## 위젯과 백업
+**1.3.1 미리보기** · 아래 기능은 v1.3.0 다운로드에 포함되지 않습니다.
 
-위젯 달력 상단의 그림과 색상은 표시 월에 따라 바뀝니다. 테마와 강조색을 변경해도 계절별 색상은 유지됩니다.
+- **[바로가기](docs/guides/planner-guide.md#바로가기)** — 파일, 폴더, 웹 주소를 그룹으로 정리하고 즐겨찾기를 위젯에서 엽니다.
+- **[캘린더](docs/guides/planner-guide.md#카테고리-숨기기)** — 카테고리별 일정을 숨기고 자동 분류 규칙을 적용하기 전에 변경 건수를 확인합니다.
+- **[TODO](docs/guides/planner-guide.md#완료된-할-일)** — 완료한 항목을 다시 열고 삭제 직후 5초 동안 취소할 수 있습니다.
+- **위젯** — 계절별 배경과 월간 일정의 점·제목 표시를 지원합니다.
 
-<p align="center"><img src="docs/images/widget-month-dots.png" width="540" alt="월간 바탕화면 위젯"></p>
+| 바로가기 그룹 | 위젯 즐겨찾기 |
+| :---: | :---: |
+| ![그룹별로 정리한 바로가기](docs/images/readme/shortcuts.png) | ![왼쪽에 즐겨찾기가 있는 달력 위젯](docs/images/readme/widget-calendar-favorites.png) |
 
-[카테고리 관리의 눈 아이콘](docs/guides/planner-guide.md#카테고리-숨기기)으로 캘린더·오늘·TODO·위젯에서 해당 일정을 숨길 수 있습니다. 왼쪽 목록에는 카테고리가 회색으로 남고 알림은 유지됩니다.
-
-[자동 분류](docs/guides/planner-guide.md#자동-분류)를 켜면 일반 일정, TODO, Outlook 일정에 처음 일치하는 규칙의 카테고리가 적용됩니다. 직접 선택한 카테고리는 유지됩니다. 다시 규칙에 따라 분류하려면 카테고리 메뉴에서 [반짝임 아이콘이 있는 자동 분류](docs/images/category-auto-picker.png)를 선택하고 저장하세요. [카테고리별 규칙](docs/images/category-linked-rules.png)을 편집하고 [기존 일정에 적용](docs/images/category-rule-preview.png)할 범위와 건수를 확인할 수 있습니다. 규칙을 끌면 [이동할 위치와 우선순위](docs/images/category-rule-order.png)를 미리 볼 수 있습니다.
-
-**카테고리 관리**에서도 자동 분류를 켜거나 끈 뒤 **변경 사항 저장**을 누르면 설정에 반영됩니다. 규칙을 저장하거나 켠 뒤 [미리보기](docs/images/category-rule-offer.png)로 기존 일정의 변경 건수를 확인하거나 **나중에**를 선택할 수 있습니다.
-
-[설정 창](docs/images/settings.jpg)의 왼쪽 탭에서 **전체**, **언어**, **UI**, **위젯**, **알림**, **자동 분류**, **백업 및 복원**, **실험실**을 선택합니다. 표시 언어는 [전체 탭과 언어 탭](docs/guides/planner-guide.md#표시-언어)에서 [한국어](docs/images/language-ko.png)(기본값), English, 日本語 중 선택합니다. 변경한 언어는 재시작 후에도 유지됩니다. 한국 공휴일은 한국어에서만 표시합니다. 탭에 포커스가 있을 때 ↑·↓로 이동하고 Home·End로 처음과 끝을 선택합니다.
-
-오늘 목록에 마감 항목이 있으면 위젯 제목이 **오늘의 일정 · 마감**으로 바뀝니다. 목록 상단에서 [오늘 마감과 기한이 지난 미완료 항목](docs/guides/planner-guide.md#위젯에서-마감-확인하기)을 확인하고 바로 완료할 수 있습니다.
-
-[위젯 도구 모음](docs/images/widget-header-en.png)의 보기 전환 아이콘으로 달력과 목록을 전환합니다. 월간 일정은 기본적으로 [점](docs/images/widget-month-dots.png)으로 표시됩니다. **설정 → 위젯**에서 제목 표시로 바꿀 수 있습니다.
-
-캘린더형 위젯에서 [작업주](docs/images/widget-workweek.png)·[주간](docs/images/widget-week.png)·[월간](docs/images/widget-month.png)을 전환합니다. 왼쪽 달력에서 날짜를 선택하면 오른쪽에 그날의 일정이 표시됩니다. 작업주와 주간에서는 시간표로 일정을 확인할 수 있습니다. 위젯 하단의 **일정 및 할일 추가**를 누르면 [위젯 옆 팝업](docs/images/widget-editor.png)에서 시간 일정, 종일 일정 또는 날짜 없는 TODO를 등록할 수 있습니다. 위젯에서 일정을 우클릭하면 **수정** 또는 **삭제**를 선택할 수 있습니다. [삭제 확인창](docs/images/widget-notice.png)에서 메인 창을 열지 않고 삭제 범위를 확인하세요. [확인 및 경고창 모아보기](docs/images/README.md#확인-및-경고창)
-
-왼쪽 메뉴 하단의 설정 버튼 위에서 **위젯** 스위치를 켜거나 트레이에서 **위젯 열기**를 선택합니다. 위젯 제목 표시줄에서 항상 위 고정, 불투명도 조절, 접기와 펼치기를 사용할 수 있습니다. 화면 아래쪽에서는 [표시줄 위로 달력이 펼쳐져](docs/images/widget-upward.png) 같은 자리에서 다시 접을 수 있습니다. 설치판에서는 `Ctrl+Alt+W`로 위젯을 표시하거나 숨깁니다.
-
-일정과 문서, 설정, 첨부 원본은 PC에 저장됩니다. 다른 컴퓨터로 옮길 때는 **설정 → 백업 및 복원**에서 `.moment` 파일을 만드세요. 불러오면 대상 PC의 현재 데이터가 교체되고 백업 당시의 표시 언어가 적용됩니다. 언어 설정이 없는 이전 백업은 한국어로 열립니다. 기존 데이터를 보관하려면 [복원 전 확인창](docs/images/backup-keep.png)에서 **백업 저장**을 선택하세요. [백업과 복원](docs/guides/media-guide.md)
-
-> **Outlook 관련 데이터는 백업되지 않습니다.** 연동을 해제하거나 전체 백업을 복원하면 해당 일정에 작성한 메모, 설정, 완료 기록도 삭제됩니다. 재연동하면 Outlook 원본만 다시 가져옵니다.
+[전체 변경 이력](CHANGELOG.md) · [기능별 화면](docs/images/README.md)
 
 ## 개발과 빌드
+
+**Electron** · React · BlockNote · Mantine · Vite · SQLite
 
 Node.js 24와 npm을 설치한 후 프로젝트 루트에서 실행합니다. [테스트](tests)는 `src/`의 하위 구조를 따릅니다. [테스트 실행 방법](docs/development/testing.md)과 [노트 로딩 측정 결과](docs/development/testing.md#노트-로딩-측정)를 참고하세요.
 
@@ -142,6 +135,9 @@ Node.js 24와 npm을 설치한 후 프로젝트 루트에서 실행합니다. [�
 npm ci
 npm run dev
 ```
+
+<details>
+<summary>테스트와 배포 명령 보기</summary>
 
 | 명령 | 결과 |
 | --- | --- |
@@ -157,6 +153,8 @@ npm run dev
 개발 실행과 로컬 빌드 미리보기는 **Moment Dev** 프로필을 공유합니다. 설치형과 동시에 실행할 수 있습니다. 개발용 빠른 추가는 **Ctrl+Alt+Shift+M**입니다. 다른 개발 창이 트레이에 남아 있다면 종료하고 다시 실행하세요.
 
 [Dependabot](.github/dependabot.yml)은 매주 월요일 오전 9시(한국 시간)에 npm 패키지와 GitHub Actions의 새 버전을 확인합니다. 업데이트 PR은 [Windows CI](.github/workflows/ci.yml) 결과를 검토한 뒤 병합합니다.
+
+</details>
 
 ## 문서와 라이선스
 

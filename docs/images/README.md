@@ -2,6 +2,12 @@
 
 예시 일정과 문서로 촬영했습니다. 위젯과 알림도 앱에서 직접 촬영했으며 Outlook 화면에는 가상 캘린더를 사용했습니다. [화면 갱신 방법](../development/testing.md#화면-변경)
 
+### README · 1.3.1 개발 화면
+
+샌드 테마로 촬영한 [홈](readme/dashboard.jpg) · [작업주](readme/workweek.png) · [노트](readme/notion-editor.jpg) · [보드](readme/notion-board.jpg) · [바로가기](readme/shortcuts.png) · [월간 위젯](readme/widget-month-dots.png) · [목록 위젯](readme/widget-list.png) · [즐겨찾기](readme/widget-calendar-favorites.png) · [사전 알림](readme/reminder.png) · [시작 알림](readme/reminder-started.png)
+
+### 기능별 사용 가이드
+
 | 기능 | 스크린샷 |
 | --- | --- |
 | 홈 | [다크](dashboard.jpg) · [라이트](light.jpg) · [홈 강조색](home-accent.png) |
