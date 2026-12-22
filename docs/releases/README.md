@@ -1,14 +1,12 @@
 # Windows 배포
 
-[**1.3.0 다운로드**](https://github.com/JunYBae/Moment/releases/tag/v1.3.0) · [릴리즈 노트](release-1.3.0.md) · [SHA-256](https://github.com/JunYBae/Moment/releases/download/v1.3.0/SHA256SUMS.txt)
+[**1.3.1 다운로드**](https://github.com/JunYBae/Moment/releases/tag/v1.3.1) · [릴리즈 노트](release-1.3.1.md) · [SHA-256](https://github.com/JunYBae/Moment/releases/download/v1.3.1/SHA256SUMS.txt)
 
 [1.2.0](release-1.2.0.md)부터 미서명 설치형 EXE와 무설치형 ZIP을 제공합니다.
 
 [1.1.0](release-1.1.0.md)은 무설치형 EXE를 제공했습니다. [1.0.0](release-1.0.0.md)은 이전 비공개 배포 기록입니다. 새 빌드에는 별도 태그와 릴리즈를 사용합니다.
 
-## 1.3.1 개발 중
-
-[1.3.1 릴리즈 노트 초안](release-1.3.1.md)에 1.3.0 이후 변경 사항을 기록합니다.
+[1.3.0 릴리즈 노트](release-1.3.0.md)
 
 ## 배포 절차
 

@@ -17,7 +17,8 @@ function checkRelease(pkg, lock, tag) {
 function writeNotices(lock) {
   const sections = [];
   for (const [dir, entry] of Object.entries(lock.packages)) {
-    if (!dir || entry.dev) continue;
+    // npm records the dev flag on the target of a local package link.
+    if (!dir || entry.dev || (entry.link && lock.packages[entry.resolved]?.dev)) continue;
     if (entry.optional && !fs.existsSync(dir)) continue;
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
     assert.equal(pkg.version, entry.version, 'Run npm ci before packaging ' + dir);

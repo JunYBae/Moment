@@ -1,0 +1,10 @@
+{
+  "name": "moment-builder-plist",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./index.mjs",
+  "dependencies": {
+    "plist-upstream": "npm:plist@6.0.1"
+  }
+}
