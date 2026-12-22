@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Setup-1.3.1-x64.exe"><strong>설치형 다운로드</strong></a>　·　
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Windows-1.3.1-x64.zip"><strong>무설치 ZIP 다운로드</strong></a>
+  <br><a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 <p align="center"><strong>한국어</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a></p>
 
@@ -49,7 +50,7 @@
 | 백업 | 전체 백업에는 첨부 원본이 포함됩니다. 회사에서 허용한 위치에 보관하세요. Outlook 연동 일정과 해당 일정의 메모는 제외됩니다. |
 | 삭제 | 앱을 제거해도 로컬 기록과 별도 백업 파일이 남을 수 있습니다. |
 
-[개인정보 처리 안내](PRIVACY.md) · [코드 서명 정책](CODE_SIGNING.md) · [SHA-256 확인 방법](docs/releases/release-1.3.1.md) · [보안 신고](SECURITY.md)
+[개인정보 처리 안내](PRIVACY.md) · [SHA-256 확인 방법](docs/releases/release-1.3.1.md) · [보안 신고](SECURITY.md)
 
 </details>
 
@@ -65,6 +66,8 @@
 - **무설치 ZIP**은 새 폴더에 모두 압축 해제한 뒤 `Moment/Moment.exe`를 실행하세요. ZIP이나 실행 폴더만 복사하면 기록은 옮겨지지 않습니다.
 - **업데이트 전** 설정에서 전체 백업을 만들고 트레이에서 앱을 종료하세요. 첫 실행 시 SQLite v2 데이터를 백업하고 v3로 이전합니다. 자동 업데이트는 지원하지 않습니다.
 - **다른 PC로 이전**하려면 설정에서 **백업 및 복원**을 열어 `.moment` 파일을 내보내세요. 복원하면 현재 기록이 교체됩니다. Outlook 연결 해제나 전체 복원 시 연동 일정의 로컬 메모·설정·완료 기록도 삭제됩니다.
+
+**제거 방법**　트레이에서 Moment를 종료하세요. 설치형은 Windows 설정의 **앱 → 설치된 앱**에서 Moment를 제거하고, 무설치형은 압축을 푼 앱 폴더를 삭제하세요. 사용자 기록과 별도 백업은 남을 수 있습니다.
 
 [백업과 복원](docs/guides/media-guide.md) · [Windows 로그인 시 자동 실행](docs/guides/planner-guide.md#자동-실행)
 

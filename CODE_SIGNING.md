@@ -2,6 +2,15 @@
 
 Moment 1.3.1의 Windows 설치형 및 무설치형은 **미서명**입니다. SignPath Foundation의 승인이나 인증서 발급을 받은 상태가 아닙니다. 자동 업데이트를 제공하지 않습니다. 배포 시 [공식 릴리즈](https://github.com/JunYBae/Moment/releases)에서 버전과 SHA-256을 대조하세요. 체크섬은 파일 일치 여부를 확인하며 게시자 신원을 인증하지 않습니다.
 
+## Signing status and responsibilities
+
+Moment 1.3.1 is unsigned. We intend to apply for the SignPath Foundation program. The following attribution will apply only to releases signed after approval.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committer, reviewer and release approver — [JunYBae](https://github.com/JunYBae)
+- [Privacy policy](PRIVACY.md) · [Security reports](SECURITY.md)
+
 ## 책임과 승인
 
 - 소스 관리, 변경 검토 및 릴리즈 승인 담당은 저장소 소유자 [JunYBae](https://github.com/JunYBae)입니다. 외부 기여는 유지관리자가 검토합니다.

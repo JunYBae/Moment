@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Setup-1.3.1-x64.exe"><strong>Download installer</strong></a>　·　
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Windows-1.3.1-x64.zip"><strong>Download portable ZIP</strong></a>
+  <br><a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 <p align="center"><a href="README.md">한국어</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a></p>
 
@@ -49,7 +50,7 @@ Events, tasks, notes and attachments are stored in **`%APPDATA%\moment` under yo
 | Backups | Full backups include original attachments. Store them in an approved location. Outlook events and their local notes are excluded. |
 | Removal | Local data and separate backups may remain after uninstalling Moment. |
 
-[Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING.md) · [Verify SHA-256](docs/releases/release-1.3.1.md) · [Report a security issue](SECURITY.md)
+[Privacy](PRIVACY.md) · [Verify SHA-256](docs/releases/release-1.3.1.md) · [Report a security issue](SECURITY.md)
 
 </details>
 
@@ -65,6 +66,8 @@ Events, tasks, notes and attachments are stored in **`%APPDATA%\moment` under yo
 - **Portable ZIP** — Extract the entire archive to a new folder and run `Moment/Moment.exe`. Copying the ZIP or app folder alone won't transfer your records.
 - **Before updating**, create a full backup in Settings and quit Moment from the system tray. On first launch, Moment backs up existing SQLite v2 data and migrates it to v3. Updates are manual.
 - **Moving to a new PC** — Export a `.moment` file from **Settings → Backup and restore**. Restoring replaces the current data. Restoring or disconnecting Outlook also deletes local notes, settings and completion history for linked events.
+
+**Uninstall** — Quit Moment from the system tray. For an installed copy, go to **Windows Settings → Apps → Installed apps** and uninstall Moment. For a portable copy, delete the extracted app folder. Your local records and backups may remain.
 
 [Backup and restore](docs/guides/media-guide.md) · [Start at Windows sign-in](docs/guides/planner-guide.md#자동-실행)
 

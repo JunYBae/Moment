@@ -15,6 +15,7 @@
 <p align="center">
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Setup-1.3.1-x64.exe"><strong>インストーラー版</strong></a>　·　
   <a href="https://github.com/JunYBae/Moment/releases/download/v1.3.1/Moment-Windows-1.3.1-x64.zip"><strong>ポータブル ZIP 版</strong></a>
+  <br><a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 <p align="center"><a href="README.md">한국어</a> · <a href="README.en.md">English</a> · <strong>日本語</strong></p>
 
@@ -49,7 +50,7 @@
 | バックアップ | 完全バックアップには添付ファイルの原本も含まれます。社内で許可された場所に保管してください。Outlook の予定とそのメモは対象外です。 |
 | 削除 | アンインストール後もローカルの記録と別途保存したバックアップが残る場合があります。 |
 
-[プライバシー](PRIVACY.md) · [コード署名](CODE_SIGNING.md) · [SHA-256 の確認](docs/releases/release-1.3.1.md) · [セキュリティ報告](SECURITY.md)
+[プライバシー](PRIVACY.md) · [SHA-256 の確認](docs/releases/release-1.3.1.md) · [セキュリティ報告](SECURITY.md)
 
 </details>
 
@@ -65,6 +66,8 @@
 - **ポータブル ZIP 版** は新しいフォルダーにすべて展開し、`Moment/Moment.exe` を実行します。ZIP や実行フォルダーだけをコピーしても記録は移行されません。
 - **更新前** に設定で完全バックアップを作成し、タスクトレイから終了してください。初回起動時に既存の SQLite v2 データをバックアップして v3 に移行します。自動更新はありません。
 - **別の PC に移す場合** は、設定の **バックアップと復元** から `.moment` ファイルを書き出します。復元すると現在の記録が置き換わります。復元や Outlook の連携解除を行うと、連携した予定のローカルメモ、設定、完了履歴も削除されます。
+
+**アンインストール**　タスクトレイから Moment を終了します。インストール版は **Windows の設定 → アプリ → インストールされているアプリ** から Moment を削除し、ポータブル版は展開したアプリフォルダーを削除します。記録やバックアップが残る場合があります。
 
 [バックアップと復元](docs/guides/media-guide.md) · [Windows サインイン時の自動起動](docs/guides/planner-guide.md#자동-실행)
 

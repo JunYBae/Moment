@@ -9,6 +9,8 @@
 
 두 배포본은 같은 Windows 계정의 기록을 공유합니다. ZIP에는 개인 데이터가 포함되지 않습니다. 실행 파일만 따로 옮기지 마세요.
 
+**제거 방법**　트레이에서 Moment를 종료하세요. 설치형은 Windows 설정의 **앱 → 설치된 앱**에서 Moment를 제거하고, 무설치형은 압축을 푼 앱 폴더를 삭제하세요. 사용자 기록과 별도 백업은 남을 수 있습니다.
+
 ## 업데이트 전 확인
 
 1.3.0에서 업데이트하기 전에 설정에서 전체 백업을 만들고 트레이에서 Moment를 종료하세요. 설치 후 기존 기록과 자동 실행 경로를 확인하세요. SQLite v3를 유지하면서 바로가기 그룹과 항목을 저장하는 테이블을 추가합니다.
@@ -19,7 +21,7 @@
 
 두 배포본 모두 **미서명**이며 Windows에서 경고가 표시될 수 있습니다. 자동 업데이트는 제공하지 않습니다. PowerShell에서 다운로드한 파일의 `Get-FileHash -Algorithm SHA256 파일명` 결과를 함께 제공하는 `SHA256SUMS.txt`와 대조하세요. 값이 다르면 실행하지 마세요.
 
-[코드 서명 정책](https://github.com/JunYBae/Moment/blob/v1.3.1/CODE_SIGNING.md) · [개인정보 처리 안내](https://github.com/JunYBae/Moment/blob/v1.3.1/PRIVACY.md)
+[Code signing policy](https://github.com/JunYBae/Moment/blob/v1.3.1/CODE_SIGNING.md) · [개인정보 처리 안내](https://github.com/JunYBae/Moment/blob/v1.3.1/PRIVACY.md)
 
 ## 완료한 할 일 정리
 
