@@ -23,11 +23,9 @@
 .editor-checkbox { width: 22px; height: 22px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid #8b9295; border-radius: 5px; background: transparent; color: #e7d7ff; }
 .editor-checkbox.checked { background: #66537b; border-color: #b89bcf; }
 .task-dialog .task-title-input { min-width: 0; border: 0; background: transparent; padding: 3px 0; font-size: 21px; font-weight: 600; }
-.task-dialog .task-title-input:focus-visible, .task-link-row input:focus-visible, .task-note-input:focus-visible { outline: 0; }
-.task-note-input { width: 100%; min-height: 105px; resize: vertical; border: 0; background: transparent; color: #e7e7e7; padding: 15px 0; line-height: 1.6; font-size: 13px; }
+.task-dialog .task-title-input:focus-visible, .task-note-input:focus-visible { outline: 0; }
+.task-note-input { width: 100%; min-height: 105px; resize: vertical; border: 0; border-bottom:1px solid var(--plan-line); background: transparent; color: #e7e7e7; padding: 15px 0; line-height: 1.6; font-size: 13px; }
 .task-note-input::placeholder { color: #777c7f; }
-.task-dialog .task-link-row { display: flex; flex-direction: row; align-items: center; gap: 12px; border-top: 1px solid #3a3e40; border-bottom: 1px solid #3a3e40; padding: 9px 0; color: #a6aaac; font-size: 18px; }
-.task-dialog .task-link-row input { border: 0; background: transparent; padding: 8px 0; font-size: 13px; }
 .schedule-section { padding: 18px 0; }
 .schedule-heading, .schedule-heading > div { display: flex; align-items: center; gap: 9px; }
 .schedule-heading { justify-content: space-between; }

@@ -13,13 +13,14 @@ test('finder sends only note titles and properties, never accessing lazy bodies'
   assert.deepEqual(searchIndex(index,'   '),[]);
 });
 
-test('finder keeps event, TODO and note order, searches notes, dates, links and due dates', () => {
+test('finder keeps event, TODO and note order, searches notes and dates but skips legacy URL fields', () => {
   const rows = buildIndex(finderSource([
     {title:'회의',date:'2026-12-17',note:'Review',link:'https://example.test'},
     {title:'할 일',date:null,note:'회의',due:'2026-12-18'},
   ], [{title:'회의'}]));
   assert.deepEqual(searchIndex(rows,'회의'),[0,1,2]);
-  assert.deepEqual(searchIndex(rows,'review example 12-17'),[0]);
+  assert.deepEqual(searchIndex(rows,'review 12-17'),[0]);
+  assert.deepEqual(searchIndex(rows,'example.test'),[]);
   assert.deepEqual(searchIndex(rows,'12-18'),[1]);
 });
 

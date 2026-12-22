@@ -40,6 +40,10 @@ test('restores previous values if writing the backup fails', () => {
 });
 
 test('all selectable themes survive backup and keep their light or dark notification mode', () => {
+  for (const [old,id] of [['seasonal','light'],['seasonal-dark','dark']]) {
+    const data=parseBackup(JSON.stringify(createBackup(storage({'moment.theme.v1':old}))));
+    assert.equal(data['moment.theme.v1'],id);
+  }
   for (const theme of THEMES) {
     const source = storage({ 'moment.theme.v1': theme.id });
     const data = parseBackup(JSON.stringify(createBackup(source)));

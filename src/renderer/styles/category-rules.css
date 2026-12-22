@@ -3,7 +3,11 @@
 }
 .rule-line {justify-content:space-between;gap:12px;font-size:14px}
 .rule-line h3 {margin:0}
+.category-auto {padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--plan-accent) 9%,transparent);font-size:13px}
+.category-auto .category-description {margin-top:2px}
+.category-auto .all-day-toggle,
 .rule-settings .all-day-toggle {flex:none}
+.category-auto .all-day-toggle[aria-checked=true],
 .rule-settings .all-day-toggle[aria-checked=true] {background:var(--plan-accent)}
 .rule-action,.rule-tools button,.rule-info {border:0;color:var(--plan-text);background:transparent;border-radius:8px;cursor:pointer}
 .rule-action,.rule-tools button {padding:8px 10px;font-size:13px;font-weight:600}
@@ -90,3 +94,35 @@
 .rule-preview footer button {min-height:36px;border-radius:10px;padding:8px 14px}
 .rule-preview footer .primary-button:disabled {opacity:1;color:var(--plan-muted);background:color-mix(in srgb,var(--plan-muted) 15%,transparent)}
 .rule-form.rule-preview p {margin:0;word-break:keep-all;overflow-wrap:anywhere}
+
+.rule-list {container:rule-list / inline-size; position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:8px}
+.rule-list:empty {display:none}
+.rule-list .rule-row {margin:0; position:relative}
+.rule-grip {white-space:nowrap; font-variant-numeric:tabular-nums}
+.rule-list.sorting .rule-row {pointer-events:none}
+.rule-row.moving {
+  z-index:1; border:1px dashed var(--plan-accent);
+  background:color-mix(in srgb,var(--plan-accent) 11%,var(--plan-surface));
+  box-shadow:inset 3px 0 var(--plan-accent);
+}
+.rule-row.moving .rule-grip {color:var(--plan-accent)}
+.rule-row.moving :is(.rule-tools,.all-day-toggle) {visibility:hidden}
+@container rule-list (min-width: 415px) {
+  .rule-row.moving .rule-drop-badge {bottom:50%;transform:translateY(50%)}
+}
+.rule-drop-badge {
+  position:absolute;right:12px;bottom:10px;
+  border-radius:20px;padding:6px 10px;font-size:12px;font-weight:600;
+  color:var(--plan-text);background:color-mix(in srgb,var(--plan-accent) 23%,var(--plan-surface));
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rule-list.sorting .rule-row {transition:transform 170ms cubic-bezier(.2,.75,.3,1)}
+}
+
+.rule-form footer .delete-button {
+  margin-right:auto; border-radius:9px; color:var(--plan-alert);
+  padding:9px 11px; font-weight:600; cursor:pointer;
+}
+.rule-form footer .delete-button:hover, .rule-form footer .delete-button:focus-visible {
+  background:color-mix(in srgb,var(--plan-alert) 12%,transparent);
+}

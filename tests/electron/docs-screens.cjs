@@ -60,6 +60,8 @@ function seed(keys) {
 }
 
 async function shot(wc,name) {
+  if (process.env.MOMENT_CATEGORIES_ONLY==='1' && name!=='categories.jpg') return;
+  if (process.env.MOMENT_EDITOR_ONLY==='1' && name!=='edit.jpg') return;
   if (process.env.MOMENT_SETTINGS_ONLY==='1' && !['settings.jpg','position.jpg','backup.jpg','labs.jpg','outlook.jpg'].includes(name)) return;
   await delay(420);
   const image = await wc.capturePage();

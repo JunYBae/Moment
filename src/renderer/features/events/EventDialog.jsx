@@ -1,7 +1,6 @@
 import { t } from '../../shared/i18n.mjs';
 import { ask } from '../../components/NoticeDialog.jsx';
 import { useEffect, useState } from 'react';
-import { safeWebUrl } from '../notion/notionContent.mjs';
 import Icon from '../../components/Icon.jsx';
 import CategoryPicker from '../categories/CategoryPicker.jsx';
 import TimeFields from './TimeFields.jsx';
@@ -67,8 +66,6 @@ export default function EventDialog({ autoEnabled, sound, initial, defaultDate, 
       <h2 id="dialog-title" className="sr-only">{form.id ? t("할 일 수정") : t("새 할 일")}</h2>
       <div className="task-editor-body"><div className="task-title-row"><button type="button" disabled={!!(form.outlook && form.recurrence && !form.seriesId)} className={`editor-checkbox ${form.done ? 'checked' : ''}`} aria-label={form.done ? t("완료 취소") : t("완료 표시")} aria-pressed={Boolean(form.done)} onClick={() => update('done', !form.done)}>{form.done && <Icon name="check" size={15} />}</button><input readOnly={!!form.outlook} autoFocus aria-label={t("할 일 이름")} className="task-title-input" value={form.title} onChange={(event) => update('title', event.target.value)} placeholder={t("새 할 일")} /></div>
       <textarea aria-label={t("메모")} className="task-note-input" value={form.note || ''} onChange={(event) => update('note', event.target.value)} placeholder={t("메모 추가")} />
-      <label className="task-link-row"><span>↗</span><input type="url" value={form.link || ''} onChange={(event) => update('link', event.target.value)} placeholder={t("링크 추가 (https://...)")} aria-label={t("링크")} /></label>
-      {safeWebUrl(form.link) && <a className="moment-chip" href={safeWebUrl(form.link)} target="_blank" rel="noreferrer">{t("링크 열기 ↗")}</a>}
       <div className="details-grid">
         <label>{t("우선순위")}<select value={form.priority||'보통'} onChange={e=>update('priority',e.target.value)}>{['높음','보통','낮음'].map(p=><option key={p} value={p}>{t(p)}</option>)}</select></label>
         <label>{t("마감일")}<input type="date" value={form.due||''} onChange={e=>update('due',e.target.value)}/></label>

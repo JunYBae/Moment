@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x2=".9" y2=".5">
+      <stop stop-color="#53344f"/><stop offset="1" stop-color="#9b566d"/>
+    </linearGradient>
+    <path id="tree" d="M-21 0v-12q-5-14 9-17q6-18 23-9q9 3 8 12q12 7 4 23v3Z"/>
+    <path id="petal" d="M0 0Q-4-5 1-7L2-5L4-6Q6-2 0 0Z"/>
+  </defs>
+  <rect width="800" height="100" fill="url(#sky)"/>
+  <path fill="#b77584" opacity=".55" d="M0 65L80 38L175 74L248 52L360 85L490 62L527 70L653 36L800 80V100H0Z"/>
+  <g fill="#de9fad">
+    <use href="#tree" transform="translate(0 95) scale(1.44)"/>
+    <use href="#tree" transform="translate(24 95) scale(1.20)"/>
+    <use href="#tree" transform="translate(48 95) scale(1.38)"/>
+    <use href="#tree" transform="translate(72 95) scale(0.93)"/>
+    <use href="#tree" transform="translate(96 95) scale(1.38)"/>
+    <use href="#tree" transform="translate(120 95) scale(1.16)"/>
+    <use href="#tree" transform="translate(144 95) scale(0.96)"/>
+    <use href="#tree" transform="translate(168 95) scale(0.93)"/>
+    <use href="#tree" transform="translate(192 95) scale(1.18)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(216 95) scale(1.20)"/>
+    <use href="#tree" transform="translate(240 95) scale(1.27)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(264 95) scale(1.09)"/>
+    <use href="#tree" transform="translate(288 95) scale(1.04)"/>
+    <use href="#tree" transform="translate(312 95) scale(0.60)"/>
+    <use href="#tree" transform="translate(336 95) scale(0.60)"/>
+    <use href="#tree" transform="translate(360 95) scale(1.04)"/>
+    <use href="#tree" transform="translate(384 95) scale(0.91)"/>
+    <use href="#tree" transform="translate(408 95) scale(1.00)"/>
+    <use href="#tree" transform="translate(432 95) scale(0.84)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(456 95) scale(0.80)"/>
+    <use href="#tree" transform="translate(480 95) scale(0.60)"/>
+    <use href="#tree" transform="translate(504 95) scale(0.76)"/>
+    <use href="#tree" transform="translate(528 95) scale(1.36)"/>
+    <use href="#tree" transform="translate(552 95) scale(1.16)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(576 95) scale(0.93)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(600 95) scale(1.09)"/>
+    <use href="#tree" transform="translate(624 95) scale(1.29)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(648 95) scale(0.98)"/>
+    <use href="#tree" transform="translate(672 95) scale(0.98)"/>
+    <use href="#tree" transform="translate(696 95) scale(1.40)"/>
+    <use href="#tree" transform="translate(720 95) scale(1.00)"/>
+    <use href="#tree" transform="translate(744 95) scale(1.07)"/>
+    <use href="#tree" transform="translate(768 95) scale(1.18)"/>
+    <use href="#tree" transform="translate(792 95) scale(1.00)"/>
+    <use href="#tree" transform="translate(816 95) scale(1.38)"/>
+  </g>
+  <g fill="#f3bdc3">
+    <use href="#tree" transform="translate(0 103) scale(1.11)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(24 103) scale(1.16)"/>
+    <use href="#tree" transform="translate(48 103) scale(1.02)"/>
+    <use href="#tree" transform="translate(72 103) scale(0.76)"/>
+    <use href="#tree" transform="translate(96 103) scale(1.18)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(120 103) scale(1.18)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(144 103) scale(0.73)"/>
+    <use href="#tree" transform="translate(168 103) scale(0.76)"/>
+    <use href="#tree" transform="translate(192 103) scale(1.00)"/>
+    <use href="#tree" transform="translate(216 103) scale(0.93)"/>
+    <use href="#tree" transform="translate(240 103) scale(1.18)"/>
+    <use href="#tree" transform="translate(264 103) scale(1.09)"/>
+    <use href="#tree" transform="translate(288 103) scale(0.49)"/>
+    <use href="#tree" transform="translate(312 103) scale(0.69)"/>
+    <use href="#tree" transform="translate(336 103) scale(0.42)"/>
+    <use href="#tree" transform="translate(360 103) scale(0.64)"/>
+    <use href="#tree" transform="translate(384 103) scale(0.56)"/>
+    <use href="#tree" transform="translate(408 103) scale(0.47)"/>
+    <use href="#tree" transform="translate(432 103) scale(0.73)"/>
+    <use href="#tree" transform="translate(456 103) scale(0.47)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(480 103) scale(0.71)"/>
+    <use href="#tree" transform="translate(504 103) scale(0.58)"/>
+    <use href="#tree" transform="translate(528 103) scale(1.07)"/>
+    <use href="#tree" transform="translate(552 103) scale(0.98)"/>
+    <use href="#tree" transform="translate(576 103) scale(1.04)"/>
+    <use href="#tree" transform="translate(600 103) scale(1.16)"/>
+    <use href="#tree" transform="translate(624 103) scale(0.76)"/>
+    <use href="#tree" transform="translate(648 103) scale(1.11)"/>
+    <use href="#tree" transform="translate(672 103) scale(0.69)"/>
+    <use href="#tree" transform="translate(696 103) scale(1.11)"/>
+    <use href="#tree" transform="translate(720 103) scale(1.00)"/>
+    <use href="#tree" transform="translate(744 103) scale(0.89)" fill="#ffd7d0"/>
+    <use href="#tree" transform="translate(768 103) scale(0.80)"/>
+    <use href="#tree" transform="translate(792 103) scale(1.04)"/>
+    <use href="#tree" transform="translate(816 103) scale(1.18)"/>
+  </g>
+  <g fill="#ffd7d0" opacity=".8">
+    <use href="#petal" transform="translate(601 27) rotate(358) scale(0.75)"/>
+    <use href="#petal" transform="translate(312 17) rotate(216) scale(0.55)"/>
+    <use href="#petal" transform="translate(590 68) rotate(312) scale(0.75)"/>
+    <use href="#petal" transform="translate(671 69) rotate(179) scale(0.65)"/>
+    <use href="#petal" transform="translate(380 83) rotate(82) scale(0.95)"/>
+    <use href="#petal" transform="translate(585 41) rotate(3) scale(0.45)"/>
+    <use href="#petal" transform="translate(424 5) rotate(279) scale(0.85)"/>
+    <use href="#petal" transform="translate(720 57) rotate(238) scale(0.45)"/>
+    <use href="#petal" transform="translate(145 59) rotate(159) scale(0.75)"/>
+    <use href="#petal" transform="translate(198 64) rotate(289) scale(0.95)"/>
+    <use href="#petal" transform="translate(290 10) rotate(104) scale(0.55)"/>
+    <use href="#petal" transform="translate(335 75) rotate(312) scale(0.95)"/>
+    <use href="#petal" transform="translate(504 6) rotate(132) scale(0.65)"/>
+    <use href="#petal" transform="translate(570 17) rotate(190) scale(0.75)"/>
+    <use href="#petal" transform="translate(619 8) rotate(70) scale(0.75)"/>
+    <use href="#petal" transform="translate(784 34) rotate(337) scale(0.75)"/>
+    <use href="#petal" transform="translate(394 89) rotate(255) scale(0.45)"/>
+    <use href="#petal" transform="translate(184 53) rotate(157) scale(0.55)"/>
+    <use href="#petal" transform="translate(609 11) rotate(242) scale(0.75)"/>
+    <use href="#petal" transform="translate(403 76) rotate(158) scale(0.95)"/>
+    <use href="#petal" transform="translate(165 86) rotate(17) scale(0.45)"/>
+    <use href="#petal" transform="translate(223 64) rotate(210) scale(0.45)"/>
+    <use href="#petal" transform="translate(480 15) rotate(213) scale(0.45)"/>
+    <use href="#petal" transform="translate(59 4) rotate(188) scale(0.45)"/>
+    <use href="#petal" transform="translate(167 18) rotate(74) scale(0.45)"/>
+    <use href="#petal" transform="translate(113 19) rotate(152) scale(0.85)"/>
+    <use href="#petal" transform="translate(139 55) rotate(182) scale(0.55)"/>
+    <use href="#petal" transform="translate(445 73) rotate(30) scale(0.45)"/>
+    <use href="#petal" transform="translate(105 29) rotate(331) scale(0.45)"/>
+    <use href="#petal" transform="translate(672 75) rotate(145) scale(0.65)"/>
+    <use href="#petal" transform="translate(275 58) rotate(342) scale(0.75)"/>
+    <use href="#petal" transform="translate(633 49) rotate(96) scale(0.95)"/>
+    <use href="#petal" transform="translate(410 64) rotate(64) scale(0.75)"/>
+    <use href="#petal" transform="translate(295 82) rotate(359) scale(0.85)"/>
+    <use href="#petal" transform="translate(284 29) rotate(68) scale(0.65)"/>
+    <use href="#petal" transform="translate(755 34) rotate(184) scale(0.65)"/>
+  </g>
+</svg>

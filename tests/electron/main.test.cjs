@@ -215,7 +215,8 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
 
     const today = new Date();
     const todayKey = `${today.getFullYear()}-${two(today.getMonth() + 1)}-${two(today.getDate())}`;
-    ipcMain.emit('widget:sync', source, true, [{ id: 'widget-event', title: 'Widget task', date: todayKey, start: time, end: '23:59', color: 'blue' }], [{ id: 'blue', color: '#123abc' }], 'list');
+    ipcMain.emit('widget:sync', source, true, [{ id: 'widget-event', title: 'Widget task', date: todayKey, start: time, end: '23:59', color: 'blue' }], [{ id: 'blue', color: '#123abc' }], 'list', 'light',
+      [{id:'site',favorite:true},{id:'doc',favorite:true},{id:'off',favorite:false}]);
     await new Promise((resolve) => setImmediate(resolve));
     const widget = windows[2];
     assert.equal(widget.options.frame, false);
@@ -244,6 +245,18 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     assert.equal(main.message.reminders.type,'quick');
     main.hidden = true;
     main.focused = false;
+    const favoriteMove={type:'favorite-move',date:todayKey,id:'site',targetId:'doc',after:true};
+    for(const patch of [{targetId:'site'},{id:'off'},{targetId:'missing'},{after:'false'}]){
+      ipcMain.emit('widget:action',widgetSource,{...favoriteMove,...patch});
+      assert.equal(main.message.reminders.type,'quick');
+    }
+    ipcMain.emit('widget:action',widgetSource,favoriteMove);
+    assert.deepEqual(main.message.reminders,{type:'favorite-move',id:'site',targetId:'doc',after:true});
+    assert.equal(main.hidden,true);
+    ipcMain.emit('widget:action',widgetSource,{type:'add-favorite',date:todayKey});
+    assert.equal(main.hidden,true);
+    assert.equal(main.focused,false);
+    assert.equal(main.message.reminders.type,'add-favorite');
     ipcMain.emit('widget:action',widgetSource,{type:'create',date:todayKey});
     assert.equal(main.hidden,true);
     assert.equal(main.focused,false);
@@ -270,6 +283,8 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     assert.equal(widget.opacity, undefined);
     ipcMain.emit('widget:control', widgetSource, 'opacity', 67);
     assert.equal(widget.opacity, 0.67);
+    const customBounds={x:120,y:80,width:838,height:513};
+    widget.setBounds({...customBounds});
     toggleWidget();
     assert.equal(main.message.reminders, true);
     ipcMain.emit('widget:sync', source, true, [], [], 'calendar');
@@ -283,14 +298,16 @@ test('desktop reminders stay visible until dismissed or snoozed for five minutes
     trays[0].menu.find(item => item.label === '위젯 열기').click();
     ipcMain.emit('widget:sync', source, true, [], [], 'calendar');
     assert.equal(widget.hidden, false);
-    assert.equal(widget.bounds.width, 720);
-    assert.equal(widget.bounds.height, 600);
+    assert.deepEqual(widget.getBounds(),customBounds);
     assert.deepEqual(widget.message.reminders.events, []);
     assert.equal(widget.message.reminders.layout, 'calendar');
     assert.equal(widget.message.reminders.calendar.days.length, 42);
     const month = widget.message.reminders.calendar.month;
     ipcMain.emit('widget:month', { sender: widget.webContents, senderFrame: widget.webContents.mainFrame }, 1);
     assert.equal(widget.message.reminders.calendar.month, month === 12 ? 1 : month + 1);
+    ipcMain.emit('widget:sync', source, true, [], [], 'list');
+    assert.equal(widget.message.reminders.layout,'list');
+    assert.deepEqual(widget.getBounds(),customBounds);
     trays[0].menu.find((item) => item.label === '종료').click();
     assert.equal(app.quitCalled, true);
     let blockedQuit = false;

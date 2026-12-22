@@ -24,6 +24,7 @@ function replaceRows(db, rows, write) {
     DELETE FROM category_rules;
     DELETE FROM pages;
     DELETE FROM categories WHERE id<>'violet';
+    DELETE FROM shortcut_groups;
     DELETE FROM settings;
     INSERT INTO categories(id,name,color,position) VALUES('violet','기본','#d58be9',0)
       ON CONFLICT(id) DO UPDATE SET name=excluded.name, color=excluded.color, shape=NULL, position=0, extra_json='{}';
@@ -89,11 +90,23 @@ function ensureOutlookCache(db) {
   });
 }
 
+function installShortcuts(db) {
+  db.exec(fs.readFileSync(path.join(__dirname,'../../docs/development/features/shortcuts.sql'),'utf8'));
+  const columns=new Set(db.prepare('PRAGMA table_info(shortcuts)').all().map(c=>c.name));
+  if (!columns.has('favorite_position')) {
+    db.exec('ALTER TABLE shortcuts ADD COLUMN favorite_position INTEGER CHECK(favorite_position >= 0)');
+  }
+  if (!columns.has('custom_icon')) {
+    db.exec('ALTER TABLE shortcuts ADD COLUMN custom_icon TEXT');
+  }
+}
+
 function install(db, rows) {
   const schema = path.join(__dirname, '../../docs/development/features/schema-v2.sql');
   db.exec(fs.readFileSync(schema, 'utf8'));
   ensureOutlookCache(db);
   installRules(db);
+  installShortcuts(db);
   replaceRows(db, rows, recordWriter(db));
   db.exec('DROP TABLE IF EXISTS records;');
 }
@@ -189,6 +202,7 @@ function openRecords(directory) {
       // Older v2 profiles predate the partial index in schema-v2.sql.
       db.exec("CREATE INDEX IF NOT EXISTS blocks_page_links ON blocks(kind) WHERE kind IN ('workspacePage','page');");
     }
+    if (version(db)===3) transaction(db,()=>installShortcuts(db));
     const write = recordWriter(db);
     function commit({ changes, original, replaceAll, outlookCategories }) {
       if (!Array.isArray(changes)) throw new TypeError('Invalid changes');

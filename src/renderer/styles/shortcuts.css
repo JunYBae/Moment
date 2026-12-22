@@ -1,0 +1,124 @@
+.shortcuts {
+  --wash:color-mix(in srgb,var(--plan-accent) 12%,transparent);
+  --soft:color-mix(in srgb,var(--plan-text) 5%,transparent);
+  color:var(--plan-text);overflow:auto;min-width:0;padding:clamp(20px,3vw,48px);
+}
+.shortcuts :where(header,h1,h2,footer,.shortcut-search,.shortcut-options,.shortcut-kinds,.shortcut-path) {
+  display:flex;align-items:center;gap:10px;margin:0;
+}
+.shortcuts > header {flex-wrap:wrap;margin-bottom:22px}
+.shortcuts h1 {margin-right:auto;font-size:25px;letter-spacing:-.04em}
+.shortcuts h1 svg,.shortcuts section h2 svg {color:var(--plan-accent)}
+.shortcuts button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;
+  color:inherit;background:transparent;padding:8px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.shortcuts button:hover {background:var(--soft)}
+.shortcuts > header button,.shortcut-editor footer button,.shortcut-path button {background:var(--soft);padding:10px 15px;font-weight:600;white-space:nowrap}
+.shortcuts button.shortcut-primary {background:var(--plan-accent);color:#19151f}
+:root[data-theme=light] .shortcuts button.shortcut-primary {color:white}
+.shortcuts button.shortcut-primary:hover {filter:brightness(1.08)}
+.shortcuts input,.shortcuts select,.shortcut-search {
+  background:var(--plan-surface);border:1px solid var(--plan-line);border-radius:11px;padding:12px 14px;
+  font:inherit;color:var(--plan-text);width:100%;min-width:0;box-sizing:border-box;
+}
+.shortcuts .shortcut-search {
+  color:var(--plan-muted);font-size:14px;padding:0 8px 0 14px;min-height:46px;
+  transition:border-color .15s,box-shadow .15s,background-color .15s;
+}
+.shortcut-search label {display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:text;min-height:44px}
+.shortcut-search label svg {flex:none;transition:color .15s}
+.shortcut-search:focus-within label svg {color:var(--plan-accent)}
+.shortcuts .shortcut-search input[type=search] {
+  background:transparent;border:none;padding:0;outline:none;box-shadow:none;cursor:text;
+  color:var(--plan-text);caret-color:var(--plan-accent);line-height:22px;
+}
+.shortcut-search input::-webkit-search-cancel-button {appearance:none;display:none}
+.shortcut-search input::selection {background:color-mix(in srgb,var(--plan-accent) 32%,transparent)}
+.shortcuts .shortcut-search:focus-within {
+  border-color:var(--plan-accent);box-shadow:0 0 0 3px var(--wash);
+  background:color-mix(in srgb,var(--plan-accent) 3%,var(--plan-surface));
+}
+.shortcut-search button.shortcut-clear {
+  width:28px;height:28px;flex:none;border-radius:50%;padding:0;background:var(--soft);color:var(--plan-muted);
+}
+.shortcut-search .shortcut-clear svg {stroke-width:2.4}
+.shortcut-search button.shortcut-clear:is(:hover,:focus-visible) {color:var(--plan-accent);background:var(--wash)}
+.shortcut-search button.shortcut-clear:active {transform:scale(.94)}
+.shortcuts input:not([type=search]):focus {border-color:var(--plan-accent)}
+.shortcuts section {position:relative;margin:26px 0;border-radius:14px}
+.shortcuts section header {gap:2px;cursor:grab;margin-bottom:10px;color:var(--plan-muted)}
+.shortcuts .shortcut-heading {color:var(--plan-text);min-width:0;font-size:16px;cursor:grab;padding-left:0}
+.shortcut-heading strong,.shortcut-launch strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shortcut-heading svg {transform:rotate(180deg);flex:none}
+.shortcut-heading[aria-expanded=true] svg {transform:rotate(-90deg)}
+.shortcut-heading small {color:var(--plan-muted);background:var(--soft);font-size:11px;border-radius:20px;padding:2px 7px}
+.shortcuts section h2 {font-size:16px;margin-bottom:14px}
+.shortcut-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:14px}
+.shortcut-card,.shortcuts .shortcut-add {
+  position:relative;background:var(--plan-surface);border:1px solid var(--plan-line);border-radius:16px;
+  height:132px;min-width:0;box-sizing:border-box;transition:background .15s,border-color .15s,transform .15s;
+}
+.shortcut-card:hover {border-color:var(--tint);transform:translateY(-2px)}
+.shortcut-card .shortcut-launch {width:100%;height:100%;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:inherit}
+.shortcut-launch span {display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:var(--tint);background:color-mix(in srgb,var(--tint) 16%,transparent);margin-bottom:auto}
+.shortcut-launch strong {font-size:14px;max-width:100%}
+.shortcut-launch small {font-size:12px;color:var(--plan-muted)}
+.shortcut-card :is(.shortcut-star,.shortcut-more) {position:absolute;top:10px;right:8px;color:var(--plan-muted);padding:7px}
+.shortcut-card .shortcut-star {right:40px}
+.shortcut-star[aria-pressed=true] svg,.shortcut-fav[aria-pressed=true] svg {fill:currentColor;color:#e8a052}
+.shortcuts .shortcut-add {color:var(--plan-muted);border:1.5px dashed color-mix(in srgb,var(--plan-muted) 50%,transparent);background:transparent}
+.shortcuts .shortcut-add:hover,.shortcuts .shortcut-add:focus-visible,.shortcuts [data-over=true] {background:var(--wash);color:var(--plan-accent);border-color:var(--plan-accent)}
+.shortcut-menu,.shortcut-editor {
+  background:var(--plan-surface);color:var(--plan-text);border:1px solid var(--plan-line);border-radius:18px;
+  box-shadow:0 18px 65px #0004;padding:24px;width:min(430px,90vw);box-sizing:border-box;
+}
+.shortcut-menu {position:fixed;z-index:20;padding:7px;width:202px;border-radius:12px}
+.shortcut-menu button {width:100%;justify-content:start}
+.shortcut-menu button:last-child,.shortcut-editor [role=alert] {color:var(--plan-alert)}
+.shortcut-editor::backdrop {background:#07081099}
+.shortcut-editor form {display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.shortcut-editor header {justify-content:space-between}
+.shortcut-editor h2 {font-size:19px}
+.shortcut-editor label {display:grid;gap:7px;font-size:13px;font-weight:600;color:var(--plan-muted)}
+.shortcut-editor :is(input,select) {background:var(--soft);font-weight:400}
+.shortcut-editor option {background:var(--plan-surface)}
+.shortcut-kinds button,.shortcut-options button {flex:1;background:var(--soft)}
+.shortcut-kinds {background:var(--soft);border-radius:13px;padding:4px}
+.shortcut-kinds button {background:transparent;font-weight:600}
+.shortcut-browse {position:relative}
+.shortcut-browse > span {position:absolute;top:calc(100% + 4px);right:0;z-index:2;display:grid;gap:4px;padding:6px;min-width:126px;border-radius:12px;background:var(--plan-surface);border:1px solid var(--plan-line);box-shadow:0 10px 28px #0003}
+.shortcut-browse > span button {justify-content:start;background:transparent}
+.shortcut-custom {display:grid;gap:9px}
+.shortcut-custom .shortcut-options {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.shortcut-custom .shortcut-attach {border:1px dashed var(--plan-muted);color:var(--plan-accent)}
+.shortcut-options input[type=file] {display:none}
+.shortcut-attach img,.shortcut-launch img {width:30px;height:30px;border-radius:7px;object-fit:contain}
+.shortcut-custom .shortcut-options :is(input,button) {padding:0;height:37px;border-radius:10px;text-align:center;font-size:19px}
+.shortcut-custom .shortcut-options input[type=color] {cursor:pointer;padding:5px;background:conic-gradient(#f89,#fa5,#8d9,#6bf,#b8f,#f89)}
+.shortcut-options input[type=color]::-webkit-color-swatch-wrapper {padding:0}
+.shortcut-options input[type=color]::-webkit-color-swatch {border:2px solid var(--plan-surface);border-radius:6px}
+.shortcut-custom-row {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--plan-muted);font-size:12px}
+.shortcut-custom-row input {width:92px;text-align:center;padding:6px;font-family:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.shortcut-launch span {font-size:21px}
+.shortcut-options i {width:16px;height:16px;border-radius:50%}
+.shortcut-editor button[aria-pressed=true] {background:var(--wash);color:var(--plan-accent);border-color:var(--plan-accent)}
+.shortcut-editor footer {justify-content:flex-end;border-top:1px solid var(--plan-line);padding-top:16px}
+
+.widget-shortcut .shortcut-editor {width:100vw;max-width:none;max-height:100vh;margin:0;border-radius:0;padding:0;box-shadow:none}
+.widget-shortcut .shortcut-editor form {padding:20px}
+.widget-shortcut .shortcut-editor header {-webkit-app-region:drag}
+.widget-shortcut .shortcut-editor header button {-webkit-app-region:no-drag}
+
+.shortcut-grid .shortcut-card[data-insert] {border-color:var(--plan-accent);background:var(--wash)}
+.shortcut-grid [data-insert]::before,.shortcuts section[data-insert]::before {
+  content:"";position:absolute;top:5px;bottom:5px;width:4px;border-radius:4px;
+  background:var(--plan-accent);box-shadow:0 0 0 3px var(--wash);pointer-events:none;
+}
+.shortcut-grid [data-insert=before]::before {left:-10px}
+.shortcut-grid [data-insert=after]::before {right:-10px}
+
+.shortcuts section[data-insert]::before {height:4px;width:auto;left:0;right:0;top:auto;bottom:auto}
+.shortcuts section[data-insert=before]::before {top:-15px}
+.shortcuts section[data-insert=after]::before {bottom:-15px}

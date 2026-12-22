@@ -1,6 +1,6 @@
 # Moment SQLite v3 통합 ERD
 
-Electron 프로필의 `moment.sqlite` 한 파일에 일정, TODO, 노트, 설정, Outlook 캐시와 자동 분류 규칙을 저장한다. 현재 `PRAGMA user_version`은 **3**이다. [저장 경로와 전체 백업](data.md)은 별도 문서를 참고한다. 브라우저 단독 실행은 localStorage를 사용한다.
+Electron 프로필의 `moment.sqlite` 한 파일에 일정, TODO, 노트, 설정, Outlook 캐시와 자동 분류 규칙, 바로가기를 저장한다. 현재 `PRAGMA user_version`은 **3**이다. [저장 경로와 전체 백업](data.md)은 별도 문서를 참고한다. 브라우저 단독 실행은 localStorage를 사용한다.
 
 ## 스키마 구성
 
@@ -10,6 +10,7 @@ Electron 프로필의 `moment.sqlite` 한 파일에 일정, TODO, 노트, 설정
 | 2 | [Outlook 캐시](outlook-events.sql) | outlook_calendars, outlook_events, outlook_settings, outlook_occurrences |
 | 3 | [자동 분류](category-rules.sql) | category_rules와 대상 인덱스, events의 분류 열 두 개, 카테고리 삭제 트리거 |
 | 4 | [records.cjs](../../../src/electron/records.cjs) | ensureOutlookColumns가 outlook_settings에 분류 열 두 개를 추가한다. installRules가 무결성을 검사한 뒤 버전 3을 기록한다. |
+| 5 | [바로가기](shortcuts.sql) | 기존 v3에도 shortcut_groups, shortcuts가 없으면 트랜잭션에서 생성한다. |
 
 위 순서는 새 프로필 기준이다. 이전 DB에 SQL 파일을 직접 다시 실행하면 이미 존재하는 테이블이나 열과 충돌할 수 있다. 앱의 openRecords가 버전을 확인하고 필요한 단계만 수행한다.
 
@@ -28,7 +29,7 @@ position 순으로 활성 규칙을 검사해 처음 일치한 규칙 하나를 
 
 ## 관계도
 
-15개 테이블의 핵심 열을 표시했다. 같은 테이블의 PK 표시가 여러 개면 전체가 하나의 복합 키다. 두 그림의 pages는 같은 테이블이다. 저장된 JSON이나 값에서 계산하는 열도 FK 검사에 사용한다.
+17개 테이블의 핵심 열을 표시했다. 같은 테이블의 PK 표시가 여러 개면 전체가 하나의 복합 키다. 일정과 Outlook 그림의 pages는 같은 테이블이다. 저장된 JSON이나 값에서 계산하는 열도 FK 검사에 사용한다.
 
 ### 일정과 문서
 
@@ -196,11 +197,42 @@ erDiagram
 
 예를 들어 프로젝트 페이지 A 아래에 작업 페이지 R이 있고 상태 속성이 S라면, 완료 처리는 cells의 (A, R, S) 한 행을 갱신한다. R의 제목과 본문은 pages와 blocks에 한 번씩만 저장한다. 속성을 추가할 때는 properties에 행을 추가한다.
 
+### 바로가기
+
+```mermaid
+erDiagram
+  shortcut_groups ||--o{ shortcuts : contains
+  shortcut_groups {
+    TEXT id PK
+    TEXT name
+    INTEGER collapsed
+    INTEGER position
+  }
+  shortcuts {
+    TEXT id PK
+    TEXT group_id FK
+    TEXT name
+    TEXT type
+    TEXT target
+    TEXT icon
+    TEXT custom_icon "nullable, Base64 PNG"
+    TEXT color
+    INTEGER favorite
+    INTEGER favorite_position "nullable"
+    INTEGER position
+  }
+```
+
+기존 v3 DB는 시작 시 `PRAGMA table_info(shortcuts)`를 확인하고 누락된 `custom_icon TEXT` 열을 트랜잭션에서 추가한다. 기본 아이콘은 `icon`에 유지하고 첨부 이미지가 없으면 `custom_icon`은 NULL이다. 이미지 교체 시 같은 열을 갱신하고 기본 아이콘을 선택하면 NULL로 되돌린다. 백업은 선택 속성 `customIcon`에 128×128 PNG의 Base64 문자열을 담는다. 원본 이미지와 첨부 경로는 저장하지 않는다.
+
+그룹 순서와 그룹별 카드 순서는 position으로 관리한다. 전체 그룹에 걸친 즐겨찾기 순서는 0부터 시작하는 `favorite_position`으로 관리한다. 기존 v3에는 열이 없으면 추가한다. 이전 데이터는 그룹과 카드 순서로 표시하고 다음 저장 때 순번을 채운다. 즐겨찾기 해제 시 NULL로 비우고 다시 추가하면 맨 끝에 배치한다. 백업의 `favoritePosition`은 선택 속성이다. 그룹 삭제 시 소속 카드를 기본 그룹 끝에 옮긴 상태로 전체 목록을 한 트랜잭션에 저장한다. 백업 키는 `moment.shortcuts.v1`이다. 경로와 URL은 포함하고 원본 파일은 복사하지 않는다. 이전 백업에 키가 없으면 빈 기본 그룹으로 시작한다.
+
 ## 저장 규칙
 
 | 현재 모델 | v3 매핑과 무결성 |
 |---|---|
 | 일정·TODO | 날짜 미정은 event_date가 NULL이다. 마감일 due는 별개다. 날짜는 현지 YYYY-MM-DD, 시각은 HH:mm으로 검증한다. 종일 일정의 종료일은 포함한다. |
+| categories.extra_json | [카테고리 숨김](data.md#카테고리-표시-설정)은 선택 속성 hidden에 저장한다. 일정과 규칙의 참조는 유지한다. |
 | event.color | 기본 violet을 먼저 생성한다. 이후 삭제와 ID 변경을 차단한다. 다른 카테고리를 삭제하면 SET DEFAULT로 원본 일정을, 트리거로 명시적 예외 색상을 violet에 재배정한다. 상속 중인 예외에는 색상을 추가하지 않는다. |
 | recurrence, exceptions | 회차 이동 후에도 original_date는 바뀌지 않는다. patch_json에서 date 누락은 상속, 명시적 null은 일정 미정, deleted는 해당 회차 제외다. 무한 반복을 미리 펼치지 않는다. |
 | pages, blocks | 페이지 순서는 기존 배열 순번, 블록 순서는 형제 내 순번이다. 블록 ID는 페이지 안에서만 유일하다. content_json은 id, type, children을 제외한 본문과 속성을 담는다. 추가·이동 시 트리거가 조상 경로를 검사하고 순환이 생긴 문장을 취소한다. |

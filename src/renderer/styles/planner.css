@@ -11,10 +11,10 @@
   --plan-line:var(--palette-border,#24213821); --plan-muted:var(--palette-muted,#645f6e);
   --plan-accent:#674394; --plan-alert:#ad3732;
 }
-:is(.task-dialog,#settings-panel,.finder,.task-list){
+:is(.task-dialog,#settings-panel,.finder,.task-list,.shortcuts,.shortcut-editor){
   scrollbar-width:thin;scrollbar-color:#96929c66 transparent
 }
-:is(.task-dialog,#settings-panel,.finder,.task-list)::-webkit-scrollbar{display:block;width:6px}
+:is(.task-dialog,#settings-panel,.finder,.task-list,.shortcuts,.shortcut-editor)::-webkit-scrollbar{display:block;width:6px}
 .home-panel { scrollbar-width: thin; scrollbar-color: #96929c66 transparent; }
 .home-panel .home-inner { padding: clamp(18px, 3vw, 36px); }
 .home-panel .home-welcome { min-height: 0; margin-top: 15px; padding: 20px 30px; }

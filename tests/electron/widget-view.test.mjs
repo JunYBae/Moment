@@ -14,7 +14,7 @@ class Element {
 }
 
 function createWidget() {
-  const elements = Object.fromEntries(['timeline','workweek','week','month-view','pin','fold','fold-label','shade','opacity-panel','opacity','percent','done','switch','today','progress','remaining','quick','date', 'count', 'events', 'calendar', 'calendar-days', 'list-title', 'title', 'month', 'open', 'hide', 'previous-month', 'next-month'].map((id) => [id, new Element()]));
+  const elements = Object.fromEntries(['timeline','workweek','week','month-view','pin','fold','favorites','shade','opacity-panel','opacity','percent','done','switch','today','progress','remaining','quick','date', 'count', 'events', 'calendar', 'calendar-days', 'list-title', 'title', 'month', 'open', 'hide', 'previous-month', 'next-month'].map((id) => [id, new Element()]));
   elements['calendar-days'].clientHeight = 330;
   const document = { documentElement: new Element(), querySelector: (selector) => elements[selector.slice(1)], createElement: () => new Element() };
   let onUpdate, controls, change;
@@ -33,7 +33,7 @@ test('monthly widget renders event titles, all-day bars and the selected date de
   assert.equal(document.documentElement.dataset.upward, 'true');
   assert.equal(elements.pin.attributes['aria-pressed'], 'true');
   assert.equal(elements.fold.attributes['aria-expanded'], 'false');
-  assert.equal(elements['fold-label'].textContent, '펼치기');
+  assert.equal(elements.fold.title, '위젯 펼치기');
   assert.equal(elements.percent.textContent, '70%');
   elements.fold.handlers.click();
   assert.deepEqual(widget.change, ['collapsed',false]);
@@ -42,9 +42,9 @@ test('monthly widget renders event titles, all-day bars and the selected date de
   elements.opacity.value='52';
   elements.opacity.handlers.input();
   assert.deepEqual(widget.change, ['opacity',52]);
-  controls({pinned:false, collapsed:false, opacity:100, upward:false});
+  controls({pinned:false, collapsed:false, opacity:100, upward:false, monthDots:false});
   assert.equal(document.documentElement.dataset.upward, 'false');
-  assert.equal(elements['fold-label'].textContent, '접기');
+  assert.equal(elements.fold.title, '위젯 접기');
   const now = new Date(2026, 11, 10, 12);
   const events = [
     { id: 'all', title: '휴가', date: '2026-12-09', endDate: '2026-12-11', allDay: true },
@@ -233,4 +233,37 @@ test('widget deadline title: overdue scheduled item remains as a completed event
   select(item.due);
   check('12월 9일 일정 · 마감','1 / 1');
   assert.equal(elements.events.children[0].children[1].children[1].textContent,'마감일 · 완료');
+});
+
+test('monthly landscape follows the viewed month through every season and year rollover',()=>{
+  const {elements,onUpdate}=createWidget();
+  const now=new Date(2026,11,17,12);
+  const expected=['winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter','winter'];
+  for (let offset=-10;offset<=1;offset++){
+    onUpdate({layout:'calendar',date:now.toISOString(),theme:'light',calendar:widgetCalendar([],[],now,offset)});
+    assert.equal(elements.calendar.dataset.season,expected[offset+10],'offset '+offset);
+  }
+});
+
+test('week banner follows a selected day across a season boundary',()=>{
+  const {elements,onUpdate}=createWidget();
+  const now=new Date(2026,7,31,12);
+  onUpdate({layout:'calendar',date:now.toISOString(),theme:'dark',calendar:widgetCalendar([],[],now,0)});
+  assert.equal(elements.calendar.dataset.season,'summer');
+  elements.week.handlers.click();
+  elements['calendar-days'].children.find(day=>day.dataset.focus==='2026-09-01').handlers.click();
+  assert.equal(elements.calendar.dataset.season,'autumn');
+  elements.workweek.handlers.click();
+  assert.equal(elements.calendar.dataset.season,'autumn');
+});
+
+test('all widget themes follow the displayed month',()=>{
+  for(const palette of ['light','dark','ocean','forest','sand']) {
+    const {elements,onUpdate}=createWidget();
+    const now=new Date(2026,11,17,12);
+    for (const [offset,season] of [[0,'winter'],[3,'spring'],[6,'summer'],[9,'autumn']]) {
+      onUpdate({layout:'calendar',theme:['light','sand'].includes(palette)?'light':'dark',palette,date:now.toISOString(),calendar:widgetCalendar([],[],now,offset)});
+      assert.equal(elements.calendar.dataset.season,season);
+    }
+  }
 });

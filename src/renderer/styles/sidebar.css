@@ -1,3 +1,58 @@
 .sidebar{padding:25px 22px;display:flex;flex-direction:column;min-height:0}.sidebar-heading{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:700;color:#777a80}.sidebar h1{font-size:21px;letter-spacing:-1px;margin:7px 0 0}.heading-dot{color:#bb9be5}.icon-button{width:30px;height:30px}.icon-button:hover{color:#f2f2f2;background:#2a2d2f}.tabs{display:flex;gap:5px;margin-top:30px;padding-bottom:16px;border-bottom:1px solid #292c2e}.tabs button{border:0;background:transparent;color:#82878a;padding:8px 14px;border-radius:6px;font-size:13px}.tabs button.selected{background:#303034;color:#f6f3fa;font-weight:600}.search-input{margin-top:16px!important}.section-heading{display:flex;align-items:end;justify-content:space-between;margin-top:30px}.section-heading h2{font-size:17px;margin:8px 0 0;letter-spacing:-.5px}.task-count{color:#bba9d7;background:#302b38;padding:3px 8px;border-radius:12px;font-size:11px}.section-description{font-size:12px;color:#777e82;margin:9px 0 20px}.add-task{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1px dashed #3b3e42;background:#1c1e21;color:#a8aaaf;border-radius:8px;padding:11px 12px;font-size:12px}.add-task:hover{border-color:#a58abd;color:#e8ddf2}.add-task>span:first-child{display:grid;place-items:center;color:#c5a4ee}.add-shortcut{margin-left:auto;color:#656a6d;font-size:16px}.task-list{overflow:auto;flex:1}.task-row{display:flex;align-items:flex-start;gap:10px;padding:15px 1px;border-bottom:1px solid #292c2e}.check-box{width:17px;height:17px;border:1px solid var(--event-color);border-radius:4px;background:color-mix(in srgb,var(--event-color) 16%,transparent);color:var(--event-color);display:grid;place-items:center;flex:none;margin-top:2px;padding:0}.task-content{background:none;border:0;text-align:left;display:flex;flex-direction:column;gap:6px;padding:0;min-width:0;flex:1}.task-content strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-content span{font-size:11px;color:#81868a}.task-more{border:0;background:none;color:#797f83;font-size:19px;line-height:12px}.done .task-content strong,.done.calendar-event strong,.month-event.done{text-decoration:line-through;opacity:.58}.empty-state{text-align:center;padding:64px 0;color:#a1a4a6}.empty-state strong{font-size:12px}.empty-state p{font-size:11px;color:#6f7579}.empty-icon{width:36px;height:36px;display:grid;place-items:center;margin:0 auto 13px;background:#29282f;color:#ab97c8;border-radius:12px}.sidebar-footer{border-top:1px solid #2a2d2f;padding-top:18px;display:flex;gap:12px;align-items:center}.footer-sparkle{font-size:19px;color:#b69bd3}.sidebar-footer strong{font-size:11px;color:#a9a5ae}.sidebar-footer p{font-size:10px;color:#777b7e;margin:5px 0 0}
 .section-heading h2 { display: flex; align-items: baseline; gap: 8px; }
 .section-heading .task-count { padding: 0; border-radius: 0; background: transparent; color: #a796bd; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+.todo-history {
+  flex: none; display: flex; flex-direction: column; min-height: 0;
+  max-height: min(40%, 254px); padding-top: 10px; border-top: 1px solid var(--plan-line);
+}
+.todo-disclosure {
+  display: flex; align-items: center; gap: 8px; flex: none; min-height: 40px;
+  border: 1px solid var(--plan-line); border-radius: 12px; padding: 7px 10px;
+  color: var(--plan-text); font-size: 12px; font-weight: 600;
+  background: color-mix(in srgb,var(--plan-accent) 5%,transparent);
+}
+.todo-disclosure:hover, .todo-disclosure[aria-expanded=true] {
+  background: color-mix(in srgb,var(--plan-accent) 11%,transparent);
+  border-color: color-mix(in srgb,var(--plan-accent) 26%,var(--plan-line));
+}
+.todo-badge, .todo-total {display: grid; place-items: center; border-radius: 999px;}
+.todo-badge {width: 22px; height: 22px; color: var(--plan-accent); background: color-mix(in srgb,var(--plan-accent) 18%,transparent)}
+.todo-total {padding: 2px 6px; font-size: 11px; color: var(--plan-muted); background: color-mix(in srgb,var(--plan-muted) 12%,transparent); font-variant-numeric: tabular-nums}
+.todo-disclosure > svg {margin-left:auto; color:var(--plan-muted); transition:transform .18s ease}
+.todo-disclosure[aria-expanded=true] > svg {transform: rotate(90deg)}
+#completed-tasks {overflow:auto; overscroll-behavior:contain; overflow-anchor:none; max-height:calc(var(--todo-row) * 4); scrollbar-width:thin; scrollbar-color:var(--plan-line) transparent}
+#completed-tasks .task-row {height:var(--todo-row); box-sizing:border-box; padding:0 5px; align-items:center; border-color:var(--plan-line)}
+#completed-tasks .task-content strong {max-width:100%}
+#completed-tasks .task-content {gap:3px}
+#completed-tasks .check-box {margin:0}
+#completed-tasks .task-more {padding-bottom:5px}
+.todo-disclosure {width:100%; cursor:pointer}
+.todo-total {white-space:nowrap}
+.sidebar:has(.todo-history) .task-list {scrollbar-width:thin; scrollbar-color:var(--plan-line) transparent}
+@media(max-width: 1100px) {
+  .todo-disclosure {gap:5px; padding-inline:6px; font-size:11px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .task-row.todo-leaving {animation:todo-finish .3s ease-in forwards}
+  @keyframes todo-finish {
+    0%, 25% {opacity:1;transform:translateY(0)}
+    100% {opacity:0;transform:translateY(5px)}
+  }
+}
+
+.task-context {
+  position:fixed; z-index:100; padding:5px; min-width:148px;
+  background:var(--plan-surface); border:1px solid var(--plan-line); border-radius:13px;
+  box-shadow:0 8px 26px #0003,0 2px 5px #0001;
+}
+.task-context button {
+  display:flex;align-items:center;width:100%;gap:10px;padding:10px 12px;
+  border:0;border-radius:8px;background:transparent;color:var(--plan-text);
+  font-size:13px;font-weight:600;cursor:pointer;
+}
+.task-context button svg:first-child {color:var(--plan-accent)}
+.task-context button svg+svg {margin-left:auto}
+.task-context button.danger,.task-context button.danger svg {color:var(--plan-alert)}
+.task-context button:disabled {opacity:.45;cursor:not-allowed}
+.task-context button:not(:disabled):is(:hover,:focus-visible) {background:color-mix(in srgb,currentColor 9%,transparent)}

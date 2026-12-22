@@ -117,3 +117,32 @@ test('widget deadlines respect detached and deleted exceptions without creating 
   assert.equal(day.events.length,1);
   assert.equal(day.events[0].slot.columns,1);
 });
+
+test('hidden categories exclude widget dates, bars, Outlook and overdue tasks without losing source items',()=>{
+  const date='2026-12-10', now=new Date(2026,11,10,12);
+  const categories=[{id:'work',hidden:true,color:'#334455'}];
+  const events=[
+    {id:'outlook',title:'Meeting',date,allDay:true,outlook:true,color:'work'},
+    {id:'past',title:'Late',date:null,due:'2026-12-09',color:'work'},
+    {id:'due',title:'Task',date:null,due:date,color:'work'},
+    {id:'other',title:'Other',date,allDay:true}
+  ];
+  assert.deepEqual(widgetEvents(events,categories,now).map(e=>e.title),['Other']);
+  const calendar=widgetCalendar(events,categories,now);
+  assert.deepEqual(calendar.weeks.flat().map(b=>b.event.title),['Other']);
+  const day=calendar.days.find(d=>d.date===date);
+  assert.deepEqual((day.agenda||day.events).map(e=>e.title),['Other']);
+  assert.equal(widgetEvents(events,[],now).length,4);
+});
+
+test('visibility follows each occurrence and the implicit default category',()=>{
+  const date='2026-12-10', now=new Date(2026,11,10,12);
+  const events=[
+    {id:'a',date,title:'Revealed',allDay:true,recurrence:{unit:'day'},color:'work',exceptions:{[date]:{color:'blue'}}},
+    {id:'b',date,title:'Hidden',allDay:true,recurrence:{unit:'day'},color:'blue',exceptions:{[date]:{color:'work'}}},
+    {id:'c',date,title:'Default',allDay:true}
+  ];
+  const categories=[{id:'work',hidden:true},{id:'violet',hidden:true}];
+  assert.deepEqual(widgetEvents(events,categories,now).map(e=>e.title),['Revealed']);
+  assert.deepEqual(widgetEvents(events,categories,new Date(2026,11,11,12)).map(e=>e.title),['Hidden']);
+});

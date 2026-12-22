@@ -7,6 +7,8 @@
 | 프로젝트 소개 | [한국어](../README.md) · [English](../README.en.md) · [日本語](../README.ja.md) |
 | 앱 설치와 실행 | [시작하기](../README.md#시작하기) |
 | 표시 언어 | [한국어·영어·일본어 선택](guides/planner-guide.md#표시-언어) |
+| TODO | [완료 목록 확인과 체크 해제](guides/planner-guide.md#완료된-할-일) |
+| 카테고리 | [숨기기와 다시 표시](guides/planner-guide.md#카테고리-숨기기) |
 | 자동 분류 | [규칙 순서와 수동 지정](guides/planner-guide.md#자동-분류) |
 | Windows 로그인 시 자동 실행 | [켜기와 끄기](guides/planner-guide.md#자동-실행) |
 | 일정 배치, 반복, 위젯 | [홈과 캘린더](guides/planner-guide.md) · [위젯 보기 전환](guides/planner-guide.md#바탕화면-위젯) |

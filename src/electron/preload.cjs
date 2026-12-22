@@ -1,6 +1,10 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('moment', {
+  pickShortcut:type=>ipcRenderer.invoke('shortcut:pick',type),
+  inspectShortcutPath:target=>ipcRenderer.invoke('shortcut:inspect',target),
+  inspectShortcut:file=>ipcRenderer.invoke('shortcut:inspect',webUtils.getPathForFile(file)),
+  openShortcut:(type,target,reveal)=>ipcRenderer.invoke('shortcut:open',type,target,reveal),
   development: process.argv.includes('--moment-dev'),
   version: process.argv.find(arg => arg.startsWith('--moment-version='))?.split('=')[1],
   openWidgetEditor: data=>ipcRenderer.send('editor:open',data),
@@ -17,7 +21,7 @@ contextBridge.exposeInMainWorld('moment', {
   setReminderSound: (enabled,volume) => ipcRenderer.send('reminders:sound',enabled,volume),
   syncReminderEvents: (events, previousSeen) => ipcRenderer.send('reminders:sync', events, previousSeen),
   syncLanguage: language => ipcRenderer.send('language:sync',language),
-  syncTheme: (theme,accent,palette) => ipcRenderer.send('theme:sync', theme,accent,palette),
+  syncTheme: (theme,accent,palette,fill) => ipcRenderer.send('theme:sync', theme,accent,palette,fill),
   syncSnoozeMinutes: (minutes) => ipcRenderer.send('snooze:sync', minutes),
   saveOriginal: (url,name)=>ipcRenderer.invoke('media:save',url,name),
   startFile: type=>ipcRenderer.invoke('media:start',type),
@@ -28,7 +32,13 @@ contextBridge.exposeInMainWorld('moment', {
   exportBackup: (content) => ipcRenderer.invoke('backup:export', content),
   chooseBackup: () => ipcRenderer.invoke('backup:choose'),
   resetReminders: () => ipcRenderer.invoke('backup:reset-reminders'),
-  syncWidget: (enabled, events, categories, layout, palette) => ipcRenderer.send('widget:sync', enabled, events, categories, layout, palette),
+  syncWidget: (enabled, events, categories, layout, palette, favorites) => ipcRenderer.send('widget:sync', enabled, events, categories, layout, palette, favorites),
+  setWidgetPreference:(key,value)=>ipcRenderer.send('widget:preference',key,value),
+  onWidgetPreferences:callback=>{
+    const listener=(_,prefs)=>callback(prefs);
+    ipcRenderer.on('widget:preferences',listener);
+    return ()=>ipcRenderer.removeListener('widget:preferences',listener);
+  },
   showWidget: () => ipcRenderer.send('widget:show'),
   onWidgetVisibility: callback => {
     const listener = (_, enabled) => callback(enabled);

@@ -14,9 +14,11 @@ if (window.widgetNotice) {
   bridge.init().then(async data=>{
     setLanguage(data.language);
     applyWidgetTheme(data);
+    const stop=bridge.onTheme(applyWidgetTheme);
     document.documentElement.classList.add('widget-notice');
     document.title = data.options.title;
     bridge.finish(await ask({...data.options, onReady:bridge.ready}));
+    stop?.();
   }).catch(()=>window.close());
 } else if (window.widgetEditor) {
   window.widgetEditor.init().then(data=>{ setLanguage(data.language); createRoot(document.getElementById('root')).render(<WidgetEditor data={data} />); });

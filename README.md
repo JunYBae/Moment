@@ -48,6 +48,8 @@ Moment 1.3.0은 한국어·영어·일본어, Outlook Classic 연동과 일정 �
 2. **캘린더 → TODO**에서 할 일을 시간표로 끌어 놓습니다. 월간 날짜 칸에 놓으면 종일 일정이 됩니다.
 3. **홈**에서 오늘의 할 일을 체크하거나 다음 일정을 열어 수정합니다.
 
+**1.3.1 개발 버전**에서 완료한 TODO는 하단 [완료된 할 일](docs/guides/planner-guide.md#완료된-할-일)에 모입니다. 펼쳐서 체크를 해제하면 진행 목록으로 돌아갑니다. 오늘과 TODO 목록에서 항목을 [우클릭](docs/images/task-menu.png)하면 수정과 삭제 메뉴가 열립니다.
+
 ### Windows 로그인 시 자동 실행
 
 **1.3.0부터 지원합니다.** 설치형과 ZIP 무설치형에서 **설정 → 전체 → Windows 로그인 시 자동 실행**을 켜면 다음 로그인부터 Moment 창이 열립니다. 기본값은 꺼짐입니다. ZIP 폴더를 옮겼다면 새 위치에서 다시 켜세요. [설정 화면과 사용법](docs/guides/planner-guide.md#자동-실행)
@@ -102,17 +104,27 @@ Windows 앱은 시작할 때 노트 목록을 먼저 읽고, 페이지를 열 �
 
 강조 상자에 이미지를 붙여넣고 크기를 조절하거나, `/목차`로 제목 1~3을 따라 이동할 수 있습니다. [페이지 옵션(…)](docs/images/note-options.png)을 열면 목차 위에서 페이지를 이동하거나 내보낼 수 있습니다. [문서 사용법](docs/guides/notion.md)에서 하위 페이지, 데이터베이스 보기와 Markdown 내보내기를 확인하세요.
 
+## 바로가기
+
+[바로가기](docs/guides/planner-guide.md#바로가기)에서 그룹 끝의 점선 **＋**로 폴더, 웹 주소, 파일을 등록하세요. 별을 누르면 상단에 고정됩니다. 바로가기 탭이나 위젯에서 즐겨찾기를 끌면 원래 그룹 순서를 유지하면서 위젯과 즐겨찾기 순서를 함께 바꿀 수 있습니다. 아이콘 줄 끝의 [점선 ＋](docs/images/shortcut-editor.png)로 5MB 이하의 PNG·JPG·WebP 이미지를 첨부할 수 있습니다. 원본 이미지를 옮겨도 아이콘은 유지됩니다. 백업에는 경로와 설정, 변환된 아이콘이 포함됩니다. 연결 대상 파일은 별도로 옮겨 주세요.
+
 ## 위젯과 백업
 
-<p align="center"><img src="docs/images/widget-month.png" width="540" alt="월간 바탕화면 위젯"></p>
+위젯 달력 상단의 그림과 색상은 표시 월에 따라 바뀝니다. 테마와 강조색을 변경해도 계절별 색상은 유지됩니다.
 
-[자동 분류](docs/guides/planner-guide.md#자동-분류)를 켜면 일반 일정, TODO, Outlook 일정에 처음 일치하는 규칙의 카테고리가 적용됩니다. 직접 선택한 카테고리는 유지됩니다. 다시 규칙에 따라 분류하려면 카테고리 메뉴에서 [반짝임 아이콘이 있는 자동 분류](docs/images/category-auto-picker.png)를 선택하고 저장하세요. [카테고리별 규칙](docs/images/category-linked-rules.png)을 편집하고 [기존 일정에 적용](docs/images/category-rule-preview.png)할 범위와 건수를 확인할 수 있습니다.
+<p align="center"><img src="docs/images/widget-month-dots.png" width="540" alt="월간 바탕화면 위젯"></p>
+
+[카테고리 관리의 눈 아이콘](docs/guides/planner-guide.md#카테고리-숨기기)으로 캘린더·오늘·TODO·위젯에서 해당 일정을 숨길 수 있습니다. 왼쪽 목록에는 카테고리가 회색으로 남고 알림은 유지됩니다.
+
+[자동 분류](docs/guides/planner-guide.md#자동-분류)를 켜면 일반 일정, TODO, Outlook 일정에 처음 일치하는 규칙의 카테고리가 적용됩니다. 직접 선택한 카테고리는 유지됩니다. 다시 규칙에 따라 분류하려면 카테고리 메뉴에서 [반짝임 아이콘이 있는 자동 분류](docs/images/category-auto-picker.png)를 선택하고 저장하세요. [카테고리별 규칙](docs/images/category-linked-rules.png)을 편집하고 [기존 일정에 적용](docs/images/category-rule-preview.png)할 범위와 건수를 확인할 수 있습니다. 규칙을 끌면 [이동할 위치와 우선순위](docs/images/category-rule-order.png)를 미리 볼 수 있습니다.
+
+**카테고리 관리**에서도 자동 분류를 켜거나 끈 뒤 **변경 사항 저장**을 누르면 설정에 반영됩니다. 규칙을 저장하거나 켠 뒤 [미리보기](docs/images/category-rule-offer.png)로 기존 일정의 변경 건수를 확인하거나 **나중에**를 선택할 수 있습니다.
 
 [설정 창](docs/images/settings.jpg)의 왼쪽 탭에서 **전체**, **언어**, **UI**, **위젯**, **알림**, **자동 분류**, **백업 및 복원**, **실험실**을 선택합니다. 표시 언어는 [전체 탭과 언어 탭](docs/guides/planner-guide.md#표시-언어)에서 [한국어](docs/images/language-ko.png)(기본값), English, 日本語 중 선택합니다. 변경한 언어는 재시작 후에도 유지됩니다. 한국 공휴일은 한국어에서만 표시합니다. 탭에 포커스가 있을 때 ↑·↓로 이동하고 Home·End로 처음과 끝을 선택합니다.
 
 오늘 목록에 마감 항목이 있으면 위젯 제목이 **오늘의 일정 · 마감**으로 바뀝니다. 목록 상단에서 [오늘 마감과 기한이 지난 미완료 항목](docs/guides/planner-guide.md#위젯에서-마감-확인하기)을 확인하고 바로 완료할 수 있습니다.
 
-위젯 상단의 **달력**과 **목록**으로 보기를 전환합니다. [영어 화면](docs/images/widget-header-en.png)에서는 **Calendar**와 **List**로 표시됩니다.
+[위젯 도구 모음](docs/images/widget-header-en.png)의 보기 전환 아이콘으로 달력과 목록을 전환합니다. 월간 일정은 기본적으로 [점](docs/images/widget-month-dots.png)으로 표시됩니다. **설정 → 위젯**에서 제목 표시로 바꿀 수 있습니다.
 
 캘린더형 위젯에서 [작업주](docs/images/widget-workweek.png)·[주간](docs/images/widget-week.png)·[월간](docs/images/widget-month.png)을 전환합니다. 왼쪽 달력에서 날짜를 선택하면 오른쪽에 그날의 일정이 표시됩니다. 작업주와 주간에서는 시간표로 일정을 확인할 수 있습니다. 위젯 하단의 **일정 및 할일 추가**를 누르면 [위젯 옆 팝업](docs/images/widget-editor.png)에서 시간 일정, 종일 일정 또는 날짜 없는 TODO를 등록할 수 있습니다. 위젯에서 일정을 우클릭하면 **수정** 또는 **삭제**를 선택할 수 있습니다. [삭제 확인창](docs/images/widget-notice.png)에서 메인 창을 열지 않고 삭제 범위를 확인하세요. [확인 및 경고창 모아보기](docs/images/README.md#확인-및-경고창)
 

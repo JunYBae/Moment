@@ -13,7 +13,7 @@ function editorBounds(widget, area, requestedHeight, requestedWidth = 535) {
   return {x,y,width,height};
 }
 
-function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFrame, main, widget, useServer, showMainWindow}) {
+function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, dialog, isWindowFrame, main, widget, useServer, showMainWindow}) {
   let popup, initial, pending, notice;
 
   function loadWindow(win) {
@@ -68,11 +68,11 @@ function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFra
     return editorBounds(anchor, screen.getDisplayMatching(anchor).workArea, height);
   };
   const send = action => main().webContents.send('moment:action',action);
-  function commit(item,scope,remove,original) {
+  function commit(item,scope,remove,original,type='widget-save') {
     if (pending) return Promise.resolve(false);
     return new Promise(resolve=>{
       pending = resolve;
-      send({type:'widget-save',item,scope,remove,original});
+      send({type,item,scope,remove,original});
     });
   }
 
@@ -97,6 +97,24 @@ function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFra
 
   ipcMain.on('editor:open', (event, data) => {
     if (notice || !isWindowFrame(event,main()) || !widget()?.isVisible()) return;
+    if (data.shortcut) {
+      if (!data.shortcut.edit) return open(data);
+      const owner=widget();
+      const {item}=data.shortcut;
+      Menu.buildFromTemplate([
+        {label:t("수정"),click:()=>open(data)},
+        {label:t("삭제"),click:async()=>{
+          if (pending || !await promptUser(owner,data,{
+            title:t('바로가기를 삭제할까요?'),subject:item.name,icon:'trash',danger:true,
+            detail:t('원본 파일과 폴더는 그대로 유지됩니다.'),accept:t('삭제'),
+          })) return;
+          if (await commit(null,null,true,data.shortcut,'favorite-save')) {
+            if (initial?.shortcut?.item.id===item.id) popup.close();
+          } else await promptUser(owner,data,{title:t('바로가기를 저장하지 못했습니다.'),cancel:null,accept:t('확인')});
+        }},
+      ]).popup({window:owner});
+      return;
+    }
     if (!data.event) return open(data);
     const owner = widget();
     const remove = scope => async () => {
@@ -115,10 +133,12 @@ function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFra
   async function open(data) {
     if (popup && !popup.isDestroyed()) {
       popup.focus();
-      if (initial.event?.id===data.event?.id || pending) return;
+      if (pending || (initial.shortcut || data.shortcut
+        ? (initial.shortcut && data.shortcut && ((!initial.shortcut.edit && !data.shortcut.edit) || initial.shortcut.item.id===data.shortcut.item.id))
+        : initial.event?.id===data.event?.id)) return;
       const previous = popup;
       const accepted = await promptUser(previous,data,{
-        title:t("다른 일정으로 전환할까요?"), subject:data.event?.title || t("새 할 일"),
+        title:data.shortcut?(data.shortcut.edit?t("바로가기 수정"):t("바로가기 추가")):t("다른 일정으로 전환할까요?"), subject:data.shortcut ? data.shortcut.item.name : data.event?.title || t("새 할 일"),
         detail:t("현재 편집 중인 내용을 저장하지 않고 닫습니다."), danger:true, accept:t("전환"),
       });
       if (!accepted || previous!==popup || pending) return;
@@ -152,8 +172,21 @@ function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFra
     popup.setBounds(next);
     if (!popup.isVisible()) popup.show();
   });
+  ipcMain.handle('editor:pick-shortcut',async(event,type)=>{
+    if (!isWindowFrame(event,popup) || !initial?.shortcut || !['file','folder'].includes(type)) return null;
+    const result=await dialog.showOpenDialog(popup,{properties:[type==='file'?'openFile':'openDirectory']});
+    return result.canceled ? null : result.filePaths[0];
+  });
+  ipcMain.handle('editor:inspect-shortcut',(event,target)=>{
+    if (!isWindowFrame(event,popup) || !initial?.shortcut) return null;
+    return require('./shortcuts.cjs').inspect(target);
+  });
   ipcMain.handle('editor:save',(event,item,scope)=>{
     if (notice || !isWindowFrame(event,popup) || !item) return false;
+    if (initial.shortcut) {
+      if (item.id!==initial.shortcut.item.id || !initial.groups.some(g=>g.id===scope)) return false;
+      return commit(item,scope,false,initial.shortcut,'favorite-save');
+    }
     const target = scope==='series' && initial.series ? initial.series : initial.event;
     if (target?.seriesId && !target.outlook && scope!=='occurrence') return false;
     if (item.id!==target?.id || item.seriesId!==target?.seriesId ||
@@ -169,14 +202,21 @@ function registerWidgetEditor({BrowserWindow, ipcMain, screen, Menu, isWindowFra
     pending(ok === true);
     pending = null;
   });
-  ipcMain.on('editor:categories',(event,categories)=>{
-    if (isWindowFrame(event,popup) && Array.isArray(categories)) send({type:'widget-categories',categories});
+  ipcMain.on('editor:categories',(event,categories,autoEnabled)=>{
+    if (isWindowFrame(event,popup) && !initial.shortcut && Array.isArray(categories)) send({type:'widget-categories',categories,autoEnabled:typeof autoEnabled==='boolean' ? autoEnabled : undefined});
   });
   ipcMain.on('editor:page',(event,id)=>{
-    if (!isWindowFrame(event,popup) || !initial.pages.some(page=>page.id===id)) return;
+    if (!isWindowFrame(event,popup) || !initial.pages?.some(page=>page.id===id)) return;
     showMainWindow();
     send({type:'widget-page',id});
   });
+  return appearance=>{
+    for (const [win,data] of [[popup,initial],[notice?.win,notice?.data]]) {
+      if (!data || !win || win.isDestroyed()) continue;
+      Object.assign(data,appearance);
+      win.webContents.send('editor:theme',appearance);
+    }
+  };
 }
 
 module.exports = {registerWidgetEditor,editorBounds};

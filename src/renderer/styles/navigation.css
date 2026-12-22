@@ -97,3 +97,9 @@
     font-size: 12px;
   }
 }
+
+.rail-category[data-hidden=true] {color:var(--plan-muted)}
+.rail-category[data-hidden=true] > .category-mark,
+.rail-category[data-hidden=true] > .rail-category-name,
+.rail-category[data-hidden=true] > svg:last-child {filter:grayscale(1);opacity:.72}
+.rail-category[data-hidden=true] > svg:last-child {margin-left:auto;flex:none}

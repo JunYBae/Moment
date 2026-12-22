@@ -3,6 +3,14 @@ const path = require('node:path');
 
 const HEADER = 58;
 const MIN = 300;
+const calendarMinimum = {width:800,height:460};
+function minimumSize(layout, bounds) {
+  const calendar = layout === 'calendar';
+  return {
+    minWidth: Math.min(calendar ? calendarMinimum.width : MIN, bounds.width),
+    minHeight: Math.min(calendar ? calendarMinimum.height : MIN, bounds.height),
+  };
+}
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 const validBounds = b => b && ['x','y','width','height'].every(key => Number.isInteger(b[key]) && Math.abs(b[key]) < 100000)
   && b.width >= MIN && b.height >= MIN;
@@ -12,6 +20,8 @@ function widgetPreferences(directory, screen, dev) {
   let saved;
   try { saved = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* First run or invalid preferences. */ }
   const state = {
+    monthDots: saved?.monthDots !== false,
+    favorites: saved?.favorites !== false,
     pinned: saved?.pinned === true,
     collapsed: saved?.collapsed === true,
     upward: saved?.upward === true,
@@ -77,12 +87,12 @@ function widgetPreferences(directory, screen, dev) {
     }
     schedule();
   }
-  function fit(layout, resetSize = false) {
+  function fit(layout) {
     const prev = state.bounds;
     const area = workArea(prev);
-    const size = resetSize ? null : prev;
-    const width = clamp(size?.width ?? (layout === 'calendar' ? 720 : 350), MIN, area.width);
-    const height = size?.height ?? (layout === 'calendar' ? 600 : 470);
+    const minimum = minimumSize(layout,area);
+    const width = clamp(prev?.width ?? (layout === 'calendar' ? calendarMinimum.width : 350), minimum.minWidth, area.width);
+    const height = Math.max(minimum.minHeight, prev?.height ?? (layout === 'calendar' ? 600 : 470));
     const left = prev ? prev.x + prev.width - width : dev ? area.x + 24 : area.x + area.width - width - 24;
     const top = prev?.y ?? area.y + Math.floor((area.height - Math.min(height,area.height)) / 2);
     const x = clamp(left, area.x, area.x + area.width - width);
@@ -96,15 +106,16 @@ function widgetPreferences(directory, screen, dev) {
     return { x, y: state.upward && !state.collapsed ? y + HEADER - fittedHeight : y,
       width, height: state.collapsed ? HEADER : fittedHeight };
   }
-  function resize(win, layout, resetSize = false) {
-    const bounds = fit(layout, resetSize);
+  function resize(win, layout) {
+    const bounds = fit(layout);
     applying = true;
     try {
-      win.setMinimumSize(MIN, HEADER);
+      const {minWidth,minHeight} = minimumSize(layout,bounds);
+      win.setMinimumSize(minWidth, HEADER);
       win.setMaximumSize(32767, 32767);
       win.setBounds(bounds);
       if (state.collapsed) win.setMaximumSize(32767, HEADER);
-      else win.setMinimumSize(MIN, Math.min(MIN, bounds.height));
+      else win.setMinimumSize(minWidth, minHeight);
     } finally {
       applying = false;
     }
@@ -114,7 +125,9 @@ function widgetPreferences(directory, screen, dev) {
   function control(win, layout, key, value) {
     if (key === 'opacity' && Number.isInteger(value) && value >= 40 && value <= 100) {
       state.opacity = value;
-      win.setOpacity(value / 100);
+      win?.setOpacity(value / 100);
+    } else if ((key==='favorites' || key==='monthDots') && typeof value==='boolean') {
+      state[key]=value;
     } else if (key === 'pinned' && typeof value === 'boolean') {
       state.pinned = value;
       win.setAlwaysOnTop(value);
@@ -124,13 +137,13 @@ function widgetPreferences(directory, screen, dev) {
       return resize(win, layout);
     } else return;
     schedule();
-    notify(win);
+    if (win) notify(win);
   }
   function controls() {
     const { pinned, collapsed, opacity } = state;
-    return { pinned, collapsed, opacity, upward:state.upward };
+    return { pinned, collapsed, opacity, monthDots:state.monthDots, favorites:state.favorites, upward:state.upward };
   }
   return { fit, resize, remember, flush, control, controls };
 }
 
-module.exports = { widgetPreferences, HEADER };
+module.exports = { widgetPreferences, HEADER, minimumSize };

@@ -85,6 +85,10 @@ export default function useEvents({ setDialog, categories, now }) {
 
   async function deleteEvent(event, scope) {
     if (event.outlook) return;
+    if (scope === 'series' && event.seriesId) {
+      event = local.find(item => item.id === event.seriesId);
+      if (!event) return;
+    }
     if (scope === 'series' && event.recurrence && !await ask({
       title: t("반복 일정을 삭제할까요?"), subject: event.title, detail: t("이 일정의 모든 반복 회차가 삭제됩니다."),
       icon: 'trash', danger: true, accept: t("전체 삭제"),
